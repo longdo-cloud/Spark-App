@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-27 — Thêm template video của bản cũ
+
+- Giữ nguyên template và ảnh theo Figma; thêm 14 template video của prototype cũ (Granny Rush, Window Giant, Whale Wake-up, Game Day Glow, Night Pose, Sky Pool Duo, Storm Theater, Space Drop, Moonlit Walk, Glass Nurse, Missing Moss, Melon Panic, Blue Snack, Tiny Chefs) vào sau các card Figma ở tab Video, grid và feed. Sky Pool Duo và Moonlit Walk cần 2 ảnh.
+- Video chỉ chạy khi đang hiện trên màn hình. Bỏ video Space Drop đang gắn nhầm vào Cosmic Night.
 ## 2026-11-30 — Refill credits: coin xoay theo motion Figma 1222:112838 (282px, có độ dày 13 lớp viền, nghiêng 28°), bỏ vòng tròn trắng bị dính style spinner
 
 ## 2026-11-30 — Bookmarks: collection trống và ô New collection viền nét đứt như Figma, "Add templates" màu lime, ảnh bìa bo 16

@@ -2,7 +2,7 @@
 const ICONS = __ICONS__;
 const FIG = __FIG__; // icons exported from Figma (SF Symbols), px at 144px font size
 const ic = (n, cls = '') => { const f = FIG[n]; if (f) return `<i class="ic fi fi-${n} ${cls}" aria-hidden="true" style="width:${(f[0] / 144).toFixed(3)}em;height:${(f[1] / 144).toFixed(3)}em"></i>`; const d = ICONS[n]; if (!d) return ''; return `<svg class="ic ${cls}" viewBox="${d[0]}" aria-hidden="true"><path d="${d[1]}"/></svg>`; };
-const IMG = h => `img/${h}.jpg`;
+const IMG = h => h.includes('/') ? h : `img/${h}.jpg`;
 const PNG = n => `img/${n}.png`;
 const COIN = `<img class="coin" src="img/coin.png" alt="">`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -16,6 +16,21 @@ const T = { // templates (video + photo)
   skyhero: { id: 'skyhero', name: 'Sky Hero', kind: 'video', img: '3b449190bc', price: 100, cat: 'Action' },
   dream: { id: 'dream', name: 'Dreamscape', kind: 'video', img: '3188779628', price: 100, cat: 'Action' },
   pinkhair: { id: 'pinkhair', name: 'Pastel Waves', kind: 'video', img: '89c24bbb5c', price: 100, cat: 'Trending' },
+  /* video templates from the previous prototype (clips in v/, posters in p/) */
+  granny: { id: 'granny', name: 'Granny Rush', kind: 'video', img: 'p/12.jpg', v: '12', price: 100, cat: 'Funny' },
+  giant: { id: 'giant', name: 'Window Giant', kind: 'video', img: 'p/13.jpg', v: '13', price: 100, cat: 'Cinematic' },
+  whale: { id: 'whale', name: 'Whale Wake-up', kind: 'video', img: 'p/14.jpg', v: '14', price: 100, cat: 'Funny' },
+  gameday: { id: 'gameday', name: 'Game Day Glow', kind: 'video', img: 'p/08.jpg', v: '08', price: 100, cat: 'Trending' },
+  rain: { id: 'rain', name: 'Night Pose', kind: 'video', img: 'p/10.jpg', v: '10', price: 100, cat: 'Dance' },
+  pool: { id: 'pool', name: 'Sky Pool Duo', kind: 'video', img: 'p/06.jpg', v: '06', price: 100, cat: 'Couple', people: 2 },
+  storm: { id: 'storm', name: 'Storm Theater', kind: 'video', img: 'p/02.jpg', v: '02', price: 100, cat: 'Cinematic' },
+  space: { id: 'space', name: 'Space Drop', kind: 'video', img: 'p/05.jpg', v: '05', price: 100, cat: 'Action' },
+  moon: { id: 'moon', name: 'Moonlit Walk', kind: 'video', img: 'p/11.jpg', v: '11', price: 100, cat: 'Romance', people: 2 },
+  nurse: { id: 'nurse', name: 'Glass Nurse', kind: 'video', img: 'p/18.jpg', v: '18', price: 100, cat: 'Funny' },
+  moss: { id: 'moss', name: 'Missing Moss', kind: 'video', img: 'p/19.jpg', v: '19', price: 100, cat: 'Cinematic' },
+  melon: { id: 'melon', name: 'Melon Panic', kind: 'video', img: 'p/20.jpg', v: '20', price: 100, cat: 'Funny' },
+  snack: { id: 'snack', name: 'Blue Snack', kind: 'video', img: 'p/01.jpg', v: '01', price: 100, cat: 'Funny' },
+  chefs: { id: 'chefs', name: 'Tiny Chefs', kind: 'video', img: 'p/03.jpg', v: '03', price: 100, cat: 'Trending' },
   lavender: { id: 'lavender', name: 'Lavender Birthday', kind: 'photo', img: '0e4cddc53b', price: 100, cat: 'Birthday' },
   cake: { id: 'cake', name: 'Cake Princess', kind: 'photo', img: 'd4bd65a314', price: 100, cat: 'Birthday' },
   thirty: { id: 'thirty', name: 'Thirty & Thriving', kind: 'photo', img: '4378f76bb3', price: 100, cat: 'Birthday' },
@@ -141,7 +156,7 @@ function tabBar(active) {
 }
 function largeTitle(title, extra = '') { return `<div class="tbL"><div class="lt">${title}</div>${joinNow()}${extra}</div>`; }
 function card(t, w = 160, h = 252, act = 'openTpl', title = true) {
-  const media = t.v ? `<video src="v/${t.v}.mp4" poster="${IMG(t.img)}" muted loop playsinline preload="none"></video>` : `<img src="${IMG(t.img)}" alt="" loading="lazy">`;
+  const media = t.v ? `<video src="v/${t.v}.mp4" poster="${IMG(t.img)}" muted loop playsinline preload="metadata" data-auto></video>` : `<img src="${IMG(t.img)}" alt="" loading="lazy">`;
   return `<button class="mcard press" style="width:${w}px;height:${h}px" data-act="${act}" data-v="${t.id}">${media}${title ? `<div class="scrim">${t.name}</div>` : ''}</button>`;
 }
 

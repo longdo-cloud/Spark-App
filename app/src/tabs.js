@@ -1,8 +1,8 @@
 /* App · 4 tabs (Video · Photo · Tools · Gallery) — Figma 908:13051 */
 const ROWS_VIDEO = [
-  ['🔥 Trending AI Video', ['billionaire', 'neon', 'cosmic']],
-  ['⚡️ Action Video', ['dream', 'street', 'skyhero']],
-  ['✨ Fantasy Video', ['cosmic', 'skyhero', 'neon']],
+  ['🔥 Trending AI Video', ['gameday', 'chefs', 'melon', 'rain', 'billionaire', 'neon', 'cosmic']],
+  ['⚡️ Action Video', ['granny', 'space', 'dream', 'street', 'skyhero']],
+  ['✨ Fantasy Video', ['giant', 'storm', 'moss', 'cosmic', 'skyhero', 'neon']],
 ];
 const TOP10 = ['candle', 'papercut', 'felt', 'midnight', 'noir'];
 function rowSection(title, ids, w = 160, h = 252) {
@@ -49,13 +49,14 @@ SCREENS.tab_video = () => ({
    </div>
    <div style="display:flex;flex-direction:column;gap:40px">${ROWS_VIDEO.map(r => rowSection(r[0], r[1])).join('')}
    ${top10()}
-   ${rowSection('✨ Fantasy Video', ['cosmic', 'skyhero', 'neon'])}
+   ${rowSection('✨ Fantasy Video', ['whale', 'nurse', 'snack', 'cosmic', 'skyhero', 'neon'])}
    ${banner()}
-   ${rowSection('✨ Fantasy Video', ['cosmic', 'skyhero', 'neon'])}</div>
+   ${rowSection('✨ Fantasy Video', ['pool', 'moon', 'cosmic', 'skyhero', 'neon'])}</div>
   </div></div>
   <div class="abs" style="left:0;top:0;width:100%;height:120px;background:linear-gradient(rgba(0,0,0,.55),transparent);pointer-events:none;z-index:25"></div>
   ${largeTitle('Video')}${tabBar('video')}`,
-  mount(el) { mountHero(el); if (S.firstUse && !S.toured[1]) setTimeout(() => { if (stack[stack.length - 1].el === el && !document.querySelector('.sheet')) tour(1, () => tour(2)); }, 700); }
+  mount(el) { mountHero(el); autoVideos(el); if (S.firstUse && !S.toured[1]) setTimeout(() => { if (stack[stack.length - 1].el === el && !document.querySelector('.sheet')) tour(1, () => tour(2)); }, 700); },
+  resume(el) { el.querySelectorAll('video[data-auto]').forEach(v => { const r = v.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) v.play().catch(() => { }); }); }
 });
 SCREENS.tab_photo = () => ({
   html: `<div class="scroll"><div style="padding-bottom:140px">

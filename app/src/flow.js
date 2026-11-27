@@ -1,9 +1,12 @@
 /* Generate video / Generate image flows — Figma 1365:77183 (video) & 1365:81391 (image) */
-const FEED_VIDEO = ['neon', 'cosmic', 'billionaire', 'street', 'skyhero'];
+const FEED_VIDEO = ['granny', 'giant', 'whale', 'gameday', 'rain', 'pool', 'storm', 'space', 'moon', 'nurse', 'moss', 'melon', 'snack', 'chefs', 'neon', 'cosmic', 'billionaire', 'street', 'skyhero'];
 const FEED_PHOTO = ['lavender', 'cake', 'thirty', 'candle', 'midnight'];
 const CATS = [['🔥', 'Trending AI Video'], ['📸', 'Trending AI Photo'], ['✨', 'Trending AI Tools'], ['⚡', 'Action Video'], ['🎀', 'AI Hair Studio'], ['🎄', 'Holiday Glow'], ['💖', 'Valentine'], ['🎃', 'Halloween Night'], ['💿', 'Y2K Vibes']];
 const isVid = t => t.kind === 'video';
-const media = (t, style = '', cls = '') => t.v ? `<video class="${cls}" src="v/${t.v}.mp4" poster="${IMG(t.img)}" muted loop playsinline autoplay data-auto style="${style}"></video>` : `<img class="${cls}" src="${IMG(t.img)}" alt="" style="${style}">`;
+/* play only the videos that are on screen */
+const vidIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting && v.closest('.scr') === (stack[stack.length - 1] || {}).el) v.play().catch(() => { }); else v.pause(); }), { threshold: .6 }) : null;
+function autoVideos(el) { if (vidIO) el.querySelectorAll('video[data-auto]').forEach(v => vidIO.observe(v)); }
+const media = (t, style = '', cls = '') => t.v ? `<video class="${cls}" src="v/${t.v}.mp4" poster="${IMG(t.img)}" muted loop playsinline preload="metadata" data-auto style="${style}"></video>` : `<img class="${cls}" src="${IMG(t.img)}" alt="" style="${style}">`;
 
 /* ---------- 01 · Collection grid ---------- */
 const FILTER_SVG = '<svg width="21" height="13" viewBox="0 0 21 13" fill="#fff"><path d="M5.05 12.49h10.4c.64 0 1.14-.55 1.14-1.18 0-.64-.5-1.17-1.14-1.17H5.05c-.64 0-1.15.54-1.15 1.17 0 .62.51 1.18 1.15 1.18ZM3.1 7.42h14.28c.64 0 1.14-.55 1.14-1.17 0-.65-.5-1.18-1.14-1.18H3.1c-.64 0-1.14.54-1.14 1.18 0 .61.51 1.17 1.14 1.17ZM1.15 2.35H19.3c.65 0 1.15-.55 1.15-1.17C20.46.53 19.97 0 19.32 0H1.15C.5 0 0 .54 0 1.18c0 .61.51 1.17 1.15 1.17Z"/></svg>';
@@ -16,17 +19,18 @@ function chipsRow(active, filterAct = 'cats') {
 }
 function gridCard(t) {
   const bm = S.bookmarks.has(t.id);
-  return `<div class="mcard press" style="width:179px;height:318px;border-radius:20px" data-act="openTpl" data-v="${t.id}">${t.v ? `<video src="v/${t.v}.mp4" poster="${IMG(t.img)}" muted loop playsinline autoplay data-auto></video>` : `<img src="${IMG(t.img)}" alt="" loading="lazy">`}
+  return `<div class="mcard press" style="width:179px;height:318px;border-radius:20px" data-act="openTpl" data-v="${t.id}">${t.v ? `<video src="v/${t.v}.mp4" poster="${IMG(t.img)}" muted loop playsinline preload="metadata" data-auto></video>` : `<img src="${IMG(t.img)}" alt="" loading="lazy">`}
    <div class="scrim" style="padding:40px 12px 12px;display:flex;flex-direction:column;gap:2px"><span class="shs">${t.name}</span><span class="fns" style="display:flex;align-items:center;gap:4px"><img src="img/coin.png" style="width:16px;height:16px" alt="">${t.price}</span></div>
    <button style="${BM_BTN}" data-act="toggleBm" data-v="${t.id}" aria-label="Save">${ic(bm ? 'bookmarkf' : 'bookmark')}</button></div>`;
 }
 SCREENS.grid = ({ title = '🔥 Trending AI Video' }) => {
   const clean = title.replace(/^[^A-Za-z]+/, '').trim() || 'Trending AI Video';
-  const ids = /Photo|Birthday|Portrait|Art|Cute|Couple/.test(clean) ? ['lavender', 'candle', 'cake', 'papercut', 'thirty', 'felt'] : ['billionaire', 'neon', 'cosmic', 'street', 'skyhero', 'pinkhair'];
+  const ids = /Photo|Birthday|Portrait|Art|Cute|Couple/.test(clean) ? ['lavender', 'candle', 'cake', 'papercut', 'thirty', 'felt'] : ['granny', 'giant', 'whale', 'gameday', 'rain', 'pool', 'storm', 'space', 'moon', 'nurse', 'moss', 'melon', 'snack', 'chefs', 'billionaire', 'neon', 'cosmic', 'street', 'skyhero', 'pinkhair'];
   return {
     html: `<div class="scroll"><div style="padding:184px 16px 40px;display:grid;grid-template-columns:179px 179px;gap:12px">${ids.map(id => gridCard(T[id])).join('')}</div></div>
   <div class="abs" style="left:0;top:0;width:100%;height:168px;background:linear-gradient(#000 85%,transparent);z-index:29;pointer-events:none"></div>
-  <div class="tb">${backBtn()}<div class="ttl">${clean}</div></div>${chipsRow(clean)}`
+  <div class="tb">${backBtn()}<div class="ttl">${clean}</div></div>${chipsRow(clean)}`,
+    mount(el) { autoVideos(el); }
   };
 };
 ACT.pickCat = el => { const cur = stack[stack.length - 1]; if (cur.name === 'grid') { cur.args.title = el.dataset.v; rerender(); } else go('grid', { title: el.dataset.v }); };
@@ -79,7 +83,7 @@ SCREENS.feed = ({ id = 'neon' }) => {
         cp.querySelector('.feedbm').innerHTML = ic(S.bookmarks.has(order[i]) ? 'bookmarkf' : 'bookmark');
         el.querySelectorAll('.fpage video').forEach((v, k) => k === i ? v.play().catch(() => { }) : v.pause());
       }, { passive: true });
-      top.style.transition = 'opacity .25s'; el.dataset.cur = order[0];
+      top.style.transition = 'opacity .25s'; el.dataset.cur = order[0]; autoVideos(el);
       if (S.firstUse && !S.toured[3]) setTimeout(() => { if (stack[stack.length - 1].el !== el) return; const d = tour(3, () => tour(4));
         const swipe = e => { if (e.type === 'wheel' && e.deltaY < 6) return; e.preventDefault(); d._close(); smoothScroll(sc, 'scrollTop', sc.clientHeight, 620, null, easeOutQuint); };
         d.addEventListener('wheel', swipe, { passive: false }); let y0 = null; d.addEventListener('pointerdown', e => { y0 = e.clientY; }); d.addEventListener('pointermove', e => { if (y0 !== null && y0 - e.clientY > 40) { y0 = null; swipe(e); } });
@@ -166,7 +170,7 @@ SCREENS.create = ({ id = 'neon', people = 1, fresh = true }) => {
     <div class="abs" style="left:16px;right:16px;top:762px">
       <button class="btn glass ${ready ? 'prom' : 'dis'}" style="height:50px;font-weight:500" data-act="doCreate">${label} ${COIN} ${price}</button>
       ${checking ? `<div class="ctr" style="font-size:13px;color:rgba(255,255,255,.5);margin-top:12px">Checking your photo...</div>` : ''}</div>`,
-    mount(el) { el.dataset.key = key; }
+    mount(el) { el.dataset.key = key; autoVideos(el); }
   };
 };
 const curSetupSafe = () => { try { return curSetup(); } catch (e) { return null; } };
@@ -281,7 +285,7 @@ SCREENS.settings = ({ key }) => {
     <div class="abs" style="left:16px;right:16px;top:${t.tool ? 602 : 535}px"><div style="font-size:15px;font-weight:600;margin-bottom:12px">Generation settings</div><div class="grp">${rows.join('')}</div></div>
     <div class="abs" style="left:16px;right:16px;top:${t.tool ? 763 : 760}px"><button class="btn glass prom" style="height:50px;font-weight:600" data-act="saveSettings">Save</button>
     <div class="fn ctr" style="${t.tool ? 'display:none!important;' : ''}color:rgba(255,255,255,.5);margin-top:12px;display:flex;align-items:center;justify-content:center;gap:4px"><img src="img/coin.png" style="width:16px;height:16px" alt="">${price} · ${isVid(t) ? 'Price changes with the length only.' : 'Same price for every setting.'}</div></div>`,
-    mount(el) { el.dataset.key = key; }
+    mount(el) { el.dataset.key = key; autoVideos(el); }
   };
 };
 ACT.setOpt = el => { const st = SETUP[stack[stack.length - 1].el.dataset.key]; let v = el.dataset.v; if (v === 'true') v = true; if (v === 'false') v = false; st.draft[el.dataset.k] = v; rerender(); };
@@ -336,7 +340,7 @@ SCREENS.making = ({ id = 'neon', photo = SELFIE }) => {
       const msgs = ['Dreaming up your scene...', 'Adding final touches...'];
       let k = 0; const tt = el.querySelector('.mk-chipt');
       el._iv = setInterval(() => { k = (k + 1) % 2; tt.textContent = msgs[k]; }, 2600);
-      el._to = setTimeout(() => { clearInterval(el._iv); if (stack[stack.length - 1].el === el) replace('result', { id }, 'fade'); else toast(`Your ${vid ? 'video' : 'photo'} is ready`, { act: 'View', fn: () => go('result', { id }) }); }, 7000);
+      el._to = setTimeout(() => { clearInterval(el._iv); if (!el.isConnected) return; if ((stack[stack.length - 1] || {}).el === el) replace('result', { id }, 'fade'); else toast(`Your ${vid ? 'video' : 'photo'} is ready`, { act: 'View', fn: () => go('result', { id }) }); }, 7000);
     }
   };
 };
