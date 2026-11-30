@@ -7,16 +7,16 @@ const ROWS_VIDEO = [
 const TOP10 = ['candle', 'papercut', 'felt', 'midnight', 'noir'];
 function rowSection(title, ids, w = 160, h = 252) {
   return `<section style="display:flex;flex-direction:column;gap:16px"><button class="sech" style="padding:0 16px" data-act="grid" data-v="${esc(title)}">${title} ${ic('chev')}</button>
-  <div class="hscroll" style="gap:12px;padding:0 16px">${ids.map(id => card(T[id], w, h)).join('')}</div></section>`;
+  <div class="hscroll" style="gap:12px;padding:0 16px">${ids.map(id => card(T[id], w, h, 'createTpl')).join('')}</div></section>`;
 }
 function top10() {
-  return `<section style="display:flex;flex-direction:column;gap:16px"><div class="sech" style="padding:0 16px">🏆 Top 10 photo styles this week ${ic('chev')}</div>
-  <div class="hscroll" style="gap:12px;padding:0 16px">${TOP10.map((id, i) => `<button class="press" data-act="openTpl" data-v="${id}" style="position:relative;width:202px;height:224px;flex:none">
+  return `<section style="display:flex;flex-direction:column;gap:16px"><button class="sech" style="padding:0 16px" data-act="grid" data-v="📸 Trending AI Photo">🏆 Top 10 photo styles this week ${ic('chev')}</button>
+  <div class="hscroll" style="gap:12px;padding:0 16px">${TOP10.map((id, i) => `<button class="press" data-act="createTpl" data-v="${id}" style="position:relative;width:202px;height:224px;flex:none">
     <span style="position:absolute;left:0;bottom:-18px;font-size:176px;font-weight:900;letter-spacing:-10.5px;line-height:1;background:linear-gradient(#fff,rgba(140,140,148,.8) 55%,rgba(77,77,82,0));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.35)">${i + 1}</span>
     <span class="mcard" style="position:absolute;right:0;top:0;width:126px;height:224px;border-radius:16px"><img src="${IMG(T[id].img)}" alt="" loading="lazy"><span class="scrim" style="font-size:13px;line-height:16px;padding:40px 10px 12px;background:linear-gradient(transparent,rgba(0,0,0,.85))">${T[id].name}</span></span></button>`).join('')}</div></section>`;
 }
-function banner(img = '5a2e1764e8', act = 'tab') {
-  return `<button class="press" data-act="${act}" data-v="tools" style="position:relative;width:370px;height:278px;border-radius:24px;overflow:hidden;margin:0 16px;flex:none">
+function banner(img = '5a2e1764e8', act = 'grid', v = '📸 Trending AI Photo') {
+  return `<button class="press" data-act="${act}" data-v="${v}" style="position:relative;width:370px;height:278px;border-radius:24px;overflow:hidden;margin:0 16px;flex:none">
   <img src="${IMG(img)}" alt="" style="position:absolute;left:-12px;top:0;width:402px;height:301px;object-fit:cover"><span style="position:absolute;left:0;right:0;bottom:-1px;height:41px;background:linear-gradient(transparent,#000)"></span>
   <span class="dots" style="position:absolute;left:0;right:0;bottom:18px"><i class="on"></i><i></i><i></i><i></i><i class="s"></i><i class="xs"></i></span></button>`;
 }
@@ -32,7 +32,8 @@ function videoHero() {
       <button class="btn glass prom" style="width:222px;margin-top:10px" data-act="heroTry" data-v="${col}">Try now ${ic('arrowr')}</button></div></div>`).join('')}</div>
   <div class="dots abs herodots" style="left:0;right:0;top:518px;pointer-events:none">${HERO.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>`;
 }
-ACT.heroTry = el => startCreate(el.dataset.v);
+ACT.heroTry = el => ACT.createTpl(el);
+ACT.createTpl = el => { const id = el.dataset.v; go('create', { id, people: T[id].people || 1 }); };
 function mountHero(el) {
   const tr = el.querySelector('.herotrack'); if (!tr) return; const dots = el.querySelectorAll('.herodots i'); const vids = tr.querySelectorAll('video');
   let cur = 0; const show = i => { cur = i; dots.forEach((d, k) => d.className = k === i ? 'on' : ''); vids.forEach((v, k) => { if (k === i) { v.preload = 'auto'; v.play().catch(() => { }); } else v.pause(); }); };
@@ -68,7 +69,7 @@ SCREENS.tab_photo = () => ({
      <span class="abs c2s" style="left:16px;top:240px;background:rgba(0,0,0,.36);border-radius:8px;padding:4px 8px">Your selfie</span>
      <span class="abs c2s" style="right:16px;top:240px;background:rgba(0,0,0,.36);border-radius:8px;padding:4px 8px">AI result</span>
      <div class="abs" style="left:16px;right:16px;top:446px;display:flex;align-items:center"><div style="flex:1"><div class="t2">Candlelight Wish</div><div class="sh n5" style="margin-top:2px">Birthday edit</div></div>
-       <button class="btn glass prom s" style="height:50px;padding:0 18px" data-act="openTpl" data-v="lavender">Try it!</button></div>
+       <button class="btn glass prom s" style="height:50px;padding:0 18px" data-act="createTpl" data-v="lavender">Try it!</button></div>
      <div class="dots abs" style="left:0;right:0;top:518px"><i class="on"></i><i></i><i></i><i></i><i class="s"></i><i class="xs"></i></div>
    </div>
    <div style="padding:28px 16px 0"><div class="sech">✨ Styles</div>
@@ -88,20 +89,21 @@ SCREENS.tab_photo = () => ({
     let t = 0; const auto = () => { if (!document.body.contains(ba)) return; if (!drag) { t += 0.012; set(201 + Math.sin(t) * 120); } requestAnimationFrame(auto); }; auto();
   }
 });
-SCREENS.tab_tools = () => {
+SCREENS.tab_tools = () => { // Figma 1607:87935
   const tools = [['sparkles', 'Enhance'], ['brush', 'Stylist'], ['scissors', 'Hairstyle', 'New'], ['eyedrop', 'Makeup', 'Hot'], ['face', 'Face Slim'], ['person', 'Body Slim'], ['sun', 'Skin Tone'], ['halfcircle', 'Remove BG']];
-  const pc = (img, title, act = 'soon') => `<button class="mcard press" style="width:132px;height:208px" data-act="${act}"><img src="${IMG(img)}" alt="" loading="lazy">${title ? `<div class="scrim" style="background:linear-gradient(transparent,rgba(0,0,0,.6))">${title}</div>` : ''}</button>`;
-  const sec = (t, cards) => `<section style="display:flex;flex-direction:column;gap:12px"><div class="sech" style="padding:0 16px">${t} ${ic('chev')}</div><div class="hscroll" style="gap:12px;padding:0 16px">${cards}</div></section>`;
+  const pc = (img, title) => `<button class="mcard press" style="width:160px;height:252px;border-radius:12px" data-act="toolCard" data-v="${title}"><img src="${IMG(img)}" alt="" loading="lazy"><div class="scrim" style="background:linear-gradient(transparent,rgba(0,0,0,.6))">${title}</div></button>`;
+  const sec = (t, cards, all) => `<section style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center;padding:0 16px"><button class="sech" data-act="hairstyle">${t} ${ic('chev')}</button>${all ? `<button data-act="hairstyle" style="margin-left:auto;font-size:15px;line-height:20px;color:#a3a3a3;display:flex;align-items:center;gap:4px">See all <span style="font-size:11px;display:flex">${ic('chev')}</span></button>` : ''}</div><div class="hscroll" style="gap:12px;padding:0 16px">${cards}</div></section>`;
   return {
     html: `<div class="scroll"><div style="padding:118px 0 140px;display:flex;flex-direction:column;gap:24px">
     <div style="display:grid;grid-template-columns:repeat(4,1fr);row-gap:20px;padding:8px 16px">${tools.map(([i, l, b]) => `<button class="press" data-act="${l === 'Hairstyle' ? 'hairstyle' : 'soon'}" style="position:relative;display:flex;flex-direction:column;align-items:center;gap:8px"><span class="circ l glass">${ic(i)}</span><span class="fns">${l}</span>${b ? `<span class="c2s" style="position:absolute;right:4px;top:-4px;background:var(--lime);color:#000;border-radius:8px;padding:0 8px">${b}</span>` : ''}</button>`).join('')}</div>
-    ${banner('banner_hair', 'hairstyle')}
-    ${sec('🎀 More Hairstyles', pc('tool_color', '', 'hairstyle') + pc('tool_length', '', 'hairstyle') + pc('tool_smooth', '', 'hairstyle'))}
-    ${sec('✨ More Beauty tools', pc('a18c5a684d', 'Double Eyelids') + pc('bd8119b45f', 'V-Line Face') + pc('670c26d5b1', 'Brighten Skin'))}
-    ${sec('💄 Makeup with Spark', pc('beauty_1', 'Soft Glow') + pc('beauty_2', 'Soft Glow') + pc('beauty_3', 'Douyin Doll'))}
+    ${banner('5a2e1764e8', 'toolCard', 'Short Hair to Long Hair')}
+    ${sec('🎀 More Hairstyles', pc('8fa2b1b0eb', 'Color Change') + pc('8fa2b1b0eb', 'Hair Length') + pc('8fa2b1b0eb', 'Smooth Hair'), true)}
+    ${sec('✨ More Beauty tools', pc('8495a865f8', 'Double Eyelids') + pc('db21aa5772', 'V-Line Face') + pc('aae04f701a', 'Brighten Skin'), true)}
+    ${sec('💄 Makeup with Spark', pc('3f38aee88d', 'Soft Glow') + pc('d9d50e1ff3', 'Soft Glow') + pc('f978d182a2', 'Douyin Doll'))}
     </div></div>${largeTitle('Tools')}${tabBar('tools')}`
   };
 };
+ACT.toolCard = el => { T.wolf.name = el.dataset.v === 'Short Hair to Long Hair' ? S.hairPreset : el.dataset.v; go('create', { id: 'wolf' }); };
 ACT.soon = () => toast('This tool has its own flow (not in this build)', { icon: '' });
 ACT.grid = el => go('grid', { title: el.dataset.v });
 

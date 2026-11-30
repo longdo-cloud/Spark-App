@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-30 — Theo flow FigJam mới + cập nhật Figma
+
+- Điều hướng theo flow FigJam: bấm thẻ ở tab Video / Photo / Top 10 và Try now / Try it! vào thẳng Create; tiêu đề Top 10 và Discover Banner (tab Video) mở Collection grid ảnh; tab Tools: tiêu đề collection / See all → Hairstyle detail, banner Try Now và thẻ → Create.
+- Tab Tools theo Figma mới: banner Short Hair → Long Hair, thẻ 160×252, nút See all, ảnh như Figma.
+- Collection grid ảnh: Lavender Birthday, Candlelight Wish, Cake Princess, Paper Cut Portrait, Thirty & Thriving, Felt Doll; hàng chip ảnh bắt đầu bằng 📸 Trending AI Photo.
+- Tools / Photo result – Failed: Try again · 100 + Use another photo.
+- Gallery theo Figma mới: ảnh tab Video như Figma; viewer toàn màn hình (thanh play/tua/âm thanh) + menu ⋯ (Save to Photos, Share, Remake, Delete); chọn nhiều cho Video / Image / Uploads (nhấn giữ, Select All, ✕, Save to Photos, thùng rác) và alert Delete mới; Image – Empty; Uploads – Empty → Photo picker → Uploads grid (ô Add Photo); Queue → View mở Photo result kiểu Tools.
+
 ## 2026-11-27 — Vuốt, chuyển cảnh, Try now
 
 - Hero banner, hàng category và các hàng thẻ kéo được bằng chuột (vuốt); hero tự trượt về đúng trang, tạm dừng tự chạy khi người dùng vuốt.

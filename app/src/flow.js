@@ -9,7 +9,8 @@ const media = (t, style = '', cls = '') => t.v ? `<video class="${cls}" src="v/$
 const FILTER_SVG = '<svg width="21" height="13" viewBox="0 0 21 13" fill="#fff"><path d="M5.05 12.49h10.4c.64 0 1.14-.55 1.14-1.18 0-.64-.5-1.17-1.14-1.17H5.05c-.64 0-1.15.54-1.15 1.17 0 .62.51 1.18 1.15 1.18ZM3.1 7.42h14.28c.64 0 1.14-.55 1.14-1.17 0-.65-.5-1.18-1.14-1.18H3.1c-.64 0-1.14.54-1.14 1.18 0 .61.51 1.17 1.14 1.17ZM1.15 2.35H19.3c.65 0 1.15-.55 1.15-1.17C20.46.53 19.97 0 19.32 0H1.15C.5 0 0 .54 0 1.18c0 .61.51 1.17 1.15 1.17Z"/></svg>';
 const BM_BTN = 'position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;font-size:15px';
 function chipsRow(active, filterAct = 'cats') {
-  return `<div class="abs" style="left:0;top:124px;width:100%;height:36px;z-index:31"><div class="hscroll" style="gap:8px;padding:0 60px 0 16px">${CATS.slice(0, 5).map(([e, l]) => `<button class="chip ${l === active ? 'on' : 'a1'}" style="height:36px" data-act="pickCat" data-v="${l}">${e} ${l}</button>`).join('')}</div>
+  const cats = /Photo|Birthday|Portrait|Art|Cute|Couple/.test(active) ? [CATS[1], CATS[0], ...CATS.slice(2)] : CATS;
+  return `<div class="abs" style="left:0;top:124px;width:100%;height:36px;z-index:31"><div class="hscroll" style="gap:8px;padding:0 60px 0 16px">${cats.slice(0, 5).map(([e, l]) => `<button class="chip ${l === active ? 'on' : 'a1'}" style="height:36px" data-act="pickCat" data-v="${l}">${e} ${l}</button>`).join('')}</div>
   <div class="abs" style="right:0;top:0;width:105px;height:36px;background:linear-gradient(90deg,transparent,#000 50%);pointer-events:none"></div>
   <button class="abs" style="right:16px;top:0;width:36px;height:36px;display:flex;align-items:center;justify-content:center" data-act="${filterAct}" aria-label="Filter">${FILTER_SVG}</button></div>`;
 }
@@ -21,7 +22,7 @@ function gridCard(t) {
 }
 SCREENS.grid = ({ title = '🔥 Trending AI Video' }) => {
   const clean = title.replace(/^[^A-Za-z]+/, '').trim() || 'Trending AI Video';
-  const ids = /Photo|Birthday|Portrait|Art|Cute|Couple/.test(clean) ? ['lavender', 'cake', 'thirty', 'candle', 'midnight', 'noir'] : ['billionaire', 'neon', 'cosmic', 'street', 'skyhero', 'pinkhair'];
+  const ids = /Photo|Birthday|Portrait|Art|Cute|Couple/.test(clean) ? ['lavender', 'candle', 'cake', 'papercut', 'thirty', 'felt'] : ['billionaire', 'neon', 'cosmic', 'street', 'skyhero', 'pinkhair'];
   return {
     html: `<div class="scroll"><div style="padding:184px 16px 40px;display:grid;grid-template-columns:179px 179px;gap:12px">${ids.map(id => gridCard(T[id])).join('')}</div></div>
   <div class="abs" style="left:0;top:0;width:100%;height:168px;background:linear-gradient(#000 85%,transparent);z-index:29;pointer-events:none"></div>
@@ -368,10 +369,10 @@ function toolResult(t, src, failed, price) {
       <div class="abs" style="left:-12px;right:-12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:0 12px"><img src="img/lg_error.png" style="width:56px;height:56px" alt="">
       <div><div class="t3">Couldn't make your photo</div><div class="fn" style="color:rgba(255,255,255,.7);margin-top:6px">Something went wrong on our side. Please try again.</div></div>
       <span class="pill" style="background:var(--yellow20);color:var(--yellow);height:28px;padding:0 12px">${ic('shield')} ${price} <img src="img/coin.png" style="width:16px;height:16px" alt=""> refunded</span></div>` : ''}</div>
-    <div class="abs" style="left:16px;right:16px;top:628px;display:flex;justify-content:center;gap:4px">${soc.map(([k, l]) => `<button class="press" data-act="shareTo" style="width:70px;display:flex;flex-direction:column;align-items:center;gap:4px"><img src="img/soc_${k}.png" style="width:48px;height:48px" alt=""><span class="c1" style="font-weight:700">${l}</span></button>`).join('')}</div>
+    ${failed ? '' : `<div class="abs" style="left:16px;right:16px;top:628px;display:flex;justify-content:center;gap:4px">${soc.map(([k, l]) => `<button class="press" data-act="shareTo" style="width:70px;display:flex;flex-direction:column;align-items:center;gap:4px"><img src="img/soc_${k}.png" style="width:48px;height:48px" alt=""><span class="c1" style="font-weight:700">${l}</span></button>`).join('')}</div>`}
     <div class="abs" style="left:16px;right:16px;top:720px;display:flex;flex-direction:column;gap:12px">
-      <button class="btn glass prom" style="height:54px" data-act="saveAlbum">${ic('save')} Save to Album</button>
-      <button class="btn glass" data-act="tryAgain" data-v="${t.id}" style="height:54px;font-weight:600">Try again · ${COIN} ${price}</button></div>`
+      ${failed ? `<button class="btn glass prom" data-act="tryAgain" data-v="${t.id}" style="height:54px;font-weight:600">Try again · ${COIN} ${price}</button><button class="btn glass" style="height:54px;font-weight:600" data-act="anotherPhoto" data-v="${t.id}">Use another photo</button>`
+      : `<button class="btn glass prom" style="height:54px" data-act="saveAlbum">${ic('save')} Save to Album</button><button class="btn glass" data-act="tryAgain" data-v="${t.id}" style="height:54px;font-weight:600">Try again · ${COIN} ${price}</button>`}</div>`
   };
 }
 ACT.resultBack = () => { const prev = stack[stack.length - 2]; if (prev && (prev.name === 'create' || prev.name === 'making')) { const tt = T[stack[stack.length - 1].args.id] || T.neon; reset(tt.tool ? 'tab_tools' : isVid(tt) ? 'tab_video' : 'tab_photo'); } else back(); };
