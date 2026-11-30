@@ -1,5 +1,7 @@
 # Changelog
 
+## 2026-11-30 — Hairstyle detail đúng Figma (ảnh before/after và preset cắt theo Figma, khoảng cách preset 8px)
+
 ## 2026-11-30 — Bỏ "See all" ở tiêu đề hàng tab Tools
 
 ## 2026-11-30 — Thẻ Credits (Pro) theo Figma, motion coin
