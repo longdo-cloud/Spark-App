@@ -65,12 +65,17 @@ SCREENS.feed = ({ id = 'neon' }) => {
     mount(el) {
       const sc = el.querySelector('.feedsc'), top = el.querySelector('.feedtop'), ttl = el.querySelector('.feedttl'), cp = el.querySelector('.compact'); const dots = el.querySelectorAll('.pager i');
       attachPager(sc);
-      let collapsed = false;
+      let collapsed = false, restoredAt = null;
+      /* pm-audit: swiping folds the chrome (chips, details, Use This Style) into the compact bar; tapping the video brings the full UI back */
+      const setCollapsed = c => { if (c === collapsed) return; collapsed = c; el.classList.toggle('fcollapsed', c);
+        top.style.opacity = c ? 0 : 1; top.style.pointerEvents = c ? 'none' : ''; ttl.style.opacity = c ? 1 : 0; ttl.style.pointerEvents = c ? 'auto' : 'none'; cp.style.opacity = c ? 1 : 0; cp.style.pointerEvents = c ? 'auto' : 'none';
+        el.querySelectorAll('.fpage .fuse, .fpage .fside, .fpage .fmeta').forEach(n => { n.style.transition = 'opacity .3s cubic-bezier(.2,.8,.2,1), transform .3s cubic-bezier(.2,.8,.2,1)'; n.style.opacity = c ? 0 : 1; n.style.pointerEvents = c ? 'none' : ''; }); };
+      el.querySelector('.feedsc').addEventListener('click', e => { if (!collapsed || e.target.closest('button,[data-act]')) return; restoredAt = sc.scrollTop; setCollapsed(false); });
       sc.addEventListener('scroll', () => {
         const i = Math.round(sc.scrollTop / sc.clientHeight); el.dataset.cur = order[i];
         dots.forEach((d, k) => { d.style.height = k === i ? '16px' : '4px'; d.style.background = k === i ? '#fff' : 'var(--a400)'; });
-        const c = sc.scrollTop > 60; if (c && S.firstUse && !S.toured[4] && !S.toured[5] && !document.querySelector('.spot')) setTimeout(() => tour(5), 450); if (c !== collapsed) { collapsed = c; top.style.opacity = c ? 0 : 1; top.style.pointerEvents = c ? 'none' : ''; ttl.style.opacity = c ? 1 : 0; ttl.style.pointerEvents = c ? 'auto' : 'none'; cp.style.opacity = c ? 1 : 0; cp.style.pointerEvents = c ? 'auto' : 'none';
-          el.querySelectorAll('.fpage .fuse, .fpage .fside, .fpage .fmeta').forEach(n => { n.style.transition = 'opacity .25s'; n.style.opacity = c ? 0 : 1; n.style.pointerEvents = c ? 'none' : ''; }); }
+        const c = restoredAt === null ? sc.scrollTop > 60 : Math.abs(sc.scrollTop - restoredAt) > 40; if (c && S.firstUse && !S.toured[4] && !S.toured[5] && !document.querySelector('.spot')) setTimeout(() => tour(5), 450);
+        if (c) restoredAt = null; if (restoredAt === null || c) setCollapsed(c || (restoredAt === null && sc.scrollTop > 60));
         cp.querySelector('.feedbm').innerHTML = ic(S.bookmarks.has(order[i]) ? 'bookmarkf' : 'bookmark');
         el.querySelectorAll('.fpage video').forEach((v, k) => k === i ? v.play().catch(() => { }) : v.pause());
       }, { passive: true });
