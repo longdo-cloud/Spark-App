@@ -21,7 +21,7 @@ function galEmpty(title, msg, cta, act) {
     <div style="font-size:22px;line-height:28px;font-weight:700;margin-top:-16px">${title}</div><div style="font-size:15px;line-height:20px;color:rgba(255,255,255,.7);margin-top:4px;text-align:center">${msg}</div></div>
     <button class="btn glass prom" style="height:46px;width:auto;padding:0 28px;font-weight:600" data-act="${act}">${cta}</button></div>`;
 }
-/* PM 2026-11-30 (REQ-17, REQ-25): no video length in seconds on any screen; the badge on cards and the "0:03 / 0:08" label in the viewer are removed */
+/* PM 2026-11-30 (REQ-17, REQ-74): no video length in seconds on any screen; the badge on cards and the "0:03 / 0:08" label in the viewer are removed */
 function galVideoBody() {
   if (S.galEmpty) return galEmpty('No videos yet', 'Videos you create will show up here.', 'Create a video', 'galCreateVideo');
   return GAL_VIDEO.map(([h, items], gi) => `<section style="display:flex;flex-direction:column;gap:16px">${galHead(`${h} <span class="n5" style="font-size:17px">${ic('chev')}</span>`)}

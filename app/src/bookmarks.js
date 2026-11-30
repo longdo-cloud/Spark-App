@@ -34,7 +34,7 @@ SCREENS.collection = ({ id }) => {
     <div class="tb">${backBtn()}<div class="ttl">${esc(c.name)}</div><span class="sp"></span>${c.def ? '' : `<button class="circ s glass" data-act="colMenu" aria-label="More">${ic('ellipsis')}</button>`}</div>`
   };
 };
-/* PM 2026-11-30 (REQ-9): no coin price on grid cards */
+/* PM 2026-11-30 (REQ-73, REQ-74): no coin price on grid cards */
 function colCard(t, c) {
   return `<div class="mcard press" style="width:179px;height:262px;border-radius:20px" data-act="colFeed" data-v="${t.id}"><img src="${IMG(t.img)}" alt="" loading="lazy">
   <div class="scrim" style="padding:40px 12px 12px;display:flex;flex-direction:column;gap:2px"><span class="shs">${t.name}</span></div>

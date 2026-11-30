@@ -4,13 +4,13 @@
 
 Nhánh `pm/v2` tạo từ origin/main (v2 dựng lại từ Figma ngày 27/11). Lớp PM cũ (pm/gaps, tag `pm-gaps-before-figma-sync-20261130`) không merge được vì cấu trúc khác hẳn, nên dựng lại thành file riêng, không đụng hành vi của Long ngoài 2 sửa nhỏ bên dưới.
 
-- **Lớp PM (mới, tách riêng):** `app/src/pm.js` + `app/src/pm.css`, `app/build.py` ghép pm.js sau main.js. Công tắc "Show PM marks" (cột trái, mặc định BẬT; tắt bằng công tắc hoặc `?pm=off`), tag cam "PM · A# / B# / N# · REQ-xx" nằm trong một lớp phủ `#phone` (pointer-events none, không chèn node vào markup của Long, bố cục 402x874 không đổi: đã so toạ độ mọi `[data-act]` bật và tắt), panel "PM checklist" 71 mục có nút Go (dùng JUMPS / go / reset của main.js) và khoanh phần tử sau khi nhảy.
-- **Checklist:** 58 mục cũ phân loại theo v2: 19 đúng (1 PM đã sửa), 37 còn lệch (có tag), 2 không còn áp dụng; thêm 13 mục mới (N1 tới N11, F1, F2). Bảng và bằng chứng ở `pm-docs/figma-sync-20261130/checklist-v2.md`.
-- **Sửa hành vi (PM, REQ-9):** bỏ giá coin trên card lưới category và card trong collection (`flow.js` gridCard, `bookmarks.js` colCard). Giá còn ở feed chi tiết và nút Create.
-- **Sửa hành vi (PM, REQ-17, REQ-25):** bỏ số giây độ dài video: badge trên card Gallery › Video và nhãn "0:03 / 0:08" ở viewer (`gallery.js`).
+- **Lớp PM (mới, tách riêng):** `app/src/pm.js` + `app/src/pm.css`, `app/build.py` ghép pm.js sau main.js. Công tắc "Show PM marks" (cột trái, mặc định BẬT; tắt bằng công tắc hoặc `?pm=off`), tag cam "PM · A# / B# / N# · REQ-xx" nằm trong một lớp phủ `#phone` (pointer-events none, không chèn node vào markup của Long, bố cục 402x874 không đổi: đã so toạ độ mọi `[data-act]` bật và tắt), panel "PM checklist" 71 mục (mỗi mục một tag, lệnh Go có huỷ khi bấm Go khác, `?pm=off` ẩn cả công tắc và nút) có nút Go (dùng JUMPS / go / reset của main.js) và khoanh phần tử sau khi nhảy.
+- **Checklist:** 58 mục cũ phân loại theo v2 (sau review opus): 13 đúng (1 PM đã sửa), 43 còn lệch (có tag), 1 không còn áp dụng (A14), 1 chưa kiểm được (A24); thêm 13 mục mới (N1 tới N11, F1, F2). Bảng và bằng chứng ở `pm-docs/figma-sync-20261130/checklist-v2.md`.
+- **Sửa hành vi (PM, REQ-73, REQ-74):** bỏ giá coin trên card lưới category và card trong collection (`flow.js` gridCard, `bookmarks.js` colCard). Giá còn ở feed chi tiết và nút Create.
+- **Sửa hành vi (PM, REQ-17, REQ-74):** bỏ số giây độ dài video: badge trên card Gallery › Video và nhãn "0:03 / 0:08" ở viewer (`gallery.js`).
 - **Không cần sửa:** "AI Editing" (v2 không còn chuỗi này), Short / Long (v2 đã có).
 - **Chỉ gắn tag, không dựng lại:** feed liền mạch nhiều category, hàng chip gập, viền sáng chạy trên "Use This Style", Share trong ⋯ ở màn kết quả, "Not charged" thay "refunded", onboarding, Settings, Manage plan, Restore, Rate us, giới hạn chạy song song.
-- **Cần chốt (tag vàng):** Save to collection / collection của người dùng (N1), mẫu 2 ảnh đã bỏ khỏi v1 (N2), gift (N3), Claim offer (N4), Profile / Sign in / Birthday (N5, N6), Coin history Pro (N7), nhãn Save to Album / Photos (N8), Top 10 photo styles (N10), copy "all your devices" (N11).
+- **Cần chốt (tag vàng):** Save to collection / collection của người dùng (N1), mẫu 2 ảnh đã bỏ khỏi v1 (N2), gift (N3), "100 bonus Credits/month" và bonus khi mua pack (N4; "First Week 80% OFF" xếp ở B12 theo REQ-59), Profile / Sign in / Birthday (N5, N6), Coin history Pro (N7), nhãn Save to Album / Photos (N8), Top 10 photo styles (N10), copy "all your devices" (N11).
 
 ## 2026-11-27 — Vuốt, chuyển cảnh, Try now
 
