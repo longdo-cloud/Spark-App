@@ -2,6 +2,11 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spark">
+<link rel="apple-touch-icon" href="img/coin.png">
 <title>Spark Prototype</title>
 <style>/* Spark web prototype v2 — base tokens & components (Spark DS, dark only) */
 :root{
@@ -23,7 +28,13 @@ img,video{display:block}
 /* stage + phone */
 #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:40px}
 #phone{position:relative;width:402px;height:874px;background:var(--bg);border-radius:56px;overflow:hidden;box-shadow:0 0 0 12px #1d1e21,0 0 0 13px #34363b,0 40px 120px rgba(0,0,0,.6);transform-origin:center;flex:none;isolation:isolate}
-@media (max-width:520px){#stage{display:block}#phone{width:100vw;height:100dvh;border-radius:0;box-shadow:none;transform:none!important}#side{display:none!important}}
+/* phone: full-screen, no device frame. The 402-wide design is scaled to fill the screen;
+   the canvas grows (never shrinks below 402×874) to cover the rest, so nothing is cut off. */
+html.mobile,html.mobile body{background:#000;overscroll-behavior:none;touch-action:manipulation}
+html.mobile #stage{display:block}
+html.mobile #side{display:none!important}
+html.mobile #phone{position:fixed;left:0;top:0;border-radius:0;box-shadow:none;transform-origin:0 0}
+html.mobile .status,html.mobile .island{visibility:hidden}
 #side{width:260px;color:#8e8e93;font-size:13px;line-height:1.5;flex:none}
 #side h1{color:#fff;font-size:20px;margin-bottom:6px;display:flex;gap:8px;align-items:center}
 #side h1 img{width:22px}
@@ -547,7 +558,7 @@ document.addEventListener('click', e => {
 /* ---------- motion helpers: smooth paging, mouse drag-to-swipe ---------- */
 const easeOutQuint = t => 1 - Math.pow(1 - t, 5);
 const easeInOutCubic = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-function smoothScroll(el, prop, to, dur = 520, fn, ease = easeInOutCubic) {
+function smoothScroll(el, prop, to, dur = 520, fn, ease = easeInOutCubic) { if (!el) return;
   cancelAnimationFrame(el._raf); const from = el[prop]; if (Math.abs(to - from) < 1) { fn && fn(); return; }
   if (el._snap === undefined) el._snap = el.style.scrollSnapType; el.style.scrollSnapType = 'none'; el._anim = true; const t0 = performance.now();
   const step = now => { const k = Math.min(1, (now - t0) / dur); el[prop] = from + (to - from) * ease(k); if (k < 1) el._raf = requestAnimationFrame(step); else { el.style.scrollSnapType = el._snap; el._snap = undefined; el._anim = false; fn && fn(); } };
@@ -1715,8 +1726,18 @@ function buildJump() {
   j.innerHTML = JUMPS.map(([h, items], gi) => `<b>${h}</b>` + items.map((it, i) => `<button data-g="${gi}" data-i="${i}">${it[0]}</button>`).join('')).join('');
   j.onclick = e => { const b = e.target.closest('button'); if (!b) return; closeOverlays(true); JUMPS[+b.dataset.g][1][+b.dataset.i][1](); };
 }
-function fit() { const p = document.getElementById('phone'); if (innerWidth <= 520) { p.style.transform = ''; return; } const s = Math.min(1, (innerHeight - 48) / 874); p.style.transform = `scale(${s})`; }
-addEventListener('resize', fit);
+const isMobile = () => innerWidth <= 600 || (matchMedia('(pointer:coarse)').matches && Math.min(innerWidth, innerHeight) <= 600);
+function fit() {
+  const p = document.getElementById('phone'); const mob = isMobile(); document.documentElement.classList.toggle('mobile', mob);
+  if (mob) { // full screen: scale the 402×874 design to cover the viewport, extend the canvas instead of cropping
+    const vw = (window.visualViewport ? visualViewport.width : innerWidth), vh = (window.visualViewport ? visualViewport.height : innerHeight);
+    if (vw / vh <= 402 / 874) { const s = vw / 402; p.style.width = '402px'; p.style.height = (vh / s) + 'px'; p.style.transform = `scale(${s})`; } // tall screen: fill width, extend height
+    else { const s = vh / 874; p.style.width = '402px'; p.style.height = '874px'; p.style.transform = `translateX(${(vw - 402 * s) / 2}px) scale(${s})`; } // short screen (browser bars): fit height, center
+    return;
+  }
+  p.style.width = p.style.height = ''; const s = Math.min(1, (innerHeight - 48) / 874); p.style.transform = `scale(${s})`;
+}
+addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300)); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
 buildJump(); fit(); setFirstUse(true); reset('tab_video');
 </script>
 </body></html>

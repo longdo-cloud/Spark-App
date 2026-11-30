@@ -176,7 +176,7 @@ document.addEventListener('click', e => {
 /* ---------- motion helpers: smooth paging, mouse drag-to-swipe ---------- */
 const easeOutQuint = t => 1 - Math.pow(1 - t, 5);
 const easeInOutCubic = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-function smoothScroll(el, prop, to, dur = 520, fn, ease = easeInOutCubic) {
+function smoothScroll(el, prop, to, dur = 520, fn, ease = easeInOutCubic) { if (!el) return;
   cancelAnimationFrame(el._raf); const from = el[prop]; if (Math.abs(to - from) < 1) { fn && fn(); return; }
   if (el._snap === undefined) el._snap = el.style.scrollSnapType; el.style.scrollSnapType = 'none'; el._anim = true; const t0 = performance.now();
   const step = now => { const k = Math.min(1, (now - t0) / dur); el[prop] = from + (to - from) * ease(k); if (k < 1) el._raf = requestAnimationFrame(step); else { el.style.scrollSnapType = el._snap; el._snap = undefined; el._anim = false; fn && fn(); } };

@@ -18,7 +18,13 @@ img,video{display:block}
 /* stage + phone */
 #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:40px}
 #phone{position:relative;width:402px;height:874px;background:var(--bg);border-radius:56px;overflow:hidden;box-shadow:0 0 0 12px #1d1e21,0 0 0 13px #34363b,0 40px 120px rgba(0,0,0,.6);transform-origin:center;flex:none;isolation:isolate}
-@media (max-width:520px){#stage{display:block}#phone{width:100vw;height:100dvh;border-radius:0;box-shadow:none;transform:none!important}#side{display:none!important}}
+/* phone: full-screen, no device frame. The 402-wide design is scaled to fill the screen;
+   the canvas grows (never shrinks below 402×874) to cover the rest, so nothing is cut off. */
+html.mobile,html.mobile body{background:#000;overscroll-behavior:none;touch-action:manipulation}
+html.mobile #stage{display:block}
+html.mobile #side{display:none!important}
+html.mobile #phone{position:fixed;left:0;top:0;border-radius:0;box-shadow:none;transform-origin:0 0}
+html.mobile .status,html.mobile .island{visibility:hidden}
 #side{width:260px;color:#8e8e93;font-size:13px;line-height:1.5;flex:none}
 #side h1{color:#fff;font-size:20px;margin-bottom:6px;display:flex;gap:8px;align-items:center}
 #side h1 img{width:22px}

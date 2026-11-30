@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-30 — Điện thoại: full screen, không khung
+
+- Mở trên điện thoại (≤600px hoặc màn cảm ứng nhỏ): bỏ khung iPhone, bỏ cột bên trái và status bar giả; màn 402×874 được phóng cho vừa màn hình.
+- Màn dài (Add to Home Screen, Chrome full screen): phủ kín chiều ngang, canvas kéo dài xuống dưới. Màn thấp (Safari còn thanh địa chỉ): vừa chiều cao, căn giữa.
+- Thêm meta để "Add to Home Screen" mở toàn màn hình như app.
+- Sửa lỗi smoothScroll khi màn đã đóng.
+
 ## 2026-11-27 — Thêm template video của bản cũ
 
 - Giữ nguyên template và ảnh theo Figma; thêm 14 template video của prototype cũ (Granny Rush, Window Giant, Whale Wake-up, Game Day Glow, Night Pose, Sky Pool Duo, Storm Theater, Space Drop, Moonlit Walk, Glass Nurse, Missing Moss, Melon Panic, Blue Snack, Tiny Chefs) vào sau các card Figma ở tab Video, grid và feed. Sky Pool Duo và Moonlit Walk cần 2 ảnh.

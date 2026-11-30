@@ -15,6 +15,16 @@ function buildJump() {
   j.innerHTML = JUMPS.map(([h, items], gi) => `<b>${h}</b>` + items.map((it, i) => `<button data-g="${gi}" data-i="${i}">${it[0]}</button>`).join('')).join('');
   j.onclick = e => { const b = e.target.closest('button'); if (!b) return; closeOverlays(true); JUMPS[+b.dataset.g][1][+b.dataset.i][1](); };
 }
-function fit() { const p = document.getElementById('phone'); if (innerWidth <= 520) { p.style.transform = ''; return; } const s = Math.min(1, (innerHeight - 48) / 874); p.style.transform = `scale(${s})`; }
-addEventListener('resize', fit);
+const isMobile = () => innerWidth <= 600 || (matchMedia('(pointer:coarse)').matches && Math.min(innerWidth, innerHeight) <= 600);
+function fit() {
+  const p = document.getElementById('phone'); const mob = isMobile(); document.documentElement.classList.toggle('mobile', mob);
+  if (mob) { // full screen: scale the 402×874 design to cover the viewport, extend the canvas instead of cropping
+    const vw = (window.visualViewport ? visualViewport.width : innerWidth), vh = (window.visualViewport ? visualViewport.height : innerHeight);
+    if (vw / vh <= 402 / 874) { const s = vw / 402; p.style.width = '402px'; p.style.height = (vh / s) + 'px'; p.style.transform = `scale(${s})`; } // tall screen: fill width, extend height
+    else { const s = vh / 874; p.style.width = '402px'; p.style.height = '874px'; p.style.transform = `translateX(${(vw - 402 * s) / 2}px) scale(${s})`; } // short screen (browser bars): fit height, center
+    return;
+  }
+  p.style.width = p.style.height = ''; const s = Math.min(1, (innerHeight - 48) / 874); p.style.transform = `scale(${s})`;
+}
+addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300)); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
 buildJump(); fit(); setFirstUse(true); reset('tab_video');
