@@ -21,10 +21,11 @@ function galEmpty(title, msg, cta, act) {
     <div style="font-size:22px;line-height:28px;font-weight:700;margin-top:-16px">${title}</div><div style="font-size:15px;line-height:20px;color:rgba(255,255,255,.7);margin-top:4px;text-align:center">${msg}</div></div>
     <button class="btn glass prom" style="height:46px;width:auto;padding:0 28px;font-weight:600" data-act="${act}">${cta}</button></div>`;
 }
+/* PM 2026-11-30 (REQ-17, REQ-25): no video length in seconds on any screen; the badge on cards and the "0:03 / 0:08" label in the viewer are removed */
 function galVideoBody() {
   if (S.galEmpty) return galEmpty('No videos yet', 'Videos you create will show up here.', 'Create a video', 'galCreateVideo');
   return GAL_VIDEO.map(([h, items], gi) => `<section style="display:flex;flex-direction:column;gap:16px">${galHead(`${h} <span class="n5" style="font-size:17px">${ic('chev')}</span>`)}
-  <div class="hscroll" style="gap:12px;padding:0 16px">${items.map(([img, d], i) => `<button class="mcard press" style="width:148px;height:264px;border-radius:12px" data-act="galPlay" data-g="${gi}" data-i="${i}"><img src="${IMG(img)}" alt="" loading="lazy"><span class="abs" style="left:8px;bottom:8px;height:21px;padding:0 8px;border-radius:8px;background:rgba(0,0,0,.48);font-size:11px;font-weight:600;display:flex;align-items:center">${d}</span></button>`).join('')}</div></section>`).join('');
+  <div class="hscroll" style="gap:12px;padding:0 16px">${items.map(([img, d], i) => `<button class="mcard press" style="width:148px;height:264px;border-radius:12px" data-act="galPlay" data-g="${gi}" data-i="${i}"><img src="${IMG(img)}" alt="" loading="lazy"></button>`).join('')}</div></section>`).join('');
 }
 function galImageBody() {
   const sel = S.galSelect;
@@ -102,8 +103,7 @@ SCREENS.galView = ({ img, title = 'Wolf Cut', kind = 'photo', dur = '0:08' }) =>
     html: `<div class="tb">${backBtn()}<div class="ttl" style="font-size:20px;font-weight:600">${title}</div>${vid ? `<span class="sp"></span><button class="circ s glass" data-act="galMore" aria-label="More">${ic('ellipsis')}</button>` : ''}</div>
     <button class="abs" style="left:31px;top:134px;width:340px;height:604px;border-radius:24px;overflow:hidden" data-act="${vid ? 'galPP' : ''}"><img src="${IMG(img)}" alt="" style="width:100%;height:100%;object-fit:cover">
       ${vid ? `<span class="abs gpp" style="left:138px;top:270px;width:64px;height:64px;border-radius:1000px;background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;font-size:22px">${ic('play')}</span>
-      <span class="abs" style="left:20px;top:570px;width:300px;height:4px;border-radius:2px;background:rgba(255,255,255,.3)"><i class="gprog" style="display:block;width:110px;height:4px;border-radius:2px;background:#fff"></i></span>
-      <span class="abs" style="left:20px;top:576px;font-size:12px;line-height:14px;font-weight:600;color:rgba(255,255,255,.85)">0:03 / ${dur}</span>` : ''}</button>
+      <span class="abs" style="left:20px;top:570px;width:300px;height:4px;border-radius:2px;background:rgba(255,255,255,.3)"><i class="gprog" style="display:block;width:110px;height:4px;border-radius:2px;background:#fff"></i></span>` : ''}</button>
     <div class="abs" style="left:16px;right:16px;top:762px;display:flex;gap:12px"><button class="btn" style="flex:1;height:50px;background:#2c2c2e;color:#fff;font-weight:600" data-act="shareTo">Share</button>
       <button class="btn glass prom" style="flex:1;height:50px;font-weight:500" data-act="galSave">${vid ? 'Save to Photos' : 'Save'}</button></div>`
   };
