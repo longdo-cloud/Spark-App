@@ -12,6 +12,58 @@ Nhánh `pm/v2` tạo từ origin/main (v2 dựng lại từ Figma ngày 27/11). 
 - **Chỉ gắn tag, không dựng lại:** feed liền mạch nhiều category, hàng chip gập, viền sáng chạy trên "Use This Style", Share trong ⋯ ở màn kết quả, "Not charged" thay "refunded", onboarding, Settings, Manage plan, Restore, Rate us, giới hạn chạy song song.
 - **Cần chốt (tag vàng):** Save to collection / collection của người dùng (N1), mẫu 2 ảnh đã bỏ khỏi v1 (N2), gift (N3), "100 bonus Credits/month" và bonus khi mua pack (N4; "First Week 80% OFF" xếp ở B12 theo REQ-59), Profile / Sign in / Birthday (N5, N6), Coin history Pro (N7), nhãn Save to Album / Photos (N8), Top 10 photo styles (N10), copy "all your devices" (N11).
 
+## 2026-11-30 — Điện thoại: full screen, không khung
+
+- Mở trên điện thoại (≤600px hoặc màn cảm ứng nhỏ): bỏ khung iPhone, bỏ cột bên trái và status bar giả; màn 402×874 được phóng cho vừa màn hình.
+- Màn dài (Add to Home Screen, Chrome full screen): phủ kín chiều ngang, canvas kéo dài xuống dưới. Màn thấp (Safari còn thanh địa chỉ): vừa chiều cao, căn giữa.
+- Thêm meta để "Add to Home Screen" mở toàn màn hình như app.
+- Sửa lỗi smoothScroll khi màn đã đóng.
+- iPhone 16 Pro Max / màn dài: đo chiều cao bằng 100lvh (cả màn hình, kể cả dưới thanh Safari) nên phủ kín, không còn viền đen hai bên và dải đen ở đáy.
+
+## 2026-11-27 — Thêm template video của bản cũ
+
+- Giữ nguyên template và ảnh theo Figma; thêm 14 template video của prototype cũ (Granny Rush, Window Giant, Whale Wake-up, Game Day Glow, Night Pose, Sky Pool Duo, Storm Theater, Space Drop, Moonlit Walk, Glass Nurse, Missing Moss, Melon Panic, Blue Snack, Tiny Chefs) vào sau các card Figma ở tab Video, grid và feed. Sky Pool Duo và Moonlit Walk cần 2 ảnh.
+- Video chỉ chạy khi đang hiện trên màn hình. Bỏ video Space Drop đang gắn nhầm vào Cosmic Night.
+## 2026-11-30 — Refill credits: coin xoay theo motion Figma 1222:112838 (282px, có độ dày 13 lớp viền, nghiêng 28°), bỏ vòng tròn trắng bị dính style spinner
+
+## 2026-11-30 — Bookmarks: collection trống và ô New collection viền nét đứt như Figma, "Add templates" màu lime, ảnh bìa bo 16
+
+## 2026-11-30 — Các màn Result (video, ảnh, Tools, Failed) dùng nút ✕ thay cho nút quay lại
+
+## 2026-11-30 — Feed: lăn chuột/trackpad cuộn theo tay (thấy template kế tiếp trượt vào như Figma 02b) rồi tự dừng đúng template; vùng cuối hàng chip trước nút lọc đổi từ phủ đen sang làm mờ
+
+## 2026-11-30 — Feed: chạm vào video khi đang thu gọn thì hiện lại đầy đủ (chip, tên, Save/More, Use This Style) như pm-audit; vuốt tiếp thì thu gọn lại
+
+## 2026-11-30 — Hairstyle detail đúng Figma (ảnh before/after và preset cắt theo Figma, khoảng cách preset 8px)
+
+## 2026-11-30 — Bỏ "See all" ở tiêu đề hàng tab Tools
+
+## 2026-11-30 — Thẻ Credits (Pro) theo Figma, motion coin
+
+- Thẻ Credits (Pro) theo Figma 1222:117552: nền #1c1c1f 92% + quầng tím, 2 vệt sáng hồng/mint, ngôi sao xuất từ Figma (img/credit_star.webp), sparkle, coin 40px, thanh tiến độ như Figma.
+- Motion lấy từ Figma: Refill credits — coin xoay (rotateY 360°, nghiêng rotateX 28°, 3s lặp) kèm vệt sáng quét; Gift · Claim offer Option 1 — vệt sáng quét qua coin 2.4s lặp.
+
+## 2026-11-30 — Icon Styles/Tools, banner tab Photo
+
+- Icon trong vòng tròn 56px đúng size Figma: Styles (tab Photo) SF 16pt, Tools 19pt.
+- Banner tab Photo làm lại như nhánh pm-audit: ảnh trước (selfie) / sau (AI) riêng, kéo ở bất kỳ đâu trên banner, thanh chia tự đung đưa nhẹ cho tới khi chạm; Try it! vào thẳng Create (Candlelight Wish).
+- Đổi màn / chuyển nhanh trong panel demo không còn để sót lớp tour guide.
+
+## 2026-11-30 — Tour guide, trạng thái lần đầu, chọn nhiều, motion
+
+- Tour guide (Figma 1672:17680): Tour 1 → 2 ở tab Video, Tour 3 → 4 khi mở feed lần đầu, Tour 5 nếu đã vuốt feed (thanh chip thu gọn). Mỗi bước hiện một lần, chạm bất kỳ đâu để qua bước sau; nền tối 68%, vùng sáng bo 24 viền trắng 70%, bàn tay có animation.
+- Trạng thái lần đầu dùng (mặc định khi mở app): Queue / Video / Image / Uploads trống, Bookmarks chỉ có Default collection trống, Choose a photo chưa có ảnh, chưa đồng ý Guidelines, khách 480 coin. Panel demo: "Lần đầu dùng" / "Đã dùng · có dữ liệu" và từng bước Tour.
+- Chọn nhiều: viền #30d158 2px, bo 16, dấu check 24px ở góc trên phải (cách 8px) như Figma; chọn/bỏ chọn tại chỗ có animation, Select All lần lượt.
+- Motion: lăn chuột mượt cho các trang cuộn dọc; đổi trạng thái (tab Gallery, preset, chọn…) chuyển mờ dần thay vì giật; giữ vị trí cuộn ngang của các hàng; nội dung trượt nhẹ khi mở màn; chuyển tab có hiệu ứng; bấm lại tab đang mở thì cuộn lên đầu; bấm nhanh trong lúc chuyển màn không bị bỏ qua.
+
+## 2026-11-30 — Theo flow FigJam mới + cập nhật Figma
+
+- Điều hướng theo flow FigJam: bấm thẻ ở tab Video / Photo / Top 10 và Try now / Try it! vào thẳng Create; tiêu đề Top 10 và Discover Banner (tab Video) mở Collection grid ảnh; tab Tools: tiêu đề collection / See all → Hairstyle detail, banner Try Now và thẻ → Create.
+- Tab Tools theo Figma mới: banner Short Hair → Long Hair, thẻ 160×252, nút See all, ảnh như Figma.
+- Collection grid ảnh: Lavender Birthday, Candlelight Wish, Cake Princess, Paper Cut Portrait, Thirty & Thriving, Felt Doll; hàng chip ảnh bắt đầu bằng 📸 Trending AI Photo.
+- Tools / Photo result – Failed: Try again · 100 + Use another photo.
+- Gallery theo Figma mới: ảnh tab Video như Figma; viewer toàn màn hình (thanh play/tua/âm thanh) + menu ⋯ (Save to Photos, Share, Remake, Delete); chọn nhiều cho Video / Image / Uploads (nhấn giữ, Select All, ✕, Save to Photos, thùng rác) và alert Delete mới; Image – Empty; Uploads – Empty → Photo picker → Uploads grid (ô Add Photo); Queue → View mở Photo result kiểu Tools.
+
 ## 2026-11-27 — Vuốt, chuyển cảnh, Try now
 
 - Hero banner, hàng category và các hàng thẻ kéo được bằng chuột (vuốt); hero tự trượt về đúng trang, tạm dừng tự chạy khi người dùng vuốt.

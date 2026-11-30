@@ -2,7 +2,7 @@
 const ICONS = __ICONS__;
 const FIG = __FIG__; // icons exported from Figma (SF Symbols), px at 144px font size
 const ic = (n, cls = '') => { const f = FIG[n]; if (f) return `<i class="ic fi fi-${n} ${cls}" aria-hidden="true" style="width:${(f[0] / 144).toFixed(3)}em;height:${(f[1] / 144).toFixed(3)}em"></i>`; const d = ICONS[n]; if (!d) return ''; return `<svg class="ic ${cls}" viewBox="${d[0]}" aria-hidden="true"><path d="${d[1]}"/></svg>`; };
-const IMG = h => `img/${h}.jpg`;
+const IMG = h => h.includes('/') ? h : `img/${h}.jpg`;
 const PNG = n => `img/${n}.png`;
 const COIN = `<img class="coin" src="img/coin.png" alt="">`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -16,6 +16,21 @@ const T = { // templates (video + photo)
   skyhero: { id: 'skyhero', name: 'Sky Hero', kind: 'video', img: '3b449190bc', price: 100, cat: 'Action' },
   dream: { id: 'dream', name: 'Dreamscape', kind: 'video', img: '3188779628', price: 100, cat: 'Action' },
   pinkhair: { id: 'pinkhair', name: 'Pastel Waves', kind: 'video', img: '89c24bbb5c', price: 100, cat: 'Trending' },
+  /* video templates from the previous prototype (clips in v/, posters in p/) */
+  granny: { id: 'granny', name: 'Granny Rush', kind: 'video', img: 'p/12.jpg', v: '12', price: 100, cat: 'Funny' },
+  giant: { id: 'giant', name: 'Window Giant', kind: 'video', img: 'p/13.jpg', v: '13', price: 100, cat: 'Cinematic' },
+  whale: { id: 'whale', name: 'Whale Wake-up', kind: 'video', img: 'p/14.jpg', v: '14', price: 100, cat: 'Funny' },
+  gameday: { id: 'gameday', name: 'Game Day Glow', kind: 'video', img: 'p/08.jpg', v: '08', price: 100, cat: 'Trending' },
+  rain: { id: 'rain', name: 'Night Pose', kind: 'video', img: 'p/10.jpg', v: '10', price: 100, cat: 'Dance' },
+  pool: { id: 'pool', name: 'Sky Pool Duo', kind: 'video', img: 'p/06.jpg', v: '06', price: 100, cat: 'Couple', people: 2 },
+  storm: { id: 'storm', name: 'Storm Theater', kind: 'video', img: 'p/02.jpg', v: '02', price: 100, cat: 'Cinematic' },
+  space: { id: 'space', name: 'Space Drop', kind: 'video', img: 'p/05.jpg', v: '05', price: 100, cat: 'Action' },
+  moon: { id: 'moon', name: 'Moonlit Walk', kind: 'video', img: 'p/11.jpg', v: '11', price: 100, cat: 'Romance', people: 2 },
+  nurse: { id: 'nurse', name: 'Glass Nurse', kind: 'video', img: 'p/18.jpg', v: '18', price: 100, cat: 'Funny' },
+  moss: { id: 'moss', name: 'Missing Moss', kind: 'video', img: 'p/19.jpg', v: '19', price: 100, cat: 'Cinematic' },
+  melon: { id: 'melon', name: 'Melon Panic', kind: 'video', img: 'p/20.jpg', v: '20', price: 100, cat: 'Funny' },
+  snack: { id: 'snack', name: 'Blue Snack', kind: 'video', img: 'p/01.jpg', v: '01', price: 100, cat: 'Funny' },
+  chefs: { id: 'chefs', name: 'Tiny Chefs', kind: 'video', img: 'p/03.jpg', v: '03', price: 100, cat: 'Trending' },
   lavender: { id: 'lavender', name: 'Lavender Birthday', kind: 'photo', img: '0e4cddc53b', price: 100, cat: 'Birthday' },
   cake: { id: 'cake', name: 'Cake Princess', kind: 'photo', img: 'd4bd65a314', price: 100, cat: 'Birthday' },
   thirty: { id: 'thirty', name: 'Thirty & Thriving', kind: 'photo', img: '4378f76bb3', price: 100, cat: 'Birthday' },
@@ -60,13 +75,14 @@ function build(name, args) {
   el._r = r; return el;
 }
 function mountEl(el) { try { el._r.mount && el._r.mount(el); } catch (e) { console.error(e); } }
+let pendingGo = null;
 function go(name, args, anim = 'push') {
-  if (busy) return; const el = build(name, args); if (!el) return;
+  if (busy) { pendingGo = [name, args, anim]; return; } const el = build(name, args); if (!el) return;
   const prev = stack[stack.length - 1];
   stack.push({ name, args, el });
-  $phone().appendChild(el); mountEl(el);
+  $phone().appendChild(el); mountEl(el); el.classList.add('fresh'); setTimeout(() => el.classList.remove('fresh'), 700);
   if (prev && anim !== 'none') { busy = true; el.classList.add('enter-' + anim); if (anim === 'push') prev.el.classList.add('leave-push');
-    setTimeout(() => { el.classList.remove('enter-' + anim); prev.el.classList.remove('leave-push'); prev.el.style.display = 'none'; busy = false; }, anim === 'push' ? 420 : 450); }
+    setTimeout(() => { el.classList.remove('enter-' + anim); prev.el.classList.remove('leave-push'); prev.el.style.display = 'none'; busy = false; if (pendingGo) { const p = pendingGo; pendingGo = null; go(...p); } }, anim === 'push' ? 420 : 450); }
   else if (prev) prev.el.style.display = 'none';
   pauseOthers(el); onRoute();
 }
@@ -87,14 +103,17 @@ function replace(name, args, anim = 'fade') {
   pauseOthers(el); onRoute();
 }
 function reset(name, args) { closeOverlays(true); stack.splice(0).forEach(s => s.el.remove()); go(name, args, 'none'); }
-function rerender() { const cur = stack[stack.length - 1]; if (!cur) return; const sc = cur.el.querySelector('.scroll'); const top = sc ? sc.scrollTop : 0;
-  const el = build(cur.name, cur.args); cur.el.replaceWith(el); cur.el = el; mountEl(el); const sc2 = el.querySelector('.scroll'); if (sc2) sc2.scrollTop = top; }
+function withTransition(fn) { if (document.startViewTransition && !document.hidden) { try { return document.startViewTransition(fn); } catch (e) { } } fn(); }
+function rerender(opts = {}) { const cur = stack[stack.length - 1]; if (!cur) return;
+  const run = () => { const sc = cur.el.querySelector('.scroll'); const top = sc ? sc.scrollTop : 0; const hs = [...cur.el.querySelectorAll('.hscroll')].map(h => h.scrollLeft);
+    const el = build(cur.name, cur.args); cur.el.replaceWith(el); cur.el = el; mountEl(el); const sc2 = el.querySelector('.scroll'); if (sc2) sc2.scrollTop = top; el.querySelectorAll('.hscroll').forEach((h, i) => { if (hs[i]) h.scrollLeft = hs[i]; }); };
+  opts.instant ? run() : withTransition(run); }
 function pauseOthers(active) { document.querySelectorAll('#phone video').forEach(v => { if (!active.contains(v)) v.pause(); else if (v.dataset.auto !== undefined) v.play().catch(() => { }); }); }
 function onRoute() { const cur = stack[stack.length - 1]; document.querySelectorAll('#side .jump button').forEach(b => b.classList.toggle('cur', b.dataset.go === cur.name)); }
 
 /* ---------- overlays ---------- */
 function closeOverlays(instant) {
-  $phone().querySelectorAll('.dim,.sheet,.alertdim').forEach(n => { if (instant) n.remove(); else { n.classList.add('out'); setTimeout(() => n.remove(), 340); } });
+  $phone().querySelectorAll('.dim,.sheet,.alertdim,.spot').forEach(n => { if (instant) n.remove(); else { n.classList.add('out'); setTimeout(() => n.remove(), 340); } });
 }
 function sheet({ title = '', html, right = 'close', left = '', cls = '', dim = true, onMount }) {
   closeOverlays(true); const p = $phone();
@@ -137,14 +156,14 @@ function tabBar(active) {
 }
 function largeTitle(title, extra = '') { return `<div class="tbL"><div class="lt">${title}</div>${joinNow()}${extra}</div>`; }
 function card(t, w = 160, h = 252, act = 'openTpl', title = true) {
-  const media = t.v ? `<video src="v/${t.v}.mp4" poster="${IMG(t.img)}" muted loop playsinline preload="none"></video>` : `<img src="${IMG(t.img)}" alt="" loading="lazy">`;
+  const media = t.v ? `<video src="v/${t.v}.mp4" poster="${IMG(t.img)}" muted loop playsinline preload="metadata" data-auto></video>` : `<img src="${IMG(t.img)}" alt="" loading="lazy">`;
   return `<button class="mcard press" style="width:${w}px;height:${h}px" data-act="${act}" data-v="${t.id}">${media}${title ? `<div class="scrim">${t.name}</div>` : ''}</button>`;
 }
 
 /* ---------- actions ---------- */
 const ACT = {
   back: () => back(), closeSheet: () => closeSheet(),
-  tab: el => { S.tab = el.dataset.v; reset('tab_' + S.tab); },
+  tab: el => { if (S.tab === el.dataset.v && stack.length === 1) { const sc = stack[0].el.querySelector('.scroll'); if (sc) smoothScroll(sc, 'scrollTop', 0, 500, null, easeOutQuint); return; } S.tab = el.dataset.v; withTransition(() => reset('tab_' + S.tab)); },
   search: () => toast('Search is coming soon', { icon: '' }),
   paywall: () => go('paywall', {}, 'up'),
   coins: () => go('refill', {}),
@@ -157,7 +176,7 @@ document.addEventListener('click', e => {
 /* ---------- motion helpers: smooth paging, mouse drag-to-swipe ---------- */
 const easeOutQuint = t => 1 - Math.pow(1 - t, 5);
 const easeInOutCubic = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-function smoothScroll(el, prop, to, dur = 520, fn, ease = easeInOutCubic) {
+function smoothScroll(el, prop, to, dur = 520, fn, ease = easeInOutCubic) { if (!el) return;
   cancelAnimationFrame(el._raf); const from = el[prop]; if (Math.abs(to - from) < 1) { fn && fn(); return; }
   if (el._snap === undefined) el._snap = el.style.scrollSnapType; el.style.scrollSnapType = 'none'; el._anim = true; const t0 = performance.now();
   const step = now => { const k = Math.min(1, (now - t0) / dur); el[prop] = from + (to - from) * ease(k); if (k < 1) el._raf = requestAnimationFrame(step); else { el.style.scrollSnapType = el._snap; el._snap = undefined; el._anim = false; fn && fn(); } };
@@ -189,15 +208,28 @@ function attachPager(sc) {
   const H = () => sc.clientHeight, pages = () => sc.querySelectorAll(':scope > section');
   const goTo = i => { const n = pages().length; i = Math.max(0, Math.min(n - 1, i)); smoothScroll(sc, 'scrollTop', i * H(), 620, () => { sc._lock = Date.now(); }, easeOutQuint); };
   const cur = () => Math.round(sc.scrollTop / H());
+  /* Wheel / trackpad: the feed follows the wheel continuously (you see the next template slide in, as in Figma 02b · scrolled),
+     then settles on the nearest template when the wheel stops — a small push past 15% moves to the next one */
+  let wStart = null, wTimer = 0, wTarget = null, wRaf = 0;
   sc.addEventListener('wheel', e => {
-    e.preventDefault(); if (sc._anim || Date.now() - (sc._lock || 0) < 380 || Math.abs(e.deltaY) < 6) { sc._lock = sc._anim ? sc._lock : Date.now() - 300; return; }
-    goTo(cur() + (e.deltaY > 0 ? 1 : -1));
+    e.preventDefault(); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const h = H(), max = sc.scrollHeight - h; cancelAnimationFrame(sc._raf); sc._anim = false;
+    if (wStart === null) { wStart = sc.scrollTop; wTarget = sc.scrollTop; if (sc._snap === undefined) sc._snap = sc.style.scrollSnapType; sc.style.scrollSnapType = 'none'; }
+    const dy = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
+    wTarget = Math.max(Math.max(0, Math.round(wStart / h) * h - h), Math.min(Math.min(max, Math.round(wStart / h) * h + h), wTarget + dy));
+    if (!wRaf) { const step = () => { const d = wTarget - sc.scrollTop; if (Math.abs(d) < .5) { sc.scrollTop = wTarget; wRaf = 0; return; } sc.scrollTop += d * .28; wRaf = requestAnimationFrame(step); }; wRaf = requestAnimationFrame(step); }
+    clearTimeout(wTimer);
+    wTimer = setTimeout(() => {
+      cancelAnimationFrame(wRaf); wRaf = 0; const i0 = Math.round(wStart / h), moved = (wTarget - i0 * h) / h;
+      const i = Math.abs(moved) > .15 ? i0 + Math.sign(moved) : i0; wStart = null;
+      sc.style.scrollSnapType = sc._snap; sc._snap = undefined; goTo(i);
+    }, 140);
   }, { passive: false });
   sc.addEventListener('pointerdown', e => {
     if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button')) return;
     const k = phoneScale(sc), y0 = e.clientY, s0 = sc.scrollTop, t0 = performance.now(); let moved = false; cancelAnimationFrame(sc._raf);
     const move = ev => { const dy = (ev.clientY - y0) / k; if (!moved && Math.abs(dy) < 5) return; if (!moved) { moved = true; sc._snap = sc.style.scrollSnapType; sc.style.scrollSnapType = 'none'; } sc.scrollTop = s0 - dy; };
-    const up = ev => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); if (!moved) return; sc.style.scrollSnapType = sc._snap; sc._snap = undefined;
+    const up = ev => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); if (!moved) return; sc.style.scrollSnapType = sc._snap; sc._snap = undefined; window.addEventListener('click', ce => { ce.stopPropagation(); ce.preventDefault(); }, { capture: true, once: true });
       const dy = (ev.clientY - y0) / k, vel = dy / Math.max(1, performance.now() - t0), i0 = Math.round(s0 / H());
       goTo(Math.abs(dy) > H() * .18 || Math.abs(vel) > .45 ? i0 + (dy < 0 ? 1 : -1) : i0); };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
@@ -208,4 +240,48 @@ function attachPager(sc) {
     if (m) { m.style.transform = `translateY(${r * h * .3}px) scale(${1 + a * .08})`; m.style.filter = `brightness(${1 - a * .45})`; }
     p.querySelectorAll('.fmeta,.fside,.fuse').forEach(n => { n.style.transform = `translateY(${-r * 40}px)`; }); }); };
   sc.addEventListener('scroll', fx, { passive: true }); fx();
+}
+
+/* Smooth mouse-wheel scrolling for vertical pages (trackpads keep native scrolling) */
+document.addEventListener('wheel', e => {
+  const sc = e.target.closest('.scroll'); if (!sc || sc.classList.contains('feedsc') || !document.getElementById('phone').contains(sc) || e.ctrlKey) return;
+  const notched = e.deltaMode === 1 || (Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY) && Math.abs(e.deltaX) < 1); if (!notched) return;
+  e.preventDefault(); const max = sc.scrollHeight - sc.clientHeight;
+  sc._wt = Math.max(0, Math.min(max, (sc._wa ? sc._wt : sc.scrollTop) + (e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY)));
+  if (sc._wa) return; sc._wa = true;
+  const step = () => { const d = sc._wt - sc.scrollTop; if (Math.abs(d) < .5) { sc.scrollTop = sc._wt; sc._wa = false; return; } sc.scrollTop += d * .16; requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}, { passive: false });
+
+/* ---------- First use (empty states) + tour guide — Figma 1672:17680 ---------- */
+S.firstUse = true; S.toured = {};
+const HAND = '<svg viewBox="0 0 24 24"><path d="M10 9.5V4a2 2 0 0 0-4 0v10M14 10V9a2 2 0 0 0-4 0v1M18 11v-1a2 2 0 0 0-4 0M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const TOURS = {
+  1: { hole: [10, 554, 384, 49], hand: [239, 575, 'swipeX'], trail: [143, 593, 110, 'x'], tip: 667, t: 'Swipe to browse collections', s: 'Tap one to open it', c: 'Tap anywhere to continue' },
+  2: { hole: [10, 623, 224, 40], hand: [74, 639, 'tap'], tip: 519, t: 'Tap a collection name to see all', s: 'Every style in that collection, in one grid', c: 'Tap anywhere to continue' },
+  3: { hand: [177, 326, 'swipeUp'], trail: [197, 338, 100, 'y'], tip: 502, t: 'Swipe up to see more styles', s: 'Tap anywhere to start', c: '' },
+  4: { hole: [10, 118, 382, 48], ring: [346, 120], hand: [229, 138, 'swipeX'], trail: [133, 156, 110, 'x'], tip: 230, t: 'Swipe to browse categories', s: 'Tap the filter to see them all', c: 'Tap anywhere to continue' },
+  5: { hole: [212, 60, 48, 48], hand: [215, 80, 'tap'], tip: 172, t: 'Tap to change category', s: 'All categories open in one list', c: 'Tap anywhere to continue' },
+};
+function tour(n, next, force) {
+  if (!force && (!S.firstUse || S.toured[n])) { next && next(); return; }
+  S.toured[n] = 1; const T0 = TOURS[n]; const p = $phone(); p.querySelectorAll('.spot').forEach(x => x.remove());
+  const d = document.createElement('div'); d.className = 'spot'; d.dataset.tour = n;
+  d.innerHTML = `${T0.hole ? `<div class="spot-hole" style="left:${T0.hole[0]}px;top:${T0.hole[1]}px;width:${T0.hole[2]}px;height:${T0.hole[3]}px"></div>` : '<div class="abs" style="inset:0;background:rgba(0,0,0,.68)"></div>'}
+    ${T0.ring ? `<span class="spot-ring" style="left:${T0.ring[0]}px;top:${T0.ring[1]}px"></span>` : ''}
+    ${T0.trail ? `<span class="spot-trail ${T0.trail[3]}" style="left:${T0.trail[0]}px;top:${T0.trail[1]}px;${T0.trail[3] === 'x' ? `width:${T0.trail[2]}px;height:8px` : `width:8px;height:${T0.trail[2]}px`}"></span>` : ''}
+    <span class="spot-hand ${T0.hand[2]}" style="left:${T0.hand[0]}px;top:${T0.hand[1]}px">${HAND}</span>
+    <div class="spot-tip" style="top:${T0.tip}px"><b>${T0.t}</b><span>${T0.s}</span>${T0.c ? `<em>${T0.c}</em>` : ''}</div>`;
+  p.appendChild(d); requestAnimationFrame(() => d.classList.add('in'));
+  const close = () => { d.classList.remove('in'); setTimeout(() => d.remove(), 280); };
+  d._close = close; d.addEventListener('click', e => { e.stopPropagation(); close(); if (next) setTimeout(next, 320); });
+  return d;
+}
+const DEMO = {};
+function setFirstUse(on) {
+  if (!DEMO.saved) { DEMO.saved = true; DEMO.col = JSON.stringify(S.collections); DEMO.q = JSON.stringify(QUEUE); DEMO.img = [...GAL_IMAGE]; }
+  S.firstUse = on; S.toured = {}; S.galSelect = null; S.bookmarks = new Set();
+  if (on) { QUEUE = { waiting: [], making: [], failed: [] }; S.galEmpty = true; GAL_IMAGE = []; GAL_UPLOADS = []; S.collections = [{ id: 'default', name: 'Default collection', items: [], def: true }];
+    hasCreations = false; hasRecent = false; S.guideAgreed = false; S.signedIn = false; S.pro = false; S.spent = false; S.coins = 480; }
+  else { QUEUE = JSON.parse(DEMO.q); S.galEmpty = false; GAL_IMAGE = [...DEMO.img]; GAL_UPLOADS = ['beauty_1', '1b0f2344af', 'beauty_3', '06ccfcec0c', '412b08d966', '6bf99536b9', '84470c5150', 'beauty_2']; S.collections = JSON.parse(DEMO.col); hasCreations = true; hasRecent = true; S.guideAgreed = true; }
 }
