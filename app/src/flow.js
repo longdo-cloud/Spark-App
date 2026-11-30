@@ -13,10 +13,11 @@ function chipsRow(active, filterAct = 'cats') {
   <div class="abs" style="right:0;top:0;width:105px;height:36px;background:linear-gradient(90deg,transparent,#000 50%);pointer-events:none"></div>
   <button class="abs" style="right:16px;top:0;width:36px;height:36px;display:flex;align-items:center;justify-content:center" data-act="${filterAct}" aria-label="Filter">${FILTER_SVG}</button></div>`;
 }
+/* PM 2026-11-30 (REQ-9): no coin price on grid cards; price lives on the feed detail and the Create button */
 function gridCard(t) {
   const bm = S.bookmarks.has(t.id);
   return `<div class="mcard press" style="width:179px;height:318px;border-radius:20px" data-act="openTpl" data-v="${t.id}">${t.v ? `<video src="v/${t.v}.mp4" poster="${IMG(t.img)}" muted loop playsinline autoplay data-auto></video>` : `<img src="${IMG(t.img)}" alt="" loading="lazy">`}
-   <div class="scrim" style="padding:40px 12px 12px;display:flex;flex-direction:column;gap:2px"><span class="shs">${t.name}</span><span class="fns" style="display:flex;align-items:center;gap:4px"><img src="img/coin.png" style="width:16px;height:16px" alt="">${t.price}</span></div>
+   <div class="scrim" style="padding:40px 12px 12px;display:flex;flex-direction:column;gap:2px"><span class="shs">${t.name}</span></div>
    <button style="${BM_BTN}" data-act="toggleBm" data-v="${t.id}" aria-label="Save">${ic(bm ? 'bookmarkf' : 'bookmark')}</button></div>`;
 }
 SCREENS.grid = ({ title = '🔥 Trending AI Video' }) => {
