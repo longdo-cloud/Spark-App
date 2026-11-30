@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-30 — Icon Styles/Tools, banner tab Photo
+
+- Icon trong vòng tròn 56px đúng size Figma: Styles (tab Photo) SF 16pt, Tools 19pt.
+- Banner tab Photo làm lại như nhánh pm-audit: ảnh trước (selfie) / sau (AI) riêng, kéo ở bất kỳ đâu trên banner, thanh chia tự đung đưa nhẹ cho tới khi chạm; Try it! vào thẳng Create (Candlelight Wish).
+- Đổi màn / chuyển nhanh trong panel demo không còn để sót lớp tour guide.
+
 ## 2026-11-30 — Tour guide, trạng thái lần đầu, chọn nhiều, motion
 
 - Tour guide (Figma 1672:17680): Tour 1 → 2 ở tab Video, Tour 3 → 4 khi mở feed lần đầu, Tour 5 nếu đã vuốt feed (thanh chip thu gọn). Mỗi bước hiện một lần, chạm bất kỳ đâu để qua bước sau; nền tối 68%, vùng sáng bo 24 viền trắng 70%, bàn tay có animation.

@@ -98,7 +98,7 @@ function onRoute() { const cur = stack[stack.length - 1]; document.querySelector
 
 /* ---------- overlays ---------- */
 function closeOverlays(instant) {
-  $phone().querySelectorAll('.dim,.sheet,.alertdim').forEach(n => { if (instant) n.remove(); else { n.classList.add('out'); setTimeout(() => n.remove(), 340); } });
+  $phone().querySelectorAll('.dim,.sheet,.alertdim,.spot').forEach(n => { if (instant) n.remove(); else { n.classList.add('out'); setTimeout(() => n.remove(), 340); } });
 }
 function sheet({ title = '', html, right = 'close', left = '', cls = '', dim = true, onMount }) {
   closeOverlays(true); const p = $phone();
