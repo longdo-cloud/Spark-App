@@ -1,5 +1,7 @@
 /* Profile → Credits & Account — Figma 1222:114910 */
 const BIGCOIN = 'img/bigcoin.png';
+/* Coin with Figma motion: 'spin' = Refill credits (Coin Spin 3s loop: rotateY 360°, rotateX 0→28°→0, glare sweeps); 'glare' = Gift · Claim offer Option 1 (glare 2.4s loop) */
+const coinFx = (w, mode, style = '') => `<div class="coinfx ${mode}" style="width:${w}px;height:${w}px;${style}"><div class="cf-in"><img src="${BIGCOIN}" alt=""><i class="cf-glare"><b></b></i></div></div>`;
 const PRO = { used: 3190, total: 4000, weekly: 9, reset: 'Dec 16, 2026' };
 const fmt = n => n.toLocaleString('en-US');
 const chevR = `<span class="r">${ic('chev')}</span>`;
@@ -10,12 +12,17 @@ function creditsCard() {
   const stars = [[300, 30], [250, 70], [60, 110], [330, 120], [190, 20]].map(([x, y]) => `<i style="position:absolute;left:${x}px;top:${y}px;width:2px;height:2px;border-radius:1px;background:rgba(255,255,255,.7)"></i>`).join('');
   if (S.pro) {
     const pct = 76;
-    return `<div style="position:relative;margin:20px 3px 0;border-radius:28px;padding:25px 21px 25px;${bg};box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)">
-      <div style="position:absolute;inset:0;border-radius:28px;overflow:hidden;pointer-events:none">${stars}<img src="img/prostar.png" alt="" style="position:absolute;right:0;top:0;width:108px;height:78px;-webkit-mask:radial-gradient(90% 90% at 70% 20%,#000 55%,transparent);mask:radial-gradient(90% 90% at 70% 20%,#000 55%,transparent)"></div>
+    // Figma 1222:117552 · Sheet · Credits (Pro): #1c1c1f 92% + violet radial, pearl glows, star art exported from Figma (img/credit_star.webp)
+    const sp = [[301, 30], [251, 70], [61, 110], [331, 120], [191, 20], [105, 167], [61, 202], [9, 158]].map(([x, y]) => `<i style="position:absolute;left:${x}px;top:${y}px;width:2px;height:2px;border-radius:1px;background:rgba(255,255,255,.5)"></i>`).join('');
+    return `<div style="position:relative;margin:20px 3px 0;border-radius:28px;padding:25px 21px 25px;background:radial-gradient(85% 75% at 12% 92%,rgba(140,77,242,.35),rgba(140,77,242,0) 100%),rgba(28,28,31,.92);-webkit-backdrop-filter:blur(40px);backdrop-filter:blur(40px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)">
+      <div style="position:absolute;inset:0;border-radius:28px;overflow:hidden;pointer-events:none">
+        <i style="position:absolute;left:-69px;top:-90px;width:240px;height:120px;border-radius:50%;background:rgba(239,203,234,.45);filter:blur(72px)"></i>
+        <i style="position:absolute;left:61px;top:-100px;width:200px;height:110px;border-radius:50%;background:rgba(205,239,218,.28);filter:blur(72px)"></i>
+        ${sp}<img src="img/credit_star.webp" alt="" class="credstar" style="position:absolute;left:201px;top:-21px;width:185px;height:185px;opacity:.85;mix-blend-mode:lighten;-webkit-mask:linear-gradient(#000 38%,rgba(0,0,0,.35) 62%,transparent 88%);mask:linear-gradient(#000 38%,rgba(0,0,0,.35) 62%,transparent 88%)"></div>
       <div style="position:relative;font-size:20px;line-height:25px;font-weight:600">Credits</div><div style="position:relative;font-size:13px;line-height:18px;color:rgba(255,255,255,.6);margin-top:4px;white-space:nowrap">You’re on an active <b style="color:#fff;font-weight:600">Spark Pro</b> plan.<br>Credits renew monthly.</div>
       <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px;line-height:18px"><span>Current session</span><b style="font-weight:600">${pct}% used</b></div>
-      <div style="display:flex;align-items:center;gap:8px;margin-top:12px;height:41px"><img src="img/coin.png" style="width:36px;height:36px" alt=""><span style="font-size:34px;font-weight:700;letter-spacing:-.4px">${fmt(PRO.used)}</span><span style="margin-left:auto;font-size:17px;color:rgba(255,255,255,.6)">${fmt(PRO.total)}</span></div>
-      <div style="height:8px;border-radius:4px;background:rgba(255,255,255,.12);margin-top:12px;overflow:hidden"><i style="display:block;height:100%;width:${pct}%;border-radius:4px;background:linear-gradient(90deg,#efcbea,#cecbf4,#cdefda,#f6f3cb)"></i></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:12px;height:41px"><img src="img/coin.png" style="width:40px;height:40px" alt=""><span style="font-size:34px;font-weight:700;letter-spacing:-.4px">${fmt(PRO.used)}</span><span style="margin-left:auto;font-size:17px;color:rgba(255,255,255,.6)">${fmt(PRO.total)}</span></div>
+      <div style="height:8px;border-radius:4px;background:rgba(120,120,128,.32);margin-top:12px;overflow:hidden"><i style="display:block;height:100%;width:68%;border-radius:4px;background:linear-gradient(90deg,#efcbea,#cecbf4,#cdefda,#f6f3cb)"></i></div>
       <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px;line-height:18px;color:rgba(255,255,255,.6)"><span>Weekly limits</span><span>Resets</span></div>
       <div style="display:flex;justify-content:space-between;font-size:15px;line-height:20px;font-weight:600"><span>${PRO.weekly}% used</span><span>${PRO.reset}</span></div>
       <button class="btn glass pastel" style="height:46px;margin-top:24px;font-weight:600" data-act="coins">${ic('plus')} Get more coins</button>
@@ -153,7 +160,7 @@ const PACKS = [[250, 25, '5.99', '≈ 10 images or 3 videos'], [500, 50, '11.99'
 function raysBg() { return `<div class="abs" style="left:0;top:0;width:100%;height:560px;background:radial-gradient(60% 45% at 50% 34%,rgba(126,87,214,.75),transparent 70%),repeating-conic-gradient(from 0deg at 50% 30%,rgba(255,255,255,.05) 0 4deg,transparent 4deg 12deg),linear-gradient(180deg,#5b6b70 0%,#2b2440 40%,#000 100%);-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)"></div>`; }
 SCREENS.refill = ({ sel = 2 } = {}) => ({
   html: `<div class="scroll">${raysBg()}<div style="position:relative;padding:92px 16px 40px;display:flex;flex-direction:column;align-items:center">
-    <img src="${BIGCOIN}" class="coinspin" style="width:220px;height:220px" alt="">
+    ${coinFx(220, 'spin', 'margin:0 auto')}
     <div class="sh" style="color:rgba(255,255,255,.7);margin-top:24px">My current credits</div><div style="font-size:34px;font-weight:800;margin-top:4px">${fmt(S.coins)}</div>
     <div style="width:100%;display:flex;flex-direction:column;gap:12px;margin-top:24px">${PACKS.map(([c, b, p, d, pop], i) => `<button class="press" data-act="pack" data-i="${i}" style="height:64px;border-radius:20px;background:rgba(28,28,30,.9);display:flex;align-items:center;gap:12px;padding:0 16px;text-align:left;${i === sel ? 'box-shadow:inset 0 0 0 1.5px #e9f3c6,0 0 0 1px rgba(205,239,218,.35)' : ''}">
       <span class="cbx ${i === sel ? 'on' : ''}" style="${i === sel ? 'background:#fff' : ''}">${ic('check')}</span><span style="flex:1"><span style="font-size:17px;font-weight:600">${fmt(c)} <span style="color:var(--lime)">+${b}</span>${pop ? ' <span class="pill" style="height:18px;font-size:11px;background:linear-gradient(90deg,#efcbea,#cdefda);color:#000;vertical-align:2px">Popular</span>' : ''}</span><span class="fns n5" style="display:block">${d}</span></span><span style="font-size:17px;font-weight:700">$${p}</span></button>`).join('')}</div>
@@ -172,7 +179,7 @@ SCREENS.topup = ({ add = 1100, c = 1000, b = 100 }) => ({ // Figma 1367:18953 ·
   <div class="abs" style="left:260px;top:480px;width:320px;height:360px;border-radius:50%;background:rgba(184,242,214,.14);filter:blur(120px)"></div>
   ${[[40, 60, 46, 'bda8fa', .18], [300, 140, 90, 'b2d6ff', .12], [330, 420, 64, 'b8f2d6', .14], [20, 380, 50, 'f2b8e5', .14], [80, 620, 70, 'bda8fa', .12], [280, 640, 56, 'faf2bd', .10], [230, 40, 30, 'f2b8e5', .16]].map(([x, y, w, c, o]) => `<i class="abs" style="left:${x + 20}px;top:${y + 40}px;width:${w}px;height:${w}px;border-radius:50%;background:#${c};opacity:${o};filter:blur(4px)"></i>`).join('')}
   ${[[70, 140, 22, 1], [312, 110, 18, 1], [58, 300, 14, .9], [340, 300, 16, .9], [96, 470, 12, .8], [318, 500, 20, .8], [200, 60, 40, .25], [20, 210, 34, .2], [350, 220, 30, .22]].map(([x, y, w, o]) => `<span class="abs mk-star" style="left:${x}px;top:${y}px;font-size:${w}px;line-height:1;opacity:${o};color:#fff">✦</span>`).join('')}
-  <img src="${BIGCOIN}" class="coinpop abs" style="left:73px;top:134px;width:257px;height:257px" alt="">
+  ${coinFx(257, 'glare coinpop', 'position:absolute;left:73px;top:134px')}
   <div class="abs ctr" style="left:16px;right:16px;top:442px">
     <div style="font-size:17px;line-height:22px;color:rgba(255,255,255,.62)">Purchase complete</div>
     <div style="font-size:34px;line-height:41px;font-weight:700;margin-top:8px">+${fmt(add)} coins</div>

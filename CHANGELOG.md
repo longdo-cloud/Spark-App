@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-30 — Thẻ Credits (Pro) theo Figma, motion coin
+
+- Thẻ Credits (Pro) theo Figma 1222:117552: nền #1c1c1f 92% + quầng tím, 2 vệt sáng hồng/mint, ngôi sao xuất từ Figma (img/credit_star.webp), sparkle, coin 40px, thanh tiến độ như Figma.
+- Motion lấy từ Figma: Refill credits — coin xoay (rotateY 360°, nghiêng rotateX 28°, 3s lặp) kèm vệt sáng quét; Gift · Claim offer Option 1 — vệt sáng quét qua coin 2.4s lặp.
+
 ## 2026-11-30 — Icon Styles/Tools, banner tab Photo
 
 - Icon trong vòng tròn 56px đúng size Figma: Styles (tab Photo) SF 16pt, Tools 19pt.

@@ -8,3 +8,18 @@
 @keyframes conf{to{transform:translate(var(--dx),calc(var(--dy) + 600px)) rotate(540deg);opacity:0}}
 .twk{position:absolute;color:#fff;font-size:24px;text-shadow:0 0 12px #fff;animation:twinkle 2s ease-in-out infinite}
 .wheel::-webkit-scrollbar{display:none}
+
+/* Figma motion — Coin Spin / Glare band */
+.coinfx{perspective:900px}
+.coinfx .cf-in{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.coinfx img{width:100%;height:100%;display:block}
+.coinfx .cf-glare{position:absolute;inset:0;-webkit-mask:url(img/bigcoin.png) center/contain no-repeat;mask:url(img/bigcoin.png) center/contain no-repeat;overflow:hidden;mix-blend-mode:screen;pointer-events:none}
+.coinfx .cf-glare b{position:absolute;top:-20%;left:-60%;width:60%;height:140%;background:linear-gradient(100deg,rgba(255,247,255,0) 0%,rgba(255,247,255,.7) 40%,rgba(255,247,255,.9) 50%,rgba(255,247,255,0) 62%,rgba(255,247,255,.65) 74%,rgba(255,247,255,0) 86%);transform:translateX(0)}
+.coinfx.spin .cf-in{animation:cfSpinY 3s ease-in-out infinite}
+.coinfx.spin .cf-in img{animation:cfTiltX 3s ease-in-out infinite}
+.coinfx.spin .cf-glare b{animation:cfSweep3 3s linear infinite}
+.coinfx.glare .cf-glare b{animation:cfSweep24 2.4s linear infinite}
+@keyframes cfSpinY{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+@keyframes cfTiltX{0%,100%{transform:rotateX(0)}50%{transform:rotateX(28deg)}}
+@keyframes cfSweep3{0%,4%{transform:translateX(0)}31.67%{transform:translateX(270%);animation-timing-function:step-end}36%{transform:translateX(270%)}63.33%{transform:translateX(0)}68.33%{transform:translateX(0)}96.67%,100%{transform:translateX(270%)}}
+@keyframes cfSweep24{0%,14.58%{transform:translateX(0);animation-timing-function:ease-in-out}56.25%,100%{transform:translateX(270%)}}
