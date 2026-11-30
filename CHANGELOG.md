@@ -6,6 +6,7 @@
 - Màn dài (Add to Home Screen, Chrome full screen): phủ kín chiều ngang, canvas kéo dài xuống dưới. Màn thấp (Safari còn thanh địa chỉ): vừa chiều cao, căn giữa.
 - Thêm meta để "Add to Home Screen" mở toàn màn hình như app.
 - Sửa lỗi smoothScroll khi màn đã đóng.
+- iPhone 16 Pro Max / màn dài: đo chiều cao bằng 100lvh (cả màn hình, kể cả dưới thanh Safari) nên phủ kín, không còn viền đen hai bên và dải đen ở đáy.
 
 ## 2026-11-27 — Thêm template video của bản cũ
 

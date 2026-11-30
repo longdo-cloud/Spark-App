@@ -18,10 +18,14 @@ function buildJump() {
 const isMobile = () => innerWidth <= 600 || (matchMedia('(pointer:coarse)').matches && Math.min(innerWidth, innerHeight) <= 600);
 function fit() {
   const p = document.getElementById('phone'); const mob = isMobile(); document.documentElement.classList.toggle('mobile', mob);
-  if (mob) { // full screen: scale the 402×874 design to cover the viewport, extend the canvas instead of cropping
-    const vw = (window.visualViewport ? visualViewport.width : innerWidth), vh = (window.visualViewport ? visualViewport.height : innerHeight);
-    if (vw / vh <= 402 / 874) { const s = vw / 402; p.style.width = '402px'; p.style.height = (vh / s) + 'px'; p.style.transform = `scale(${s})`; } // tall screen: fill width, extend height
-    else { const s = vh / 874; p.style.width = '402px'; p.style.height = '874px'; p.style.transform = `translateX(${(vw - 402 * s) / 2}px) scale(${s})`; } // short screen (browser bars): fit height, center
+  if (mob) {
+    // Use the large viewport (100lvh): on iOS Safari the page runs under the status bar and the floating toolbar,
+    // so this is the whole screen. visualViewport alone leaves a black band at the bottom.
+    let pr = document.getElementById('lvh'); if (!pr) { pr = document.createElement('div'); pr.id = 'lvh'; pr.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100vh;height:100lvh;pointer-events:none;visibility:hidden'; document.body.appendChild(pr); }
+    const vw = innerWidth, vh = Math.max(pr.offsetHeight, innerHeight, window.visualViewport ? visualViewport.height : 0);
+    const sw = vw / 402;
+    if (vh / sw >= 860) { p.style.width = '402px'; p.style.height = (vh / sw) + 'px'; p.style.transform = `scale(${sw})`; } // phone-shaped screen: fill edge to edge
+    else { const s = vh / 874; p.style.width = '402px'; p.style.height = '874px'; p.style.transform = `translateX(${(vw - 402 * s) / 2}px) scale(${s})`; } // much shorter screen: fit height, center
     return;
   }
   p.style.width = p.style.height = ''; const s = Math.min(1, (innerHeight - 48) / 874); p.style.transform = `scale(${s})`;
