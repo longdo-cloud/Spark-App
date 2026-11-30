@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-30 (chiều) — PM pm/v2: gộp origin/main và rà theo Figma mới (PM agent theo uỷ quyền của Thiện)
+
+- **Gộp origin/main** (14 commit của Long: Gallery làm lại, tab Tools mới, tour guide và trạng thái lần đầu, feed chạm để hiện lại UI, nút ✕ ở Result, điện thoại full screen): conflict ở CHANGELOG (giữ cả hai), flow.js, gallery.js (lấy phía Long rồi áp lại 2 sửa PM: bỏ giá ở gridCard và colCard, bỏ badge giây và nhãn 0:03/0:08), index.html (build lại bằng `python3 app/build.py`).
+- **Rà lại lớp PM theo code mới:** 64 jump của Long (kể cả jump mới: Tour guide, Select mode, Uploads, Queue photo result) đều đúng màn, 0 lỗi console; `base()` của nút Go đưa app về "Đã dùng · có dữ liệu" (`setFirstUse(false)`) để tour không che màn. Bấm thật 80 nút Go.
+- **Đổi sang (a):** A7 (Top 10 và hàng Tools bấm được), A22 (Try it! vào thẳng Create), A28 (chạm video hiện lại đủ UI, kiểm bằng cú bấm thật), B7 (Uploads chọn nhấn giữ và xoá). A32 giữ (a). A29 vẫn (b): "Use This Style" không có viền sáng.
+- **Mục mới:** N12 card home mở Create thay vì feed (REQ-74), N13 menu ⋯ của viewer thiếu Report và Contact us, N14 Select mode chưa có REQ, N15 Uploads Add Photo, N16 empty states (đúng), N17 Queue photo result (đúng), N18 tour guide chưa có REQ, N19 feature carousel (chỉ có trong Figma), N20 nút ✕ ở Result (đúng). Bằng chứng cập nhật ở A3, A25, A29, B6, B9, N3, N4 (Valid until 2027 trái REQ-58), N6 (Edit username).
+- **Layout điện thoại (≤600px) của Long:** cột trái và panel ẩn cùng cột trái, tag vẫn hiện trên màn full screen, 0 lỗi; `?pm=off` vẫn dùng được.
+- Bảng: `pm-docs/figma-sync-20261130/checklist-v2.md`; ảnh: `pm-docs/figma-sync-20261130/pm-v2-shots2/`.
+
 ## 2026-11-30 — PM pm/v2: lớp PM trên v2 của Long (PM agent theo uỷ quyền của Thiện)
 
 Nhánh `pm/v2` tạo từ origin/main (v2 dựng lại từ Figma ngày 27/11). Lớp PM cũ (pm/gaps, tag `pm-gaps-before-figma-sync-20261130`) không merge được vì cấu trúc khác hẳn, nên dựng lại thành file riêng, không đụng hành vi của Long ngoài 2 sửa nhỏ bên dưới.
