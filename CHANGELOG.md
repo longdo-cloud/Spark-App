@@ -1,5 +1,7 @@
 # Changelog
 
+## 2026-11-30 — Bookmarks: collection trống và ô New collection viền nét đứt như Figma, "Add templates" màu lime, ảnh bìa bo 16
+
 ## 2026-11-30 — Các màn Result (video, ảnh, Tools, Failed) dùng nút ✕ thay cho nút quay lại
 
 ## 2026-11-30 — Feed: lăn chuột/trackpad cuộn theo tay (thấy template kế tiếp trượt vào như Figma 02b) rồi tự dừng đúng template; vùng cuối hàng chip trước nút lọc đổi từ phủ đen sang làm mờ
