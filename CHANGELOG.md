@@ -1,5 +1,7 @@
 # Changelog
 
+## 2026-11-30 — Bỏ "See all" ở tiêu đề hàng tab Tools
+
 ## 2026-11-30 — Thẻ Credits (Pro) theo Figma, motion coin
 
 - Thẻ Credits (Pro) theo Figma 1222:117552: nền #1c1c1f 92% + quầng tím, 2 vệt sáng hồng/mint, ngôi sao xuất từ Figma (img/credit_star.webp), sparkle, coin 40px, thanh tiến độ như Figma.

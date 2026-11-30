@@ -715,13 +715,13 @@ SCREENS.tab_photo = () => ({
 SCREENS.tab_tools = () => { // Figma 1607:87935
   const tools = [['sparkles', 'Enhance'], ['brush', 'Stylist'], ['scissors', 'Hairstyle', 'New'], ['eyedrop', 'Makeup', 'Hot'], ['face', 'Face Slim'], ['person', 'Body Slim'], ['sun', 'Skin Tone'], ['halfcircle', 'Remove BG']];
   const pc = (img, title) => `<button class="mcard press" style="width:160px;height:252px;border-radius:12px" data-act="toolCard" data-v="${title}"><img src="${IMG(img)}" alt="" loading="lazy"><div class="scrim" style="background:linear-gradient(transparent,rgba(0,0,0,.6))">${title}</div></button>`;
-  const sec = (t, cards, all) => `<section style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center;padding:0 16px"><button class="sech" data-act="hairstyle">${t} ${ic('chev')}</button>${all ? `<button data-act="hairstyle" style="margin-left:auto;font-size:15px;line-height:20px;color:#a3a3a3;display:flex;align-items:center;gap:4px">See all <span style="font-size:11px;display:flex">${ic('chev')}</span></button>` : ''}</div><div class="hscroll" style="gap:12px;padding:0 16px">${cards}</div></section>`;
+  const sec = (t, cards) => `<section style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center;padding:0 16px"><button class="sech" data-act="hairstyle">${t} ${ic('chev')}</button></div><div class="hscroll" style="gap:12px;padding:0 16px">${cards}</div></section>`;
   return {
     html: `<div class="scroll"><div style="padding:118px 0 140px;display:flex;flex-direction:column;gap:24px">
     <div style="display:grid;grid-template-columns:repeat(4,1fr);row-gap:20px;padding:8px 16px">${tools.map(([i, l, b]) => `<button class="press" data-act="${l === 'Hairstyle' ? 'hairstyle' : 'soon'}" style="position:relative;display:flex;flex-direction:column;align-items:center;gap:8px"><span class="circ l glass" style="font-size:19px">${ic(i)}</span><span class="fns">${l}</span>${b ? `<span class="c2s" style="position:absolute;right:4px;top:-4px;background:var(--lime);color:#000;border-radius:8px;padding:0 8px">${b}</span>` : ''}</button>`).join('')}</div>
     ${banner('5a2e1764e8', 'toolCard', 'Short Hair to Long Hair')}
-    ${sec('🎀 More Hairstyles', pc('8fa2b1b0eb', 'Color Change') + pc('8fa2b1b0eb', 'Hair Length') + pc('8fa2b1b0eb', 'Smooth Hair'), true)}
-    ${sec('✨ More Beauty tools', pc('8495a865f8', 'Double Eyelids') + pc('db21aa5772', 'V-Line Face') + pc('aae04f701a', 'Brighten Skin'), true)}
+    ${sec('🎀 More Hairstyles', pc('8fa2b1b0eb', 'Color Change') + pc('8fa2b1b0eb', 'Hair Length') + pc('8fa2b1b0eb', 'Smooth Hair'))}
+    ${sec('✨ More Beauty tools', pc('8495a865f8', 'Double Eyelids') + pc('db21aa5772', 'V-Line Face') + pc('aae04f701a', 'Brighten Skin'))}
     ${sec('💄 Makeup with Spark', pc('3f38aee88d', 'Soft Glow') + pc('d9d50e1ff3', 'Soft Glow') + pc('f978d182a2', 'Douyin Doll'))}
     </div></div>${largeTitle('Tools')}${tabBar('tools')}`
   };
