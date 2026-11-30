@@ -1,5 +1,7 @@
 # Changelog
 
+## 2026-11-30 — Feed: lăn chuột/trackpad cuộn theo tay (thấy template kế tiếp trượt vào như Figma 02b) rồi tự dừng đúng template; vùng cuối hàng chip trước nút lọc đổi từ phủ đen sang làm mờ
+
 ## 2026-11-30 — Feed: chạm vào video khi đang thu gọn thì hiện lại đầy đủ (chip, tên, Save/More, Use This Style) như pm-audit; vuốt tiếp thì thu gọn lại
 
 ## 2026-11-30 — Hairstyle detail đúng Figma (ảnh before/after và preset cắt theo Figma, khoảng cách preset 8px)

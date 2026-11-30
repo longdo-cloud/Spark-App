@@ -11,7 +11,7 @@ const BM_BTN = 'position:absolute;right:8px;top:8px;width:32px;height:32px;borde
 function chipsRow(active, filterAct = 'cats') {
   const cats = /Photo|Birthday|Portrait|Art|Cute|Couple/.test(active) ? [CATS[1], CATS[0], ...CATS.slice(2)] : CATS;
   return `<div class="abs" style="left:0;top:124px;width:100%;height:36px;z-index:31"><div class="hscroll" style="gap:8px;padding:0 60px 0 16px">${cats.slice(0, 5).map(([e, l]) => `<button class="chip ${l === active ? 'on' : 'a1'}" style="height:36px" data-act="pickCat" data-v="${l}">${e} ${l}</button>`).join('')}</div>
-  <div class="abs" style="right:0;top:0;width:105px;height:36px;background:linear-gradient(90deg,transparent,#000 50%);pointer-events:none"></div>
+  <div class="abs" style="right:0;top:0;width:105px;height:36px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask:linear-gradient(90deg,transparent,#000 55%);mask:linear-gradient(90deg,transparent,#000 55%);pointer-events:none"></div>
   <button class="abs" style="right:16px;top:0;width:36px;height:36px;display:flex;align-items:center;justify-content:center" data-act="${filterAct}" aria-label="Filter">${FILTER_SVG}</button></div>`;
 }
 function gridCard(t) {

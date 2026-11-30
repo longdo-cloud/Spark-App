@@ -193,9 +193,22 @@ function attachPager(sc) {
   const H = () => sc.clientHeight, pages = () => sc.querySelectorAll(':scope > section');
   const goTo = i => { const n = pages().length; i = Math.max(0, Math.min(n - 1, i)); smoothScroll(sc, 'scrollTop', i * H(), 620, () => { sc._lock = Date.now(); }, easeOutQuint); };
   const cur = () => Math.round(sc.scrollTop / H());
+  /* Wheel / trackpad: the feed follows the wheel continuously (you see the next template slide in, as in Figma 02b · scrolled),
+     then settles on the nearest template when the wheel stops — a small push past 15% moves to the next one */
+  let wStart = null, wTimer = 0, wTarget = null, wRaf = 0;
   sc.addEventListener('wheel', e => {
-    e.preventDefault(); if (sc._anim || Date.now() - (sc._lock || 0) < 380 || Math.abs(e.deltaY) < 6) { sc._lock = sc._anim ? sc._lock : Date.now() - 300; return; }
-    goTo(cur() + (e.deltaY > 0 ? 1 : -1));
+    e.preventDefault(); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const h = H(), max = sc.scrollHeight - h; cancelAnimationFrame(sc._raf); sc._anim = false;
+    if (wStart === null) { wStart = sc.scrollTop; wTarget = sc.scrollTop; if (sc._snap === undefined) sc._snap = sc.style.scrollSnapType; sc.style.scrollSnapType = 'none'; }
+    const dy = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
+    wTarget = Math.max(Math.max(0, Math.round(wStart / h) * h - h), Math.min(Math.min(max, Math.round(wStart / h) * h + h), wTarget + dy));
+    if (!wRaf) { const step = () => { const d = wTarget - sc.scrollTop; if (Math.abs(d) < .5) { sc.scrollTop = wTarget; wRaf = 0; return; } sc.scrollTop += d * .28; wRaf = requestAnimationFrame(step); }; wRaf = requestAnimationFrame(step); }
+    clearTimeout(wTimer);
+    wTimer = setTimeout(() => {
+      cancelAnimationFrame(wRaf); wRaf = 0; const i0 = Math.round(wStart / h), moved = (wTarget - i0 * h) / h;
+      const i = Math.abs(moved) > .15 ? i0 + Math.sign(moved) : i0; wStart = null;
+      sc.style.scrollSnapType = sc._snap; sc._snap = undefined; goTo(i);
+    }, 140);
   }, { passive: false });
   sc.addEventListener('pointerdown', e => {
     if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button')) return;
