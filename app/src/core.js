@@ -60,13 +60,14 @@ function build(name, args) {
   el._r = r; return el;
 }
 function mountEl(el) { try { el._r.mount && el._r.mount(el); } catch (e) { console.error(e); } }
+let pendingGo = null;
 function go(name, args, anim = 'push') {
-  if (busy) return; const el = build(name, args); if (!el) return;
+  if (busy) { pendingGo = [name, args, anim]; return; } const el = build(name, args); if (!el) return;
   const prev = stack[stack.length - 1];
   stack.push({ name, args, el });
-  $phone().appendChild(el); mountEl(el);
+  $phone().appendChild(el); mountEl(el); el.classList.add('fresh'); setTimeout(() => el.classList.remove('fresh'), 700);
   if (prev && anim !== 'none') { busy = true; el.classList.add('enter-' + anim); if (anim === 'push') prev.el.classList.add('leave-push');
-    setTimeout(() => { el.classList.remove('enter-' + anim); prev.el.classList.remove('leave-push'); prev.el.style.display = 'none'; busy = false; }, anim === 'push' ? 420 : 450); }
+    setTimeout(() => { el.classList.remove('enter-' + anim); prev.el.classList.remove('leave-push'); prev.el.style.display = 'none'; busy = false; if (pendingGo) { const p = pendingGo; pendingGo = null; go(...p); } }, anim === 'push' ? 420 : 450); }
   else if (prev) prev.el.style.display = 'none';
   pauseOthers(el); onRoute();
 }
@@ -87,8 +88,11 @@ function replace(name, args, anim = 'fade') {
   pauseOthers(el); onRoute();
 }
 function reset(name, args) { closeOverlays(true); stack.splice(0).forEach(s => s.el.remove()); go(name, args, 'none'); }
-function rerender() { const cur = stack[stack.length - 1]; if (!cur) return; const sc = cur.el.querySelector('.scroll'); const top = sc ? sc.scrollTop : 0;
-  const el = build(cur.name, cur.args); cur.el.replaceWith(el); cur.el = el; mountEl(el); const sc2 = el.querySelector('.scroll'); if (sc2) sc2.scrollTop = top; }
+function withTransition(fn) { if (document.startViewTransition && !document.hidden) { try { return document.startViewTransition(fn); } catch (e) { } } fn(); }
+function rerender(opts = {}) { const cur = stack[stack.length - 1]; if (!cur) return;
+  const run = () => { const sc = cur.el.querySelector('.scroll'); const top = sc ? sc.scrollTop : 0; const hs = [...cur.el.querySelectorAll('.hscroll')].map(h => h.scrollLeft);
+    const el = build(cur.name, cur.args); cur.el.replaceWith(el); cur.el = el; mountEl(el); const sc2 = el.querySelector('.scroll'); if (sc2) sc2.scrollTop = top; el.querySelectorAll('.hscroll').forEach((h, i) => { if (hs[i]) h.scrollLeft = hs[i]; }); };
+  opts.instant ? run() : withTransition(run); }
 function pauseOthers(active) { document.querySelectorAll('#phone video').forEach(v => { if (!active.contains(v)) v.pause(); else if (v.dataset.auto !== undefined) v.play().catch(() => { }); }); }
 function onRoute() { const cur = stack[stack.length - 1]; document.querySelectorAll('#side .jump button').forEach(b => b.classList.toggle('cur', b.dataset.go === cur.name)); }
 
@@ -144,7 +148,7 @@ function card(t, w = 160, h = 252, act = 'openTpl', title = true) {
 /* ---------- actions ---------- */
 const ACT = {
   back: () => back(), closeSheet: () => closeSheet(),
-  tab: el => { S.tab = el.dataset.v; reset('tab_' + S.tab); },
+  tab: el => { if (S.tab === el.dataset.v && stack.length === 1) { const sc = stack[0].el.querySelector('.scroll'); if (sc) smoothScroll(sc, 'scrollTop', 0, 500, null, easeOutQuint); return; } S.tab = el.dataset.v; withTransition(() => reset('tab_' + S.tab)); },
   search: () => toast('Search is coming soon', { icon: '' }),
   paywall: () => go('paywall', {}, 'up'),
   coins: () => go('refill', {}),
@@ -208,4 +212,48 @@ function attachPager(sc) {
     if (m) { m.style.transform = `translateY(${r * h * .3}px) scale(${1 + a * .08})`; m.style.filter = `brightness(${1 - a * .45})`; }
     p.querySelectorAll('.fmeta,.fside,.fuse').forEach(n => { n.style.transform = `translateY(${-r * 40}px)`; }); }); };
   sc.addEventListener('scroll', fx, { passive: true }); fx();
+}
+
+/* Smooth mouse-wheel scrolling for vertical pages (trackpads keep native scrolling) */
+document.addEventListener('wheel', e => {
+  const sc = e.target.closest('.scroll'); if (!sc || sc.classList.contains('feedsc') || !document.getElementById('phone').contains(sc) || e.ctrlKey) return;
+  const notched = e.deltaMode === 1 || (Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY) && Math.abs(e.deltaX) < 1); if (!notched) return;
+  e.preventDefault(); const max = sc.scrollHeight - sc.clientHeight;
+  sc._wt = Math.max(0, Math.min(max, (sc._wa ? sc._wt : sc.scrollTop) + (e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY)));
+  if (sc._wa) return; sc._wa = true;
+  const step = () => { const d = sc._wt - sc.scrollTop; if (Math.abs(d) < .5) { sc.scrollTop = sc._wt; sc._wa = false; return; } sc.scrollTop += d * .16; requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}, { passive: false });
+
+/* ---------- First use (empty states) + tour guide — Figma 1672:17680 ---------- */
+S.firstUse = true; S.toured = {};
+const HAND = '<svg viewBox="0 0 24 24"><path d="M10 9.5V4a2 2 0 0 0-4 0v10M14 10V9a2 2 0 0 0-4 0v1M18 11v-1a2 2 0 0 0-4 0M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const TOURS = {
+  1: { hole: [10, 554, 384, 49], hand: [239, 575, 'swipeX'], trail: [143, 593, 110, 'x'], tip: 667, t: 'Swipe to browse collections', s: 'Tap one to open it', c: 'Tap anywhere to continue' },
+  2: { hole: [10, 623, 224, 40], hand: [74, 639, 'tap'], tip: 519, t: 'Tap a collection name to see all', s: 'Every style in that collection, in one grid', c: 'Tap anywhere to continue' },
+  3: { hand: [177, 326, 'swipeUp'], trail: [197, 338, 100, 'y'], tip: 502, t: 'Swipe up to see more styles', s: 'Tap anywhere to start', c: '' },
+  4: { hole: [10, 118, 382, 48], ring: [346, 120], hand: [229, 138, 'swipeX'], trail: [133, 156, 110, 'x'], tip: 230, t: 'Swipe to browse categories', s: 'Tap the filter to see them all', c: 'Tap anywhere to continue' },
+  5: { hole: [212, 60, 48, 48], hand: [215, 80, 'tap'], tip: 172, t: 'Tap to change category', s: 'All categories open in one list', c: 'Tap anywhere to continue' },
+};
+function tour(n, next, force) {
+  if (!force && (!S.firstUse || S.toured[n])) { next && next(); return; }
+  S.toured[n] = 1; const T0 = TOURS[n]; const p = $phone(); p.querySelectorAll('.spot').forEach(x => x.remove());
+  const d = document.createElement('div'); d.className = 'spot'; d.dataset.tour = n;
+  d.innerHTML = `${T0.hole ? `<div class="spot-hole" style="left:${T0.hole[0]}px;top:${T0.hole[1]}px;width:${T0.hole[2]}px;height:${T0.hole[3]}px"></div>` : '<div class="abs" style="inset:0;background:rgba(0,0,0,.68)"></div>'}
+    ${T0.ring ? `<span class="spot-ring" style="left:${T0.ring[0]}px;top:${T0.ring[1]}px"></span>` : ''}
+    ${T0.trail ? `<span class="spot-trail ${T0.trail[3]}" style="left:${T0.trail[0]}px;top:${T0.trail[1]}px;${T0.trail[3] === 'x' ? `width:${T0.trail[2]}px;height:8px` : `width:8px;height:${T0.trail[2]}px`}"></span>` : ''}
+    <span class="spot-hand ${T0.hand[2]}" style="left:${T0.hand[0]}px;top:${T0.hand[1]}px">${HAND}</span>
+    <div class="spot-tip" style="top:${T0.tip}px"><b>${T0.t}</b><span>${T0.s}</span>${T0.c ? `<em>${T0.c}</em>` : ''}</div>`;
+  p.appendChild(d); requestAnimationFrame(() => d.classList.add('in'));
+  const close = () => { d.classList.remove('in'); setTimeout(() => d.remove(), 280); };
+  d._close = close; d.addEventListener('click', e => { e.stopPropagation(); close(); if (next) setTimeout(next, 320); });
+  return d;
+}
+const DEMO = {};
+function setFirstUse(on) {
+  if (!DEMO.saved) { DEMO.saved = true; DEMO.col = JSON.stringify(S.collections); DEMO.q = JSON.stringify(QUEUE); DEMO.img = [...GAL_IMAGE]; }
+  S.firstUse = on; S.toured = {}; S.galSelect = null; S.bookmarks = new Set();
+  if (on) { QUEUE = { waiting: [], making: [], failed: [] }; S.galEmpty = true; GAL_IMAGE = []; GAL_UPLOADS = []; S.collections = [{ id: 'default', name: 'Default collection', items: [], def: true }];
+    hasCreations = false; hasRecent = false; S.guideAgreed = false; S.signedIn = false; S.pro = false; S.spent = false; S.coins = 480; }
+  else { QUEUE = JSON.parse(DEMO.q); S.galEmpty = false; GAL_IMAGE = [...DEMO.img]; GAL_UPLOADS = ['beauty_1', '1b0f2344af', 'beauty_3', '06ccfcec0c', '412b08d966', '6bf99536b9', '84470c5150', 'beauty_2']; S.collections = JSON.parse(DEMO.col); hasCreations = true; hasRecent = true; S.guideAgreed = true; }
 }

@@ -55,7 +55,7 @@ SCREENS.tab_video = () => ({
   </div></div>
   <div class="abs" style="left:0;top:0;width:100%;height:120px;background:linear-gradient(rgba(0,0,0,.55),transparent);pointer-events:none;z-index:25"></div>
   ${largeTitle('Video')}${tabBar('video')}`,
-  mount: mountHero
+  mount(el) { mountHero(el); if (S.firstUse && !S.toured[1]) setTimeout(() => { if (stack[stack.length - 1].el === el && !document.querySelector('.sheet')) tour(1, () => tour(2)); }, 700); }
 });
 SCREENS.tab_photo = () => ({
   html: `<div class="scroll"><div style="padding-bottom:140px">

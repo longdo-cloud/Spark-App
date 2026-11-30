@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-30 — Tour guide, trạng thái lần đầu, chọn nhiều, motion
+
+- Tour guide (Figma 1672:17680): Tour 1 → 2 ở tab Video, Tour 3 → 4 khi mở feed lần đầu, Tour 5 nếu đã vuốt feed (thanh chip thu gọn). Mỗi bước hiện một lần, chạm bất kỳ đâu để qua bước sau; nền tối 68%, vùng sáng bo 24 viền trắng 70%, bàn tay có animation.
+- Trạng thái lần đầu dùng (mặc định khi mở app): Queue / Video / Image / Uploads trống, Bookmarks chỉ có Default collection trống, Choose a photo chưa có ảnh, chưa đồng ý Guidelines, khách 480 coin. Panel demo: "Lần đầu dùng" / "Đã dùng · có dữ liệu" và từng bước Tour.
+- Chọn nhiều: viền #30d158 2px, bo 16, dấu check 24px ở góc trên phải (cách 8px) như Figma; chọn/bỏ chọn tại chỗ có animation, Select All lần lượt.
+- Motion: lăn chuột mượt cho các trang cuộn dọc; đổi trạng thái (tab Gallery, preset, chọn…) chuyển mờ dần thay vì giật; giữ vị trí cuộn ngang của các hàng; nội dung trượt nhẹ khi mở màn; chuyển tab có hiệu ứng; bấm lại tab đang mở thì cuộn lên đầu; bấm nhanh trong lúc chuyển màn không bị bỏ qua.
+
 ## 2026-11-30 — Theo flow FigJam mới + cập nhật Figma
 
 - Điều hướng theo flow FigJam: bấm thẻ ở tab Video / Photo / Top 10 và Try now / Try it! vào thẳng Create; tiêu đề Top 10 và Discover Banner (tab Video) mở Collection grid ảnh; tab Tools: tiêu đề collection / See all → Hairstyle detail, banner Try Now và thẻ → Create.

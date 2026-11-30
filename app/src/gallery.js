@@ -27,13 +27,13 @@ function galVideoBody() {
   if (S.galEmpty) return galEmpty('No videos yet', 'Videos you create will show up here.', 'Start creating', 'galCreateVideo');
   const sel = S.galSelKind === 'video' ? S.galSelect : null;
   return GAL_VIDEO.map(([h, items], gi) => `<section style="display:flex;flex-direction:column;gap:16px">${galHead(`${h} <span class="n5" style="font-size:17px">${ic('chev')}</span>`)}
-  <div class="hscroll" style="gap:12px;padding:0 16px">${items.map(([img, d], i) => `<button class="mcard press glp" style="width:148px;height:264px;border-radius:12px" data-act="galPlay" data-k="video" data-v="${gi}-${i}" data-g="${gi}" data-i="${i}"><img src="${IMG(img)}" alt="" loading="lazy">${selMark(sel && sel.has(gi + '-' + i))}<span class="abs" style="left:8px;bottom:8px;height:21px;padding:0 8px;border-radius:8px;background:rgba(0,0,0,.48);font-size:11px;font-weight:600;display:flex;align-items:center">${d}</span></button>`).join('')}</div></section>`).join('');
+  <div class="hscroll" style="gap:12px;padding:0 16px">${items.map(([img, d], i) => `<button class="mcard press glp ${sel && sel.has(gi + '-' + i) ? 'issel' : ''}" style="width:148px;height:264px;border-radius:12px" data-act="galPlay" data-k="video" data-v="${gi}-${i}" data-g="${gi}" data-i="${i}"><img src="${IMG(img)}" alt="" loading="lazy">${sel ? selMark() : ''}<span class="abs" style="left:8px;bottom:8px;height:21px;padding:0 8px;border-radius:8px;background:rgba(0,0,0,.48);font-size:11px;font-weight:600;display:flex;align-items:center">${d}</span></button>`).join('')}</div></section>`).join('');
 }
-const selMark = on => on ? `<i class="abs" style="inset:0;border-radius:inherit;box-shadow:inset 0 0 0 3px var(--lime);z-index:2"></i><img class="abs" src="img/lg_check.png" alt="" style="right:8px;top:8px;width:24px;height:24px;z-index:3">` : '';
+const selMark = () => '<i class="selbox"></i><i class="selchk"></i>'; // Figma 03e/04e: #30d158 2px inside, r16, check 24 at 8/8 top-right
 function galGrid(list, kind, add) {
   const sel = S.galSelKind === kind ? S.galSelect : null;
-  return `<div style="display:grid;grid-template-columns:repeat(3,118px);gap:8px;padding:0 16px;margin-top:1px">${list.map((h, i) => `<button class="press glp" data-act="galImg" data-k="${kind}" data-v="${i}" style="position:relative;height:180px;border-radius:10px;overflow:hidden">
-      <img src="${IMG(h)}" alt="" loading="lazy" style="position:absolute;${h === '84470c5150' ? 'left:-14px;width:144px' : 'left:0;width:100%'};top:0;height:100%;object-fit:cover">${selMark(sel && sel.has(String(i)))}</button>`).join('')}
+  return `<div style="display:grid;grid-template-columns:repeat(3,118px);gap:8px;padding:0 16px;margin-top:1px">${list.map((h, i) => `<button class="press glp ${sel && sel.has(String(i)) ? 'issel' : ''}" data-act="galImg" data-k="${kind}" data-v="${i}" style="position:relative;height:180px;border-radius:10px;overflow:hidden">
+      <img src="${IMG(h)}" alt="" loading="lazy" style="position:absolute;${h === '84470c5150' ? 'left:-14px;width:144px' : 'left:0;width:100%'};top:0;height:100%;object-fit:cover">${sel ? selMark() : ''}</button>`).join('')}
     ${add ? `<button class="press" data-act="uploadPick" style="height:180px;border-radius:10px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px"><span style="color:var(--lime);font-size:20px;display:flex">${ic('plus')}</span><span style="font-size:15px;line-height:20px">Add Photo</span></button>` : ''}</div>`;
 }
 function galImageBody() { return GAL_IMAGE.length ? galGrid(GAL_IMAGE, 'image') : galEmpty('No images yet', 'Images you create will show up here.', 'Start creating', 'galCreatePhoto'); }
@@ -61,12 +61,12 @@ SCREENS.tab_gallery = () => {
   const sel = S.galSelect;
   const right = `<button class="circ s glass" data-act="profile" aria-label="Profile" style="overflow:hidden"><img src="${IMG(AVATAR)}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;background:#fff"></button>`;
   const head = sel ? `<div class="abs" style="left:16px;right:16px;top:62px;height:50px;display:flex;align-items:center;justify-content:space-between;z-index:30"><button class="btn glass" style="height:50px;width:110px;font-weight:500" data-act="galSelAll">Select All</button><button class="circ glass" style="width:50px;height:50px" data-act="galSelCancel" aria-label="Done">${ic('close')}</button></div>
-    <div class="abs" style="left:16px;top:122px;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.4px;z-index:30">${sel.size} selected</div>` : largeTitle('Gallery', right);
+    <div class="abs selcount" style="left:16px;top:122px;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.4px;z-index:30">${sel.size} selected</div>` : largeTitle('Gallery', right);
   const bar = sel ? `<div class="abs" style="left:16px;right:16px;top:791px;display:flex;justify-content:space-between;z-index:40"><button class="btn glass" style="width:179px;height:50px;font-weight:500" data-act="galSelSave">Save to Photos</button><button class="circ glass" style="width:50px;height:50px;color:#ff453a" data-act="galSelDelete" aria-label="Delete">${ic('trash')}</button></div>` : tabBar('gallery');
   return { html: `<div class="scroll"><div style="padding:${sel ? 124 : 124}px 0 140px;display:flex;flex-direction:column;gap:23px;${sel ? 'padding-top:124px' : ''}">${galleryChips(g)}<div style="display:flex;flex-direction:column;gap:28px">${body}</div></div></div>
   <div class="abs" style="left:0;top:0;width:100%;height:124px;background:linear-gradient(#000 70%,transparent);z-index:25;pointer-events:none"></div>${head}${bar}`,
     mount(el) {
-      el.querySelectorAll('.glp').forEach(b => { let t; b.addEventListener('pointerdown', () => { t = setTimeout(() => { b.dataset.lp = 1; if (!S.galSelect) { S.galSelKind = b.dataset.k; S.galSelect = new Set([b.dataset.v]); rerender(); } }, 450); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => clearTimeout(t))); });
+      el.querySelectorAll('.glp').forEach(b => { let t; b.addEventListener('pointerdown', () => { t = setTimeout(() => { b.dataset.lp = 1; if (!S.galSelect) { if (navigator.vibrate) navigator.vibrate(10); S.galSelKind = b.dataset.k; S.galSelect = new Set([b.dataset.v]); rerender(); } }, 450); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => clearTimeout(t))); });
       if (g === 'queue' && QUEUE.making.some(m => m.name === 'Neon Corridor')) el._to = setTimeout(() => { if (stack[stack.length - 1].el !== el) return; const k = QUEUE.making.findIndex(m => m.name === 'Neon Corridor'); if (k < 0) return; QUEUE.making.splice(k, 1); rerender(); toast('Neon Corridor is ready', { icon: '', pos: 'bottom', act: 'View', fn: () => go('result', { id: 'wolf' }) }); }, 4000);
     }
   };
@@ -75,10 +75,13 @@ ACT.galTab = el => { S.galleryTab = el.dataset.v; S.galSelect = null; rerender()
 ACT.profile = () => go('profile', {});
 ACT.galCreateVideo = () => { S.tab = 'video'; reset('tab_video'); };
 ACT.galCreatePhoto = () => { S.tab = 'photo'; reset('tab_photo'); };
-const selToggle = el => { if (el.dataset.lp) { delete el.dataset.lp; return true; } if (!S.galSelect || S.galSelKind !== el.dataset.k) return false; const v = el.dataset.v; S.galSelect.has(v) ? S.galSelect.delete(v) : S.galSelect.add(v); if (!S.galSelect.size) S.galSelect = null; rerender(); return true; };
+const selToggle = el => { if (el.dataset.lp) { delete el.dataset.lp; return true; } if (!S.galSelect || S.galSelKind !== el.dataset.k) return false; const v = el.dataset.v;
+  if (S.galSelect.has(v)) S.galSelect.delete(v); else S.galSelect.add(v); el.classList.toggle('issel', S.galSelect.has(v));
+  if (!S.galSelect.size) { S.galSelect = null; rerender(); return true; }
+  const scr = stack[stack.length - 1].el; const t = scr.querySelector('.selcount'); if (t) t.textContent = S.galSelect.size + ' selected'; return true; };
 ACT.galPlay = el => { if (selToggle(el)) return; const it = GAL_VIDEO[+el.dataset.g][1][+el.dataset.i]; go('galView', { img: it[3] || it[0], title: it[2], dur: it[1], kind: 'video' }); };
 ACT.galImg = el => { if (selToggle(el)) return; const list = el.dataset.k === 'uploads' ? GAL_UPLOADS : GAL_IMAGE; go('galView', { img: list[+el.dataset.v], title: 'Neon Corridor', kind: 'photo' }); };
-ACT.galSelAll = () => { const k = S.galSelKind; S.galSelect = new Set(k === 'video' ? GAL_VIDEO.flatMap(([, it], gi) => it.map((_, i) => gi + '-' + i)) : (k === 'uploads' ? GAL_UPLOADS : GAL_IMAGE).map((_, i) => String(i))); rerender(); };
+ACT.galSelAll = () => { const k0 = S.galSelKind; const el0 = stack[stack.length - 1].el;  const k = S.galSelKind; S.galSelect = new Set(k === 'video' ? GAL_VIDEO.flatMap(([, it], gi) => it.map((_, i) => gi + '-' + i)) : (k === 'uploads' ? GAL_UPLOADS : GAL_IMAGE).map((_, i) => String(i))); el0.querySelectorAll('.glp').forEach((b, i) => setTimeout(() => b.classList.add('issel'), i * 25)); const t = el0.querySelector('.selcount'); if (t) t.textContent = S.galSelect.size + ' selected'; };
 ACT.galSelCancel = () => { S.galSelect = null; rerender(); };
 ACT.galSelSave = () => { const n = S.galSelect.size; S.galSelect = null; rerender(); toast(`Saved ${n} item${n > 1 ? 's' : ''} to Photos`); };
 function galAlert(title, msg, danger, keep, onDanger) { // Figma 03f / 04f

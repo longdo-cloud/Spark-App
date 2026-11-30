@@ -69,12 +69,16 @@ SCREENS.feed = ({ id = 'neon' }) => {
       sc.addEventListener('scroll', () => {
         const i = Math.round(sc.scrollTop / sc.clientHeight); el.dataset.cur = order[i];
         dots.forEach((d, k) => { d.style.height = k === i ? '16px' : '4px'; d.style.background = k === i ? '#fff' : 'var(--a400)'; });
-        const c = sc.scrollTop > 60; if (c !== collapsed) { collapsed = c; top.style.opacity = c ? 0 : 1; top.style.pointerEvents = c ? 'none' : ''; ttl.style.opacity = c ? 1 : 0; ttl.style.pointerEvents = c ? 'auto' : 'none'; cp.style.opacity = c ? 1 : 0; cp.style.pointerEvents = c ? 'auto' : 'none';
+        const c = sc.scrollTop > 60; if (c && S.firstUse && !S.toured[4] && !S.toured[5] && !document.querySelector('.spot')) setTimeout(() => tour(5), 450); if (c !== collapsed) { collapsed = c; top.style.opacity = c ? 0 : 1; top.style.pointerEvents = c ? 'none' : ''; ttl.style.opacity = c ? 1 : 0; ttl.style.pointerEvents = c ? 'auto' : 'none'; cp.style.opacity = c ? 1 : 0; cp.style.pointerEvents = c ? 'auto' : 'none';
           el.querySelectorAll('.fpage .fuse, .fpage .fside, .fpage .fmeta').forEach(n => { n.style.transition = 'opacity .25s'; n.style.opacity = c ? 0 : 1; n.style.pointerEvents = c ? 'none' : ''; }); }
         cp.querySelector('.feedbm').innerHTML = ic(S.bookmarks.has(order[i]) ? 'bookmarkf' : 'bookmark');
         el.querySelectorAll('.fpage video').forEach((v, k) => k === i ? v.play().catch(() => { }) : v.pause());
       }, { passive: true });
       top.style.transition = 'opacity .25s'; el.dataset.cur = order[0];
+      if (S.firstUse && !S.toured[3]) setTimeout(() => { if (stack[stack.length - 1].el !== el) return; const d = tour(3, () => tour(4));
+        const swipe = e => { if (e.type === 'wheel' && e.deltaY < 6) return; e.preventDefault(); d._close(); smoothScroll(sc, 'scrollTop', sc.clientHeight, 620, null, easeOutQuint); };
+        d.addEventListener('wheel', swipe, { passive: false }); let y0 = null; d.addEventListener('pointerdown', e => { y0 = e.clientY; }); d.addEventListener('pointermove', e => { if (y0 !== null && y0 - e.clientY > 40) { y0 = null; swipe(e); } });
+        d.addEventListener('click', e => { if (!d.isConnected) e.stopImmediatePropagation(); }, true); }, 600);
     }
   };
 };

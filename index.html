@@ -211,6 +211,42 @@ img,video{display:block}
 
 .fi{display:inline-block;background:currentColor;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;vertical-align:middle;flex:none}
 
+/* motion */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.24s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+.scroll{overscroll-behavior:contain}
+.chip{transition:background-color .25s ease,color .25s ease,transform .15s}
+.mcard img,.mcard video{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.fresh>.scroll>div>*{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+.fresh>.scroll>div>*:nth-child(2){animation-delay:.04s}.fresh>.scroll>div>*:nth-child(3){animation-delay:.08s}.fresh>.scroll>div>*:nth-child(n+4){animation-delay:.12s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.selbox{position:absolute;inset:0;border-radius:16px;box-shadow:inset 0 0 0 2px #30d158;opacity:0;transform:scale(1.04);transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1);pointer-events:none;z-index:2}
+.selchk{position:absolute;right:8px;top:8px;width:24px;height:24px;background:url(img/lg_check.png) center/contain no-repeat;opacity:0;transform:scale(.4);transition:opacity .18s,transform .3s cubic-bezier(.3,1.5,.5,1);pointer-events:none;z-index:3}
+.issel{border-radius:16px!important;transition:border-radius .2s}
+.issel .selbox{opacity:1;transform:none}.issel .selchk{opacity:1;transform:none}
+/* tour guide (coach marks) */
+.spot{position:absolute;inset:0;z-index:150;opacity:0;transition:opacity .28s;cursor:pointer}
+.spot.in{opacity:1}
+.spot-hole{position:absolute;border-radius:24px;box-shadow:0 0 0 2px rgba(255,255,255,.7),0 0 0 9999px rgba(0,0,0,.68);pointer-events:none}
+.spot-hand{position:absolute;width:48px;height:48px;color:#fff;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));z-index:2}
+.spot-hand svg{width:48px;height:48px}
+.spot-hand.swipeX{animation:spotSwipe 2s cubic-bezier(.4,0,.2,1) infinite}
+.spot-hand.swipeUp{animation:spotUp 1.8s cubic-bezier(.4,0,.2,1) infinite}
+.spot-hand.tap{animation:spotTap 1.6s ease-in-out infinite}
+.spot-trail{position:absolute;border-radius:4px}
+.spot-trail.x{background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.5));transform-origin:right;animation:trailX 2s cubic-bezier(.4,0,.2,1) infinite}
+.spot-trail.y{background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,0));transform-origin:bottom;animation:trailY 1.8s cubic-bezier(.4,0,.2,1) infinite}
+.spot-ring{position:absolute;width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--lime);animation:spotRing 1.8s ease-out infinite}
+.spot-tip{position:absolute;left:24px;right:24px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;color:#fff;animation:rise .4s .1s both}
+.spot-tip b{font-size:20px;line-height:25px;font-weight:600}
+.spot-tip span{font-size:16px;line-height:21px}
+.spot-tip em{font-style:normal;font-size:13px;line-height:18px;margin-top:8px}
+@keyframes spotSwipe{0%{transform:translateX(0);opacity:0}15%{opacity:1}70%{transform:translateX(-110px);opacity:1}100%{transform:translateX(-110px);opacity:0}}
+@keyframes spotUp{0%{transform:translateY(0);opacity:0}15%{opacity:1}70%{transform:translateY(-100px);opacity:1}100%{transform:translateY(-100px);opacity:0}}
+@keyframes spotTap{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-6px)}45%{transform:translateY(0) scale(.9)}60%{transform:scale(1)}}
+@keyframes trailX{0%,10%{transform:scaleX(0);opacity:0}70%{transform:scaleX(1);opacity:1}100%{opacity:0}}
+@keyframes trailY{0%,10%{transform:scaleY(0);opacity:0}70%{transform:scaleY(1);opacity:1}100%{opacity:0}}
+@keyframes spotRing{0%{transform:scale(.8);opacity:1}100%{transform:scale(1.35);opacity:0}}
+
 /* flow.css — create / making / result */
 .addlime{width:48px;height:48px;border-radius:50%;background:var(--lime);color:#000;display:flex;align-items:center;justify-content:center;font-size:20px;position:relative;z-index:1;box-shadow:0 0 0 5px rgba(240,254,101,.28)}
 .ripple{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;border:1.5px solid rgba(240,254,101,.5);animation:ripple 2.2s ease-out infinite;pointer-events:none}
@@ -375,13 +411,14 @@ function build(name, args) {
   el._r = r; return el;
 }
 function mountEl(el) { try { el._r.mount && el._r.mount(el); } catch (e) { console.error(e); } }
+let pendingGo = null;
 function go(name, args, anim = 'push') {
-  if (busy) return; const el = build(name, args); if (!el) return;
+  if (busy) { pendingGo = [name, args, anim]; return; } const el = build(name, args); if (!el) return;
   const prev = stack[stack.length - 1];
   stack.push({ name, args, el });
-  $phone().appendChild(el); mountEl(el);
+  $phone().appendChild(el); mountEl(el); el.classList.add('fresh'); setTimeout(() => el.classList.remove('fresh'), 700);
   if (prev && anim !== 'none') { busy = true; el.classList.add('enter-' + anim); if (anim === 'push') prev.el.classList.add('leave-push');
-    setTimeout(() => { el.classList.remove('enter-' + anim); prev.el.classList.remove('leave-push'); prev.el.style.display = 'none'; busy = false; }, anim === 'push' ? 420 : 450); }
+    setTimeout(() => { el.classList.remove('enter-' + anim); prev.el.classList.remove('leave-push'); prev.el.style.display = 'none'; busy = false; if (pendingGo) { const p = pendingGo; pendingGo = null; go(...p); } }, anim === 'push' ? 420 : 450); }
   else if (prev) prev.el.style.display = 'none';
   pauseOthers(el); onRoute();
 }
@@ -402,8 +439,11 @@ function replace(name, args, anim = 'fade') {
   pauseOthers(el); onRoute();
 }
 function reset(name, args) { closeOverlays(true); stack.splice(0).forEach(s => s.el.remove()); go(name, args, 'none'); }
-function rerender() { const cur = stack[stack.length - 1]; if (!cur) return; const sc = cur.el.querySelector('.scroll'); const top = sc ? sc.scrollTop : 0;
-  const el = build(cur.name, cur.args); cur.el.replaceWith(el); cur.el = el; mountEl(el); const sc2 = el.querySelector('.scroll'); if (sc2) sc2.scrollTop = top; }
+function withTransition(fn) { if (document.startViewTransition && !document.hidden) { try { return document.startViewTransition(fn); } catch (e) { } } fn(); }
+function rerender(opts = {}) { const cur = stack[stack.length - 1]; if (!cur) return;
+  const run = () => { const sc = cur.el.querySelector('.scroll'); const top = sc ? sc.scrollTop : 0; const hs = [...cur.el.querySelectorAll('.hscroll')].map(h => h.scrollLeft);
+    const el = build(cur.name, cur.args); cur.el.replaceWith(el); cur.el = el; mountEl(el); const sc2 = el.querySelector('.scroll'); if (sc2) sc2.scrollTop = top; el.querySelectorAll('.hscroll').forEach((h, i) => { if (hs[i]) h.scrollLeft = hs[i]; }); };
+  opts.instant ? run() : withTransition(run); }
 function pauseOthers(active) { document.querySelectorAll('#phone video').forEach(v => { if (!active.contains(v)) v.pause(); else if (v.dataset.auto !== undefined) v.play().catch(() => { }); }); }
 function onRoute() { const cur = stack[stack.length - 1]; document.querySelectorAll('#side .jump button').forEach(b => b.classList.toggle('cur', b.dataset.go === cur.name)); }
 
@@ -459,7 +499,7 @@ function card(t, w = 160, h = 252, act = 'openTpl', title = true) {
 /* ---------- actions ---------- */
 const ACT = {
   back: () => back(), closeSheet: () => closeSheet(),
-  tab: el => { S.tab = el.dataset.v; reset('tab_' + S.tab); },
+  tab: el => { if (S.tab === el.dataset.v && stack.length === 1) { const sc = stack[0].el.querySelector('.scroll'); if (sc) smoothScroll(sc, 'scrollTop', 0, 500, null, easeOutQuint); return; } S.tab = el.dataset.v; withTransition(() => reset('tab_' + S.tab)); },
   search: () => toast('Search is coming soon', { icon: '' }),
   paywall: () => go('paywall', {}, 'up'),
   coins: () => go('refill', {}),
@@ -525,6 +565,50 @@ function attachPager(sc) {
   sc.addEventListener('scroll', fx, { passive: true }); fx();
 }
 
+/* Smooth mouse-wheel scrolling for vertical pages (trackpads keep native scrolling) */
+document.addEventListener('wheel', e => {
+  const sc = e.target.closest('.scroll'); if (!sc || sc.classList.contains('feedsc') || !document.getElementById('phone').contains(sc) || e.ctrlKey) return;
+  const notched = e.deltaMode === 1 || (Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY) && Math.abs(e.deltaX) < 1); if (!notched) return;
+  e.preventDefault(); const max = sc.scrollHeight - sc.clientHeight;
+  sc._wt = Math.max(0, Math.min(max, (sc._wa ? sc._wt : sc.scrollTop) + (e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY)));
+  if (sc._wa) return; sc._wa = true;
+  const step = () => { const d = sc._wt - sc.scrollTop; if (Math.abs(d) < .5) { sc.scrollTop = sc._wt; sc._wa = false; return; } sc.scrollTop += d * .16; requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}, { passive: false });
+
+/* ---------- First use (empty states) + tour guide — Figma 1672:17680 ---------- */
+S.firstUse = true; S.toured = {};
+const HAND = '<svg viewBox="0 0 24 24"><path d="M10 9.5V4a2 2 0 0 0-4 0v10M14 10V9a2 2 0 0 0-4 0v1M18 11v-1a2 2 0 0 0-4 0M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const TOURS = {
+  1: { hole: [10, 554, 384, 49], hand: [239, 575, 'swipeX'], trail: [143, 593, 110, 'x'], tip: 667, t: 'Swipe to browse collections', s: 'Tap one to open it', c: 'Tap anywhere to continue' },
+  2: { hole: [10, 623, 224, 40], hand: [74, 639, 'tap'], tip: 519, t: 'Tap a collection name to see all', s: 'Every style in that collection, in one grid', c: 'Tap anywhere to continue' },
+  3: { hand: [177, 326, 'swipeUp'], trail: [197, 338, 100, 'y'], tip: 502, t: 'Swipe up to see more styles', s: 'Tap anywhere to start', c: '' },
+  4: { hole: [10, 118, 382, 48], ring: [346, 120], hand: [229, 138, 'swipeX'], trail: [133, 156, 110, 'x'], tip: 230, t: 'Swipe to browse categories', s: 'Tap the filter to see them all', c: 'Tap anywhere to continue' },
+  5: { hole: [212, 60, 48, 48], hand: [215, 80, 'tap'], tip: 172, t: 'Tap to change category', s: 'All categories open in one list', c: 'Tap anywhere to continue' },
+};
+function tour(n, next, force) {
+  if (!force && (!S.firstUse || S.toured[n])) { next && next(); return; }
+  S.toured[n] = 1; const T0 = TOURS[n]; const p = $phone(); p.querySelectorAll('.spot').forEach(x => x.remove());
+  const d = document.createElement('div'); d.className = 'spot'; d.dataset.tour = n;
+  d.innerHTML = `${T0.hole ? `<div class="spot-hole" style="left:${T0.hole[0]}px;top:${T0.hole[1]}px;width:${T0.hole[2]}px;height:${T0.hole[3]}px"></div>` : '<div class="abs" style="inset:0;background:rgba(0,0,0,.68)"></div>'}
+    ${T0.ring ? `<span class="spot-ring" style="left:${T0.ring[0]}px;top:${T0.ring[1]}px"></span>` : ''}
+    ${T0.trail ? `<span class="spot-trail ${T0.trail[3]}" style="left:${T0.trail[0]}px;top:${T0.trail[1]}px;${T0.trail[3] === 'x' ? `width:${T0.trail[2]}px;height:8px` : `width:8px;height:${T0.trail[2]}px`}"></span>` : ''}
+    <span class="spot-hand ${T0.hand[2]}" style="left:${T0.hand[0]}px;top:${T0.hand[1]}px">${HAND}</span>
+    <div class="spot-tip" style="top:${T0.tip}px"><b>${T0.t}</b><span>${T0.s}</span>${T0.c ? `<em>${T0.c}</em>` : ''}</div>`;
+  p.appendChild(d); requestAnimationFrame(() => d.classList.add('in'));
+  const close = () => { d.classList.remove('in'); setTimeout(() => d.remove(), 280); };
+  d._close = close; d.addEventListener('click', e => { e.stopPropagation(); close(); if (next) setTimeout(next, 320); });
+  return d;
+}
+const DEMO = {};
+function setFirstUse(on) {
+  if (!DEMO.saved) { DEMO.saved = true; DEMO.col = JSON.stringify(S.collections); DEMO.q = JSON.stringify(QUEUE); DEMO.img = [...GAL_IMAGE]; }
+  S.firstUse = on; S.toured = {}; S.galSelect = null; S.bookmarks = new Set();
+  if (on) { QUEUE = { waiting: [], making: [], failed: [] }; S.galEmpty = true; GAL_IMAGE = []; GAL_UPLOADS = []; S.collections = [{ id: 'default', name: 'Default collection', items: [], def: true }];
+    hasCreations = false; hasRecent = false; S.guideAgreed = false; S.signedIn = false; S.pro = false; S.spent = false; S.coins = 480; }
+  else { QUEUE = JSON.parse(DEMO.q); S.galEmpty = false; GAL_IMAGE = [...DEMO.img]; GAL_UPLOADS = ['beauty_1', '1b0f2344af', 'beauty_3', '06ccfcec0c', '412b08d966', '6bf99536b9', '84470c5150', 'beauty_2']; S.collections = JSON.parse(DEMO.col); hasCreations = true; hasRecent = true; S.guideAgreed = true; }
+}
+
 /* App · 4 tabs (Video · Photo · Tools · Gallery) — Figma 908:13051 */
 const ROWS_VIDEO = [
   ['🔥 Trending AI Video', ['billionaire', 'neon', 'cosmic']],
@@ -582,7 +666,7 @@ SCREENS.tab_video = () => ({
   </div></div>
   <div class="abs" style="left:0;top:0;width:100%;height:120px;background:linear-gradient(rgba(0,0,0,.55),transparent);pointer-events:none;z-index:25"></div>
   ${largeTitle('Video')}${tabBar('video')}`,
-  mount: mountHero
+  mount(el) { mountHero(el); if (S.firstUse && !S.toured[1]) setTimeout(() => { if (stack[stack.length - 1].el === el && !document.querySelector('.sheet')) tour(1, () => tour(2)); }, 700); }
 });
 SCREENS.tab_photo = () => ({
   html: `<div class="scroll"><div style="padding-bottom:140px">
@@ -706,12 +790,16 @@ SCREENS.feed = ({ id = 'neon' }) => {
       sc.addEventListener('scroll', () => {
         const i = Math.round(sc.scrollTop / sc.clientHeight); el.dataset.cur = order[i];
         dots.forEach((d, k) => { d.style.height = k === i ? '16px' : '4px'; d.style.background = k === i ? '#fff' : 'var(--a400)'; });
-        const c = sc.scrollTop > 60; if (c !== collapsed) { collapsed = c; top.style.opacity = c ? 0 : 1; top.style.pointerEvents = c ? 'none' : ''; ttl.style.opacity = c ? 1 : 0; ttl.style.pointerEvents = c ? 'auto' : 'none'; cp.style.opacity = c ? 1 : 0; cp.style.pointerEvents = c ? 'auto' : 'none';
+        const c = sc.scrollTop > 60; if (c && S.firstUse && !S.toured[4] && !S.toured[5] && !document.querySelector('.spot')) setTimeout(() => tour(5), 450); if (c !== collapsed) { collapsed = c; top.style.opacity = c ? 0 : 1; top.style.pointerEvents = c ? 'none' : ''; ttl.style.opacity = c ? 1 : 0; ttl.style.pointerEvents = c ? 'auto' : 'none'; cp.style.opacity = c ? 1 : 0; cp.style.pointerEvents = c ? 'auto' : 'none';
           el.querySelectorAll('.fpage .fuse, .fpage .fside, .fpage .fmeta').forEach(n => { n.style.transition = 'opacity .25s'; n.style.opacity = c ? 0 : 1; n.style.pointerEvents = c ? 'none' : ''; }); }
         cp.querySelector('.feedbm').innerHTML = ic(S.bookmarks.has(order[i]) ? 'bookmarkf' : 'bookmark');
         el.querySelectorAll('.fpage video').forEach((v, k) => k === i ? v.play().catch(() => { }) : v.pause());
       }, { passive: true });
       top.style.transition = 'opacity .25s'; el.dataset.cur = order[0];
+      if (S.firstUse && !S.toured[3]) setTimeout(() => { if (stack[stack.length - 1].el !== el) return; const d = tour(3, () => tour(4));
+        const swipe = e => { if (e.type === 'wheel' && e.deltaY < 6) return; e.preventDefault(); d._close(); smoothScroll(sc, 'scrollTop', sc.clientHeight, 620, null, easeOutQuint); };
+        d.addEventListener('wheel', swipe, { passive: false }); let y0 = null; d.addEventListener('pointerdown', e => { y0 = e.clientY; }); d.addEventListener('pointermove', e => { if (y0 !== null && y0 - e.clientY > 40) { y0 = null; swipe(e); } });
+        d.addEventListener('click', e => { if (!d.isConnected) e.stopImmediatePropagation(); }, true); }, 600);
     }
   };
 };
@@ -1086,13 +1174,13 @@ function galVideoBody() {
   if (S.galEmpty) return galEmpty('No videos yet', 'Videos you create will show up here.', 'Start creating', 'galCreateVideo');
   const sel = S.galSelKind === 'video' ? S.galSelect : null;
   return GAL_VIDEO.map(([h, items], gi) => `<section style="display:flex;flex-direction:column;gap:16px">${galHead(`${h} <span class="n5" style="font-size:17px">${ic('chev')}</span>`)}
-  <div class="hscroll" style="gap:12px;padding:0 16px">${items.map(([img, d], i) => `<button class="mcard press glp" style="width:148px;height:264px;border-radius:12px" data-act="galPlay" data-k="video" data-v="${gi}-${i}" data-g="${gi}" data-i="${i}"><img src="${IMG(img)}" alt="" loading="lazy">${selMark(sel && sel.has(gi + '-' + i))}<span class="abs" style="left:8px;bottom:8px;height:21px;padding:0 8px;border-radius:8px;background:rgba(0,0,0,.48);font-size:11px;font-weight:600;display:flex;align-items:center">${d}</span></button>`).join('')}</div></section>`).join('');
+  <div class="hscroll" style="gap:12px;padding:0 16px">${items.map(([img, d], i) => `<button class="mcard press glp ${sel && sel.has(gi + '-' + i) ? 'issel' : ''}" style="width:148px;height:264px;border-radius:12px" data-act="galPlay" data-k="video" data-v="${gi}-${i}" data-g="${gi}" data-i="${i}"><img src="${IMG(img)}" alt="" loading="lazy">${sel ? selMark() : ''}<span class="abs" style="left:8px;bottom:8px;height:21px;padding:0 8px;border-radius:8px;background:rgba(0,0,0,.48);font-size:11px;font-weight:600;display:flex;align-items:center">${d}</span></button>`).join('')}</div></section>`).join('');
 }
-const selMark = on => on ? `<i class="abs" style="inset:0;border-radius:inherit;box-shadow:inset 0 0 0 3px var(--lime);z-index:2"></i><img class="abs" src="img/lg_check.png" alt="" style="right:8px;top:8px;width:24px;height:24px;z-index:3">` : '';
+const selMark = () => '<i class="selbox"></i><i class="selchk"></i>'; // Figma 03e/04e: #30d158 2px inside, r16, check 24 at 8/8 top-right
 function galGrid(list, kind, add) {
   const sel = S.galSelKind === kind ? S.galSelect : null;
-  return `<div style="display:grid;grid-template-columns:repeat(3,118px);gap:8px;padding:0 16px;margin-top:1px">${list.map((h, i) => `<button class="press glp" data-act="galImg" data-k="${kind}" data-v="${i}" style="position:relative;height:180px;border-radius:10px;overflow:hidden">
-      <img src="${IMG(h)}" alt="" loading="lazy" style="position:absolute;${h === '84470c5150' ? 'left:-14px;width:144px' : 'left:0;width:100%'};top:0;height:100%;object-fit:cover">${selMark(sel && sel.has(String(i)))}</button>`).join('')}
+  return `<div style="display:grid;grid-template-columns:repeat(3,118px);gap:8px;padding:0 16px;margin-top:1px">${list.map((h, i) => `<button class="press glp ${sel && sel.has(String(i)) ? 'issel' : ''}" data-act="galImg" data-k="${kind}" data-v="${i}" style="position:relative;height:180px;border-radius:10px;overflow:hidden">
+      <img src="${IMG(h)}" alt="" loading="lazy" style="position:absolute;${h === '84470c5150' ? 'left:-14px;width:144px' : 'left:0;width:100%'};top:0;height:100%;object-fit:cover">${sel ? selMark() : ''}</button>`).join('')}
     ${add ? `<button class="press" data-act="uploadPick" style="height:180px;border-radius:10px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px"><span style="color:var(--lime);font-size:20px;display:flex">${ic('plus')}</span><span style="font-size:15px;line-height:20px">Add Photo</span></button>` : ''}</div>`;
 }
 function galImageBody() { return GAL_IMAGE.length ? galGrid(GAL_IMAGE, 'image') : galEmpty('No images yet', 'Images you create will show up here.', 'Start creating', 'galCreatePhoto'); }
@@ -1120,12 +1208,12 @@ SCREENS.tab_gallery = () => {
   const sel = S.galSelect;
   const right = `<button class="circ s glass" data-act="profile" aria-label="Profile" style="overflow:hidden"><img src="${IMG(AVATAR)}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;background:#fff"></button>`;
   const head = sel ? `<div class="abs" style="left:16px;right:16px;top:62px;height:50px;display:flex;align-items:center;justify-content:space-between;z-index:30"><button class="btn glass" style="height:50px;width:110px;font-weight:500" data-act="galSelAll">Select All</button><button class="circ glass" style="width:50px;height:50px" data-act="galSelCancel" aria-label="Done">${ic('close')}</button></div>
-    <div class="abs" style="left:16px;top:122px;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.4px;z-index:30">${sel.size} selected</div>` : largeTitle('Gallery', right);
+    <div class="abs selcount" style="left:16px;top:122px;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.4px;z-index:30">${sel.size} selected</div>` : largeTitle('Gallery', right);
   const bar = sel ? `<div class="abs" style="left:16px;right:16px;top:791px;display:flex;justify-content:space-between;z-index:40"><button class="btn glass" style="width:179px;height:50px;font-weight:500" data-act="galSelSave">Save to Photos</button><button class="circ glass" style="width:50px;height:50px;color:#ff453a" data-act="galSelDelete" aria-label="Delete">${ic('trash')}</button></div>` : tabBar('gallery');
   return { html: `<div class="scroll"><div style="padding:${sel ? 124 : 124}px 0 140px;display:flex;flex-direction:column;gap:23px;${sel ? 'padding-top:124px' : ''}">${galleryChips(g)}<div style="display:flex;flex-direction:column;gap:28px">${body}</div></div></div>
   <div class="abs" style="left:0;top:0;width:100%;height:124px;background:linear-gradient(#000 70%,transparent);z-index:25;pointer-events:none"></div>${head}${bar}`,
     mount(el) {
-      el.querySelectorAll('.glp').forEach(b => { let t; b.addEventListener('pointerdown', () => { t = setTimeout(() => { b.dataset.lp = 1; if (!S.galSelect) { S.galSelKind = b.dataset.k; S.galSelect = new Set([b.dataset.v]); rerender(); } }, 450); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => clearTimeout(t))); });
+      el.querySelectorAll('.glp').forEach(b => { let t; b.addEventListener('pointerdown', () => { t = setTimeout(() => { b.dataset.lp = 1; if (!S.galSelect) { if (navigator.vibrate) navigator.vibrate(10); S.galSelKind = b.dataset.k; S.galSelect = new Set([b.dataset.v]); rerender(); } }, 450); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => clearTimeout(t))); });
       if (g === 'queue' && QUEUE.making.some(m => m.name === 'Neon Corridor')) el._to = setTimeout(() => { if (stack[stack.length - 1].el !== el) return; const k = QUEUE.making.findIndex(m => m.name === 'Neon Corridor'); if (k < 0) return; QUEUE.making.splice(k, 1); rerender(); toast('Neon Corridor is ready', { icon: '', pos: 'bottom', act: 'View', fn: () => go('result', { id: 'wolf' }) }); }, 4000);
     }
   };
@@ -1134,10 +1222,13 @@ ACT.galTab = el => { S.galleryTab = el.dataset.v; S.galSelect = null; rerender()
 ACT.profile = () => go('profile', {});
 ACT.galCreateVideo = () => { S.tab = 'video'; reset('tab_video'); };
 ACT.galCreatePhoto = () => { S.tab = 'photo'; reset('tab_photo'); };
-const selToggle = el => { if (el.dataset.lp) { delete el.dataset.lp; return true; } if (!S.galSelect || S.galSelKind !== el.dataset.k) return false; const v = el.dataset.v; S.galSelect.has(v) ? S.galSelect.delete(v) : S.galSelect.add(v); if (!S.galSelect.size) S.galSelect = null; rerender(); return true; };
+const selToggle = el => { if (el.dataset.lp) { delete el.dataset.lp; return true; } if (!S.galSelect || S.galSelKind !== el.dataset.k) return false; const v = el.dataset.v;
+  if (S.galSelect.has(v)) S.galSelect.delete(v); else S.galSelect.add(v); el.classList.toggle('issel', S.galSelect.has(v));
+  if (!S.galSelect.size) { S.galSelect = null; rerender(); return true; }
+  const scr = stack[stack.length - 1].el; const t = scr.querySelector('.selcount'); if (t) t.textContent = S.galSelect.size + ' selected'; return true; };
 ACT.galPlay = el => { if (selToggle(el)) return; const it = GAL_VIDEO[+el.dataset.g][1][+el.dataset.i]; go('galView', { img: it[3] || it[0], title: it[2], dur: it[1], kind: 'video' }); };
 ACT.galImg = el => { if (selToggle(el)) return; const list = el.dataset.k === 'uploads' ? GAL_UPLOADS : GAL_IMAGE; go('galView', { img: list[+el.dataset.v], title: 'Neon Corridor', kind: 'photo' }); };
-ACT.galSelAll = () => { const k = S.galSelKind; S.galSelect = new Set(k === 'video' ? GAL_VIDEO.flatMap(([, it], gi) => it.map((_, i) => gi + '-' + i)) : (k === 'uploads' ? GAL_UPLOADS : GAL_IMAGE).map((_, i) => String(i))); rerender(); };
+ACT.galSelAll = () => { const k0 = S.galSelKind; const el0 = stack[stack.length - 1].el;  const k = S.galSelKind; S.galSelect = new Set(k === 'video' ? GAL_VIDEO.flatMap(([, it], gi) => it.map((_, i) => gi + '-' + i)) : (k === 'uploads' ? GAL_UPLOADS : GAL_IMAGE).map((_, i) => String(i))); el0.querySelectorAll('.glp').forEach((b, i) => setTimeout(() => b.classList.add('issel'), i * 25)); const t = el0.querySelector('.selcount'); if (t) t.textContent = S.galSelect.size + ' selected'; };
 ACT.galSelCancel = () => { S.galSelect = null; rerender(); };
 ACT.galSelSave = () => { const n = S.galSelect.size; S.galSelect = null; rerender(); toast(`Saved ${n} item${n > 1 ? 's' : ''} to Photos`); };
 function galAlert(title, msg, danger, keep, onDanger) { // Figma 03f / 04f
@@ -1546,6 +1637,8 @@ function nameSheet({ mode, id, tpl }) {
 
 /* boot + side jump list + phone scaling */
 const JUMPS = [
+  ['Trạng thái app', [['Lần đầu dùng · empty + tour', () => { setFirstUse(true); S.tab = 'video'; reset('tab_video'); }], ['Đã dùng · có dữ liệu', () => { setFirstUse(false); S.tab = 'video'; reset('tab_video'); }]]],
+  ['Tour guide', [['Tour 1 · Swipe collections', () => { reset('tab_video'); setTimeout(() => tour(1, () => tour(2, null, true), true), 400); }], ['Tour 2 · Collection name', () => { reset('tab_video'); setTimeout(() => tour(2, null, true), 400); }], ['Tour 3 · Swipe up', () => { reset('tab_video'); go('feed', { id: 'neon' }); setTimeout(() => tour(3, () => tour(4, null, true), true), 700); }], ['Tour 4 · Swipe categories', () => { reset('tab_video'); go('feed', { id: 'neon' }); setTimeout(() => tour(4, null, true), 700); }], ['Tour 5 · Change category', () => { reset('tab_video'); go('feed', { id: 'neon' }); setTimeout(() => { const sc = stack[stack.length - 1].el.querySelector('.feedsc'); S.toured[5] = 1; smoothScroll(sc, 'scrollTop', 874, 500, () => setTimeout(() => tour(5, null, true), 400), easeOutQuint); }, 600); }]]],
   ['App · 4 tabs', [['Video tab', () => reset('tab_video')], ['Photo tab', () => { S.tab = 'photo'; reset('tab_photo'); }], ['Tools tab', () => reset('tab_tools')], ['Gallery · Video', () => { S.galEmpty = false; S.galleryTab = 'video'; reset('tab_gallery'); }], ['Gallery · Queue', () => { S.galleryTab = 'queue'; reset('tab_gallery'); }]]],
   ['Generate video', [['Collection grid', () => { reset('tab_video'); go('grid', { title: '🔥 Trending AI Video' }); }], ['Template feed', () => { reset('tab_video'); go('feed', { id: 'neon' }); }], ['Create (1 photo)', () => { reset('tab_video'); go('create', { id: 'neon' }); }], ['Create (2 photos)', () => { reset('tab_video'); go('create', { id: 'neon', people: 2 }); }], ['Making your video', () => { reset('tab_video'); go('making', { id: 'neon' }); }], ['Video result', () => { reset('tab_video'); go('result', { id: 'neon' }); }], ['Result · failed', () => { reset('tab_video'); go('result', { id: 'neon', failed: true }); }]]],
   ['Generate image', [['Create (1 photo)', () => { reset('tab_photo'); go('create', { id: 'lavender' }); }], ['Create (2 photos)', () => { reset('tab_photo'); go('create', { id: 'lavender', people: 2 }); }], ['Photo result', () => { reset('tab_photo'); go('result', { id: 'lavender' }); }], ['Result · failed', () => { reset('tab_photo'); go('result', { id: 'lavender', failed: true }); }]]],
@@ -1561,6 +1654,6 @@ function buildJump() {
 }
 function fit() { const p = document.getElementById('phone'); if (innerWidth <= 520) { p.style.transform = ''; return; } const s = Math.min(1, (innerHeight - 48) / 874); p.style.transform = `scale(${s})`; }
 addEventListener('resize', fit);
-buildJump(); fit(); reset('tab_video');
+buildJump(); fit(); setFirstUse(true); reset('tab_video');
 </script>
 </body></html>
