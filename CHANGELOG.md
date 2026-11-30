@@ -1,5 +1,7 @@
 # Changelog
 
+## 2026-11-30 — Refill credits: coin xoay theo motion Figma 1222:112838 (282px, có độ dày 13 lớp viền, nghiêng 28°), bỏ vòng tròn trắng bị dính style spinner
+
 ## 2026-11-30 — Bookmarks: collection trống và ô New collection viền nét đứt như Figma, "Add templates" màu lime, ảnh bìa bo 16
 
 ## 2026-11-30 — Các màn Result (video, ảnh, Tools, Failed) dùng nút ✕ thay cho nút quay lại

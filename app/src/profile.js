@@ -1,7 +1,7 @@
 /* Profile → Credits & Account — Figma 1222:114910 */
 const BIGCOIN = 'img/bigcoin.png';
 /* Coin with Figma motion: 'spin' = Refill credits (Coin Spin 3s loop: rotateY 360°, rotateX 0→28°→0, glare sweeps); 'glare' = Gift · Claim offer Option 1 (glare 2.4s loop) */
-const coinFx = (w, mode, style = '') => `<div class="coinfx ${mode}" style="width:${w}px;height:${w}px;${style}"><div class="cf-in"><img src="${BIGCOIN}" alt=""><i class="cf-glare"><b></b></i></div></div>`;
+const coinFx = (w, mode, style = '') => `<div class="coinfx ${mode}" style="width:${w}px;height:${w}px;${style}"><div class="cf-tilt"><div class="cf-in">${Array.from({ length: 13 }, (_, k) => `<img class="cf-edge" src="${BIGCOIN}" alt="" style="transform:translateZ(${-(k + 1) * w / 282}px)">`).join('')}<img class="cf-back" src="${BIGCOIN}" alt="" style="transform:translateZ(${-14 * w / 282}px) rotateY(180deg)"><img class="cf-face" src="${BIGCOIN}" alt=""><i class="cf-glare"><b></b></i></div></div></div>`;
 const PRO = { used: 3190, total: 4000, weekly: 9, reset: 'Dec 16, 2026' };
 const fmt = n => n.toLocaleString('en-US');
 const chevR = `<span class="r">${ic('chev')}</span>`;
@@ -160,7 +160,7 @@ const PACKS = [[250, 25, '5.99', '≈ 10 images or 3 videos'], [500, 50, '11.99'
 function raysBg() { return `<div class="abs" style="left:0;top:0;width:100%;height:560px;background:radial-gradient(60% 45% at 50% 34%,rgba(126,87,214,.75),transparent 70%),repeating-conic-gradient(from 0deg at 50% 30%,rgba(255,255,255,.05) 0 4deg,transparent 4deg 12deg),linear-gradient(180deg,#5b6b70 0%,#2b2440 40%,#000 100%);-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)"></div>`; }
 SCREENS.refill = ({ sel = 2 } = {}) => ({
   html: `<div class="scroll">${raysBg()}<div style="position:relative;padding:92px 16px 40px;display:flex;flex-direction:column;align-items:center">
-    ${coinFx(220, 'spin', 'margin:0 auto')}
+    ${coinFx(282, 'cspin', 'margin:0 auto')}
     <div class="sh" style="color:rgba(255,255,255,.7);margin-top:24px">My current credits</div><div style="font-size:34px;font-weight:800;margin-top:4px">${fmt(S.coins)}</div>
     <div style="width:100%;display:flex;flex-direction:column;gap:12px;margin-top:24px">${PACKS.map(([c, b, p, d, pop], i) => `<button class="press" data-act="pack" data-i="${i}" style="height:64px;border-radius:20px;background:rgba(28,28,30,.9);display:flex;align-items:center;gap:12px;padding:0 16px;text-align:left;${i === sel ? 'box-shadow:inset 0 0 0 1.5px #e9f3c6,0 0 0 1px rgba(205,239,218,.35)' : ''}">
       <span class="cbx ${i === sel ? 'on' : ''}" style="${i === sel ? 'background:#fff' : ''}">${ic('check')}</span><span style="flex:1"><span style="font-size:17px;font-weight:600">${fmt(c)} <span style="color:var(--lime)">+${b}</span>${pop ? ' <span class="pill" style="height:18px;font-size:11px;background:linear-gradient(90deg,#efcbea,#cdefda);color:#000;vertical-align:2px">Popular</span>' : ''}</span><span class="fns n5" style="display:block">${d}</span></span><span style="font-size:17px;font-weight:700">$${p}</span></button>`).join('')}</div>
