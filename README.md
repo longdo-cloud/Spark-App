@@ -15,6 +15,12 @@ Clickable iOS prototype of **Spark** (Option 2) for presenting: Discover, Video,
 | `legacy/` | Prototype cũ (mở tại `/legacy`) |
 | `vercel.json` | Cấu hình static hosting |
 
+## PM layer (nhánh pm/v2)
+
+Lớp PM nằm trong `app/src/pm.js` và `app/src/pm.css` (không sửa file của Long, ngoài 2 sửa nhỏ ghi trong CHANGELOG). Cột trái có công tắc **Show PM marks** (mặc định bật) và nút **PM checklist**; tag cam trên màn chỉ chỗ v2 lệch PRD, panel có nút **Go** nhảy tới màn. Tắt nhanh bằng `?pm=off`.
+
+Chạy máy này: `portless run npm run dev` (đọc PORT / HOST do portless cấp) rồi mở https://spark-prototype-pm.localhost; đối chiếu `portless list` với port server in ra. Build: `python3 app/build.py` (ghép `app/src/` thành `index.html`, pm.js chạy sau main.js, pm.css tự được gộp). Checklist và bằng chứng: `pm-docs/figma-sync-20261130/checklist-v2.md` (repo cha).
+
 ## Edit and deploy
 
 1. Sửa file trong `app/src/`.
