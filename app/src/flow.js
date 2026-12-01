@@ -76,7 +76,26 @@ SCREENS.feed = ({ id = 'neon' }) => {
         top.style.opacity = c ? 0 : 1; top.style.pointerEvents = c ? 'none' : ''; ttl.style.opacity = c ? 1 : 0; ttl.style.pointerEvents = c ? 'auto' : 'none'; cp.style.opacity = c ? 1 : 0; cp.style.pointerEvents = c ? 'auto' : 'none';
         el.querySelectorAll('.fpage .fuse, .fpage .fside, .fpage .fmeta').forEach(n => { n.style.transition = 'opacity .3s cubic-bezier(.2,.8,.2,1), transform .3s cubic-bezier(.2,.8,.2,1)'; n.style.opacity = c ? 0 : 1; n.style.pointerEvents = c ? 'none' : ''; }); };
       el.querySelector('.feedsc').addEventListener('click', e => { if (!collapsed || e.target.closest('button,[data-act]')) return; restoredAt = sc.scrollTop; setCollapsed(false); });
+      /* PM 01/12/2026 (anh Thiện, REQ-74 UX; thời gian là mẫu, chưa có REQ):
+         (1) lướt xong, thả tay, đứng yên FEED_DETAIL_MS thì tự hiện lại đủ thông tin (details state);
+         (2) mới vào feed mà đứng yên FEED_NUDGE_MS chưa lướt thì nhún một lần (hé mẫu kế) để gợi ý vuốt được. */
+      const FEED_DETAIL_MS = 1500, FEED_NUDGE_MS = 2500;
+      let holding = false, idleT = null, nudgeT = null, touched = false;
+      const alive = () => el.isConnected && stack[stack.length - 1].el === el && !document.querySelector('.sheet:not(.out),.alertdim');
+      const armDetail = () => { clearTimeout(idleT); idleT = setTimeout(() => { if (!holding && collapsed && alive()) { restoredAt = sc.scrollTop; setCollapsed(false); } }, FEED_DETAIL_MS); };
+      const stopNudge = () => { touched = true; clearTimeout(nudgeT); };
+      const nudge = () => {
+        if (touched || !alive() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const i = Math.round(sc.scrollTop / sc.clientHeight); const pages = [...el.querySelectorAll('.fpage')].slice(i, i + 2);
+        pages.forEach(p => p.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-72px)', offset: .45 }, { transform: 'translateY(6px)', offset: .8 }, { transform: 'translateY(0)' }], { duration: 900, easing: 'cubic-bezier(.32,.72,0,1)' }));
+      };
+      nudgeT = setTimeout(nudge, FEED_NUDGE_MS);
+      ['pointerdown', 'touchstart', 'wheel'].forEach(t => sc.addEventListener(t, () => { holding = t !== 'wheel'; stopNudge(); clearTimeout(idleT); }, { passive: true }));
+      /* thả tay có thể ở ngoài vùng feed (kéo chuột của attachPager nghe pointerup trên window) */
+      const release = () => { if (!el.isConnected) return ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(t => window.removeEventListener(t, release)); if (!holding) return; holding = false; if (collapsed) armDetail(); };
+      ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(t => window.addEventListener(t, release, { passive: true }));
       sc.addEventListener('scroll', () => {
+        stopNudge(); if (!holding) armDetail(); else clearTimeout(idleT);
         const i = Math.round(sc.scrollTop / sc.clientHeight); el.dataset.cur = order[i];
         dots.forEach((d, k) => { d.style.height = k === i ? '16px' : '4px'; d.style.background = k === i ? '#fff' : 'var(--a400)'; });
         const c = restoredAt === null ? sc.scrollTop > 60 : Math.abs(sc.scrollTop - restoredAt) > 40; if (c && S.firstUse && !S.toured[4] && !S.toured[5] && !document.querySelector('.spot')) setTimeout(() => tour(5), 450);

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-01 (chiều) · PM: feed tự hiện chi tiết khi dừng, nhún gợi ý vuốt
+- Anh Thiện yêu cầu 01/12/2026. Feed (`flow.js` SCREENS.feed mount): lướt xong, thả tay, đứng yên 1,5 s (FEED_DETAIL_MS) thì tự hiện lại đủ thông tin (details state); còn giữ tay thì không.
+- Mới vào feed, đứng yên 2,5 s (FEED_NUDGE_MS) chưa lướt thì nhún một lần (trang hiện tại và trang kế dịch lên 72 px rồi về) để gợi ý vuốt được; đã lướt thì không nhún; tôn trọng prefers-reduced-motion.
+- Thời gian là mẫu, chưa có REQ. A28 ghi thêm ý này. Đã kiểm: cuộn → gập, 1,5 s sau tự mở; giữ tay 2,5 s vẫn gập, thả ra 1,5 s mở; nhún chạy một lần; 0 lỗi console.
+
 ## 2026-12-01 (chiều) · PM: card home mở feed, bỏ coach mark
 - Anh Thiện chốt 01/12/2026. Card ở hàng home và Top 10 mở feed chi tiết tại đúng mẫu (REQ-74, `tabs.js` openTpl); hero Try now vẫn mở Create (REQ-71).
 - Bỏ coach mark / tour guide: `core.js` PM_NO_TOUR, `flow.js` bỏ tour bước 3 ở feed, `main.js` bỏ nhóm jump "Tour guide".
