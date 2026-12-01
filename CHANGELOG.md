@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-01 (chiều) · PM: Gallery: Add Photo đầu tiên, header hiện coin, bỏ nút Select
+- Anh Thiện 01/12/2026: Uploads: ô Add Photo luôn là ô đầu tiên (nhóm ngày đầu: Add Photo + 2 ảnh).
+- Trạng thái đã dùng (có dữ liệu): header mọi màn hiện số coin (bấm mở Refill) thay JOIN NOW; JOIN NOW chỉ còn ở lần đầu dùng (core.js joinNow).
+- Bỏ nút Select (đặt trên header không ổn); vào Select mode bằng nhấn giữ lên ảnh như cũ. Đã kiểm bằng nhấn giữ chuột thật: 1 selected, chạm ảnh khác 2 selected; 0 lỗi console.
+
 ## 2026-12-01 (chiều) · PM: Image, Uploads nhóm theo ngày như Video
 - Anh Thiện 01/12/2026: đồng bộ cơ chế nhóm theo ngày. Gallery › Image và Uploads có tiêu đề ngày (cùng kiểu "Today ›", "Nov 16, 2026 ›" của Video), lưới 3 cột trong từng nhóm; ô Add Photo ở cuối nhóm cuối của Uploads. Chỉ số mục giữ theo danh sách phẳng: Select, Select All (8), mở viewer, xoá vẫn đúng. Ngày là dữ liệu mẫu. Figma (48:1388, 66:1229) vẽ lưới không nhóm: lệch Figma theo quyết định PM.
 

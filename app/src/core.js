@@ -156,7 +156,8 @@ function statusBar() {
 }
 const backBtn = (act = 'back') => `<button class="circ s glass" data-act="${act}" aria-label="Back">${ic('back')}</button>`;
 const closeBtn = (act = 'back') => `<button class="circ s glass" data-act="${act}" aria-label="Close">${ic('close')}</button>`;
-function joinNow() { return S.pro ? `<button class="badge glass dark" data-act="coins">${COIN.replace('class="coin"', '')}<span>${S.coins.toLocaleString()}</span></button>` : `<button class="badge glass pastel" data-act="paywall"><img src="img/crown.png" alt="">JOIN NOW</button>`; }
+/* PM 01/12/2026 (anh Thiện): trạng thái đã dùng (có dữ liệu) hiện số coin trên header thay JOIN NOW; JOIN NOW chỉ ở lần đầu dùng (REQ-60, A1) */
+function joinNow() { return (S.pro || !S.firstUse) ? `<button class="badge glass dark" data-act="coins">${COIN.replace('class="coin"', '')}<span>${S.coins.toLocaleString()}</span></button>` : `<button class="badge glass pastel" data-act="paywall"><img src="img/crown.png" alt="">JOIN NOW</button>`; }
 function tabBar(active) {
   const t = [['video', 'tvideo', 'Video'], ['photo', 'tphoto', 'Photo'], ['tools', 'ttools', 'Tools'], ['gallery', 'tgallery', 'Gallery']];
   return `<div class="tabbar"><div class="tabpill glass">${t.map(([k, i, l]) => `<button class="${k === active ? 'on' : ''}" data-act="tab" data-v="${k}"><span class="tabic">${ic(i)}</span><span>${l}</span></button>`).join('')}</div></div>`;

@@ -27,20 +27,22 @@ function galEmpty(title, msg, cta, act) {
 function galVideoBody() {
   if (S.galEmpty) return galEmpty('No videos yet', 'Videos you create will show up here.', 'Start creating', 'galCreateVideo');
   const sel = S.galSelKind === 'video' ? S.galSelect : null;
-  return GAL_VIDEO.map(([h, items], gi) => `<section style="display:flex;flex-direction:column;gap:16px">${galHead(`${h} <span class="n5" style="font-size:17px">${ic('chev')}</span>`)}
+  return GAL_VIDEO.map(([h, items], gi) => `<section style="display:flex;flex-direction:column;gap:16px">${galDayHead(h, gi === 0)}
   <div class="hscroll" style="gap:12px;padding:0 16px">${items.map(([img, d], i) => `<button class="mcard press glp ${sel && sel.has(gi + '-' + i) ? 'issel' : ''}" style="width:148px;height:264px;border-radius:12px" data-act="galPlay" data-k="video" data-v="${gi}-${i}" data-g="${gi}" data-i="${i}"><img src="${IMG(img)}" alt="" loading="lazy">${sel ? selMark() : ''}</button>`).join('')}</div></section>`).join('');
 }
 const selMark = () => '<i class="selbox"></i><i class="selchk"></i>'; // Figma 03e/04e: #30d158 2px inside, r16, check 24 at 8/8 top-right
+/* PM 01/12/2026 (anh Thiện): bỏ nút Select; vào Select mode bằng nhấn giữ lên ảnh (cơ chế của Long) */
+const galDayHead = (h, first) => `<div style="display:flex;align-items:center;justify-content:space-between;padding-right:16px">${galHead(`${h} <span class="n5" style="font-size:17px">${ic('chev')}</span>`)}</div>`;
 /* PM 01/12/2026 (anh Thiện): Image và Uploads nhóm theo ngày như Video (tiêu đề ngày + lưới 3 cột trong từng nhóm); chỉ số mục giữ theo danh sách phẳng để chọn nhiều / xoá vẫn đúng. Ngày là dữ liệu mẫu, lấy theo nhóm của Video. */
 function galGrid(list, kind, add) {
-  const heads = GAL_VIDEO.map(([h]) => h); const cut = Math.min(3, list.length); const groups = [[heads[0] || 'Today', 0, cut]]; if (list.length > cut) groups.push([heads[1] || 'Earlier', cut, list.length]);
-  return groups.map(([h, a, b], gi) => `<section style="display:flex;flex-direction:column;gap:16px">${galHead(`${h} <span class="n5" style="font-size:17px">${ic('chev')}</span>`)}${galGridPart(list, kind, a, b, add && gi === groups.length - 1)}</section>`).join('');
+  const heads = GAL_VIDEO.map(([h]) => h); const cut = Math.min(add ? 2 : 3, list.length); /* Uploads: ô Add Photo + 2 ảnh cho đủ hàng đầu */ const groups = [[heads[0] || 'Today', 0, cut]]; if (list.length > cut) groups.push([heads[1] || 'Earlier', cut, list.length]);
+  return groups.map(([h, a, b], gi) => `<section style="display:flex;flex-direction:column;gap:16px">${galDayHead(h, gi === 0)}${galGridPart(list, kind, a, b, add && gi === 0)}</section>`).join('');
 }
 function galGridPart(list, kind, a, b, add) {
   const sel = S.galSelKind === kind ? S.galSelect : null;
-  return `<div style="display:grid;grid-template-columns:repeat(3,118px);gap:8px;padding:0 16px;margin-top:1px">${list.slice(a, b).map((h, j) => { const i = a + j; return `<button class="press glp ${sel && sel.has(String(i)) ? 'issel' : ''}" data-act="galImg" data-k="${kind}" data-v="${i}" style="position:relative;height:180px;border-radius:10px;overflow:hidden">
-      <img src="${IMG(h)}" alt="" loading="lazy" style="position:absolute;${h === '84470c5150' ? 'left:-14px;width:144px' : 'left:0;width:100%'};top:0;height:100%;object-fit:cover">${sel ? selMark() : ''}</button>`; }).join('')}
-    ${add ? `<button class="press" data-act="uploadPick" style="height:180px;border-radius:10px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px"><span style="color:var(--lime);font-size:20px;display:flex">${ic('plus')}</span><span style="font-size:15px;line-height:20px">Add Photo</span></button>` : ''}</div>`;
+  return `<div style="display:grid;grid-template-columns:repeat(3,118px);gap:8px;padding:0 16px;margin-top:1px"><!-- PM 01/12/2026 (anh Thiện): ô Add Photo luôn là ô đầu tiên của Uploads -->${add ? `<button class="press" data-act="uploadPick" style="height:180px;border-radius:10px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px"><span style="color:var(--lime);font-size:20px;display:flex">${ic('plus')}</span><span style="font-size:15px;line-height:20px">Add Photo</span></button>` : ''}
+    ${list.slice(a, b).map((h, j) => { const i = a + j; return `<button class="press glp ${sel && sel.has(String(i)) ? 'issel' : ''}" data-act="galImg" data-k="${kind}" data-v="${i}" style="position:relative;height:180px;border-radius:10px;overflow:hidden">
+      <img src="${IMG(h)}" alt="" loading="lazy" style="position:absolute;${h === '84470c5150' ? 'left:-14px;width:144px' : 'left:0;width:100%'};top:0;height:100%;object-fit:cover">${sel ? selMark() : ''}</button>`; }).join('')}</div>`;
 }
 function galImageBody() { return GAL_IMAGE.length ? galGrid(GAL_IMAGE, 'image') : galEmpty('No images yet', 'Images you create will show up here.', 'Start creating', 'galCreatePhoto'); }
 function galUploadsBody() { return GAL_UPLOADS.length ? galGrid(GAL_UPLOADS, 'uploads', true) : galEmpty('Nothing here yet', 'Photos and videos you upload to create will be saved here and ready to reuse.', 'Upload photo', 'uploadPick'); }
@@ -66,11 +68,8 @@ SCREENS.tab_gallery = () => {
   else if (g === 'bookmarks') body = bookmarksBody();
   const sel = S.galSelect;
   const right = `<button class="circ s glass" data-act="profile" aria-label="Profile" style="overflow:hidden"><img src="${IMG(AVATAR)}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;background:#fff"></button>`;
-  /* PM 01/12/2026 (anh Thiện): nút Select trên header (Video, Image, Uploads khi có mục) để vào Select mode, ngoài cách nhấn giữ */
-  const canSel = !sel && ['video', 'image', 'uploads'].includes(g) && (g === 'video' ? !S.galEmpty : (g === 'image' ? GAL_IMAGE.length : GAL_UPLOADS.length) > 0);
-  const selBtn = canSel ? `<button class="badge glass dark pmselbtn" data-act="galSelStart">Select</button>` : '';
   const head = sel ? `<div class="abs" style="left:16px;right:16px;top:62px;height:50px;display:flex;align-items:center;justify-content:space-between;z-index:30"><button class="btn glass" style="height:50px;width:110px;font-weight:500" data-act="galSelAll">Select All</button><button class="circ glass" style="width:50px;height:50px" data-act="galSelCancel" aria-label="Done">${ic('close')}</button></div>
-    <div class="abs selcount" style="left:16px;top:122px;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.4px;z-index:30">${sel.size ? sel.size + ' selected' : 'Select items'}</div>` : largeTitle('Gallery', selBtn + right);
+    <div class="abs selcount" style="left:16px;top:122px;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.4px;z-index:30">${sel.size ? sel.size + ' selected' : 'Select items'}</div>` : largeTitle('Gallery', right);
   const bar = sel ? `<div class="abs" style="left:16px;right:16px;top:791px;display:flex;justify-content:space-between;z-index:40"><button class="btn glass" style="width:179px;height:50px;font-weight:500;${sel && !sel.size ? 'opacity:.4;pointer-events:none' : ''}" data-act="galSelSave" ${sel && !sel.size ? 'disabled' : ''}>Save to Photos</button><button class="circ glass" style="width:50px;height:50px;color:#ff453a;${sel && !sel.size ? 'opacity:.4;pointer-events:none' : ''}" data-act="galSelDelete" aria-label="Delete">${ic('trash')}</button></div>` : tabBar('gallery');
   return { html: `<div class="scroll"><div style="padding:${sel ? 124 : 124}px 0 140px;display:flex;flex-direction:column;gap:23px;${sel ? 'padding-top:124px' : ''}">${galleryChips(g)}<div style="display:flex;flex-direction:column;gap:28px">${body}</div></div></div>
   <div class="abs" style="left:0;top:0;width:100%;height:124px;background:linear-gradient(#000 70%,transparent);z-index:25;pointer-events:none"></div>${head}${bar}`,
