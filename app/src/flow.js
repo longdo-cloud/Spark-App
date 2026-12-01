@@ -181,22 +181,23 @@ function photoCard(st) {
   else { left = thumb(ph); text = `<div class="hl">Your photo</div><span class="pill ok" style="margin-top:8px">${ic('checkc')} Looks good</span>`; right = `<button class="btn" style="height:36px;width:auto;padding:0 14px;font-size:15px;${isTool(st) ? 'background:#2c2c2e;color:#fff' : 'background:#fff;color:#000'}" data-act="addPhoto" data-i="0">Change</button>`; }
   return `<div style="height:152px;border-radius:24px;background:rgba(255,255,255,.08);padding:0 16px;display:flex;align-items:center;gap:16px;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)">${left}<div style="flex:1;min-width:0">${text}</div>${right}</div>`;
 }
+/* PM 01/12/2026 (anh Thiện): giá coin luôn nằm một chỗ, dòng ngay dưới nút chính (Create, Save trong cài đặt), kể cả Tools; nút không ghi giá */
+const priceLine = (t, price) => `<div class="fn ctr pmprice" style="color:rgba(255,255,255,.5);margin-top:12px;display:flex;align-items:center;justify-content:center;gap:4px"><img src="img/coin.png" style="width:16px;height:16px" alt="">${price} · ${isVid(t) ? 'Price changes with the length only.' : 'Same price for every setting.'}</div>`;
 SCREENS.create = ({ id = 'neon', people = 1, fresh = true }) => {
   const key = id + people; if (fresh || !SETUP[key]) SETUP[key] = SETUP[key] && !fresh ? SETUP[key] : newCreate(id, people);
   const st = SETUP[key]; const t = T[id]; const price = priceOf(st);
   const ready = st.check.every(c => c === 'ok'); const checking = st.check.some(c => c === 'checking'); const any = st.photos.some(Boolean);
-  const label = ready || checking || st.check.some(c => c === 'bad') ? 'Create with' : 'Create ·';
   return {
     html: `${t.tool ? toolHero(t) : `${media(t, 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover')}
     <div class="abs" style="left:0;top:0;width:100%;height:140px;background:linear-gradient(rgba(0,0,0,.55),transparent)"></div>
     <div class="abs" style="left:0;top:${people === 2 ? 380 : 469}px;width:100%;bottom:0;background:linear-gradient(rgba(10,10,12,0),#0a0a0c 37%)"></div>`}
-    <div class="tb">${closeBtn('closeCreate')}<div class="ttl">${t.name}</div></div>
+    <div class="tb"><!-- PM 01/12/2026 (anh Thiện): bỏ nút ✕, thoát bằng nút hạ / vuốt xuống --><div class="ttl">${t.name}</div></div>
     <!-- PM 01/12/2026 (anh Thiện): nút hạ (chevron) trên bảng chỉnh sửa, bấm hoặc vuốt xuống thì bảng hạ xuống và về lại trạng thái không chỉnh sửa (feed / màn trước) -->
     <button class="abs circ s glass dark pmdropbtn" data-act="dropCreate" aria-label="Close editing" style="left:50%;margin-left:-20px;top:${people === 2 ? 389 : 482}px;width:40px;height:32px;border-radius:16px;z-index:5">${ic('chevdown')}</button>
     <div class="abs pmpanel" style="left:16px;right:16px;top:${people === 2 ? 437 : 530}px;display:flex;flex-direction:column;gap:12px">${photoCard(st)}${settingsBar(st)}</div>
     <div class="abs pmpanel" style="left:16px;right:16px;top:762px">
-      <button class="btn glass ${ready ? 'prom' : 'dis'}" style="height:50px;font-weight:500" data-act="doCreate">${label} ${COIN} ${price}</button>
-      ${checking ? `<div class="ctr" style="font-size:13px;color:rgba(255,255,255,.5);margin-top:12px">Checking your photo...</div>` : ''}</div>`,
+      <button class="btn glass ${ready ? 'prom' : 'dis'}" style="height:50px;font-weight:500" data-act="doCreate">Create</button>
+      ${priceLine(t, price)}${checking ? `<div class="ctr" style="font-size:13px;color:rgba(255,255,255,.5);margin-top:8px">Checking your photo...</div>` : ''}</div>`,
     mount(el) { el.dataset.key = key; autoVideos(el);
       /* PM 01/12/2026: vuốt xuống trên bảng chỉnh sửa (> 60 px) cũng hạ bảng */
       let y0 = null; el.addEventListener('pointerdown', e => { y0 = e.target.closest('.pmpanel,.pmdropbtn') ? e.clientY : null; });
@@ -317,7 +318,7 @@ SCREENS.settings = ({ key }) => {
     <div class="tb">${closeBtn('closeSettings')}<div class="ttl">${t.name}</div></div>
     <div class="abs" style="left:16px;right:16px;top:${t.tool ? 602 : 535}px"><div style="font-size:15px;font-weight:600;margin-bottom:12px">Generation settings</div><div class="grp">${rows.join('')}</div></div>
     <div class="abs" style="left:16px;right:16px;top:${t.tool ? 763 : 760}px"><button class="btn glass prom" style="height:50px;font-weight:600" data-act="saveSettings">Save</button>
-    <div class="fn ctr" style="${t.tool ? 'display:none!important;' : ''}color:rgba(255,255,255,.5);margin-top:12px;display:flex;align-items:center;justify-content:center;gap:4px"><img src="img/coin.png" style="width:16px;height:16px" alt="">${price} · ${isVid(t) ? 'Price changes with the length only.' : 'Same price for every setting.'}</div></div>`,
+    ${priceLine(t, price)}</div>`,
     mount(el) { el.dataset.key = key; autoVideos(el); }
   };
 };

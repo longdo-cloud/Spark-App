@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-01 (chiều) · PM: Create bỏ nút ✕; giá luôn ở dòng dưới nút
+- Anh Thiện 01/12/2026: màn Create bỏ nút ✕ góc trên (thoát bằng nút hạ / vuốt xuống).
+- Giá coin luôn ở một chỗ: dòng ngay dưới nút chính, cùng một mẫu (priceLine: "🪙 120 · Price changes with the length only." / "Same price for every setting."). Nút Create chỉ ghi "Create" (bỏ "Create · 120", "Create with 120"). Sheet cài đặt dùng cùng dòng, nay hiện cả ở Tools (trước bị ẩn). "Checking your photo..." nằm dưới dòng giá.
+
 ## 2026-12-01 (chiều) · PM: nút hạ bảng chỉnh sửa ở Create
 - Anh Thiện 01/12/2026: vào Create từ Use This Style không có cách hạ về trạng thái không chỉnh sửa. Thêm nút tròn mũi tên xuống ngay trên bảng chỉnh sửa (Add your photo, thanh cài đặt, nút Create); bấm, hoặc vuốt xuống trên bảng hơn 60 px, thì bảng hạ xuống rồi về màn trước (feed tại đúng mẫu; vào từ hero thì về home), không trượt ngang. Nút ✕ giữ nguyên. Đã kiểm: bấm thật, kéo chuột thật, chạm Add your photo vẫn mở sheet, 0 lỗi console.
 
