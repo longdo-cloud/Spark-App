@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-01 (chiều) · PM: Image, Uploads nhóm theo ngày như Video
+- Anh Thiện 01/12/2026: đồng bộ cơ chế nhóm theo ngày. Gallery › Image và Uploads có tiêu đề ngày (cùng kiểu "Today ›", "Nov 16, 2026 ›" của Video), lưới 3 cột trong từng nhóm; ô Add Photo ở cuối nhóm cuối của Uploads. Chỉ số mục giữ theo danh sách phẳng: Select, Select All (8), mở viewer, xoá vẫn đúng. Ngày là dữ liệu mẫu. Figma (48:1388, 66:1229) vẽ lưới không nhóm: lệch Figma theo quyết định PM.
+
 ## 2026-12-01 (chiều) · PM: nút Select ở Gallery
 - Anh Thiện 01/12/2026: Gallery thiếu nút Select. Thêm nút "Select" trên header (cạnh JOIN NOW, avatar) ở tab Video, Image, Uploads khi có mục; bấm vào Select mode với 0 mục ("Select items", Save to Photos và Delete mờ đến khi chọn). Nhấn giữ vẫn dùng được. Bỏ chọn hết vẫn ở Select mode, thoát bằng ✕. Queue và Bookmarks không có nút. Đã bấm thật ở Image và Video, 0 lỗi console.
 
