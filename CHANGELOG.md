@@ -3,7 +3,7 @@
 ## 2026-12-01 (chiều) · PM: card home mở feed, bỏ coach mark
 - Anh Thiện chốt 01/12/2026. Card ở hàng home và Top 10 mở feed chi tiết tại đúng mẫu (REQ-74, `tabs.js` openTpl); hero Try now vẫn mở Create (REQ-71).
 - Bỏ coach mark / tour guide: `core.js` PM_NO_TOUR, `flow.js` bỏ tour bước 3 ở feed, `main.js` bỏ nhóm jump "Tour guide".
-- Lớp PM: N12, N18 thành (a) "PM đã sửa"; L2 đi card → feed. Đã bấm cả 120 nút Go (102 mục + 18 luồng), 0 lỗi console.
+- Lớp PM: N12, N18 thành (a) "PM đã sửa"; L2 đi card → feed. Đã bấm cả 102 nút Go (84 mục + 18 luồng), 0 lỗi console.
 
 ## 2026-12-01 — PM pm/v2: đối chiếu Figma "Flow (Copy)" (trang Main flow), thêm nhóm Go "Luồng Figma" (PM agent theo uỷ quyền của Thiện)
 
