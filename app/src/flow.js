@@ -1,6 +1,7 @@
 /* Generate video / Generate image flows — Figma 1365:77183 (video) & 1365:81391 (image) */
 const FEED_VIDEO = ['granny', 'giant', 'whale', 'gameday', 'rain', 'pool', 'storm', 'space', 'moon', 'nurse', 'moss', 'melon', 'snack', 'chefs', 'neon', 'cosmic', 'billionaire', 'street', 'skyhero'];
-const FEED_PHOTO = ['lavender', 'cake', 'thirty', 'candle', 'midnight'];
+/* PM 01/12/2026: feed ảnh có đủ mẫu ảnh (thêm mẫu từ prototype cũ) */
+const FEED_PHOTO = ['lavender', 'cake', 'thirty', 'candle', 'santa', 'snowp', 'flash', 'retro', 'film', 'midnight', 'noir', 'felt'];
 const CATS = [['🔥', 'Trending AI Video'], ['📸', 'Trending AI Photo'], ['✨', 'Trending AI Tools'], ['⚡', 'Action Video'], ['🎀', 'AI Hair Studio'], ['🎄', 'Holiday Glow'], ['💖', 'Valentine'], ['🎃', 'Halloween Night'], ['💿', 'Y2K Vibes']];
 const isVid = t => t.kind === 'video';
 /* play only the videos that are on screen */
@@ -26,7 +27,9 @@ function gridCard(t) {
 }
 SCREENS.grid = ({ title = '🔥 Trending AI Video' }) => {
   const clean = title.replace(/^[^A-Za-z]+/, '').trim() || 'Trending AI Video';
-  const ids = /Photo|Birthday|Portrait|Art|Cute|Couple/.test(clean) ? ['lavender', 'candle', 'cake', 'papercut', 'thirty', 'felt'] : ['granny', 'giant', 'whale', 'gameday', 'rain', 'pool', 'storm', 'space', 'moon', 'nurse', 'moss', 'melon', 'snack', 'chefs', 'billionaire', 'neon', 'cosmic', 'street', 'skyhero', 'pinkhair'];
+  /* PM 01/12/2026: lưới ảnh lọc theo category của tiêu đề (đủ 2 mẫu trở lên), không thì hiện mọi mẫu ảnh */
+  const isPhoto = /Photo|Birthday|Portrait|Art|Cute|Couple|Holiday|2000s/.test(clean); const byCat = FEED_PHOTO.concat('papercut').filter(id => clean.includes(T[id].cat));
+  const ids = isPhoto ? (byCat.length >= 2 ? byCat : FEED_PHOTO.concat('papercut')) : ['granny', 'giant', 'whale', 'gameday', 'rain', 'pool', 'storm', 'space', 'moon', 'nurse', 'moss', 'melon', 'snack', 'chefs', 'billionaire', 'neon', 'cosmic', 'street', 'skyhero', 'pinkhair'];
   return {
     html: `<div class="scroll"><div style="padding:184px 16px 40px;display:grid;grid-template-columns:179px 179px;gap:12px">${ids.map(id => gridCard(T[id])).join('')}</div></div>
   <div class="abs" style="left:0;top:0;width:100%;height:168px;background:linear-gradient(#000 85%,transparent);z-index:29;pointer-events:none"></div>
@@ -73,7 +76,7 @@ SCREENS.feed = ({ id = 'neon' }) => {
       let collapsed = false, restoredAt = null;
       /* pm-audit: swiping folds the chrome (chips, details, Use This Style) into the compact bar; tapping the video brings the full UI back */
       const setCollapsed = c => { if (c === collapsed) return; collapsed = c; el.classList.toggle('fcollapsed', c);
-        top.style.opacity = c ? 0 : 1; top.style.pointerEvents = c ? 'none' : ''; ttl.style.opacity = c ? 1 : 0; ttl.style.pointerEvents = c ? 'auto' : 'none'; cp.style.opacity = c ? 1 : 0; cp.style.pointerEvents = c ? 'auto' : 'none';
+        top.style.opacity = c ? 0 : 1; top.style.pointerEvents = c ? 'none' : ''; /* PM 01/12/2026 (anh Thiện): lúc lướt (gập) không hiện tiêu đề category và nút lọc trên header, chỉ còn Back + JOIN NOW */ ttl.style.opacity = 0; ttl.style.pointerEvents = 'none'; cp.style.opacity = c ? 1 : 0; cp.style.pointerEvents = c ? 'auto' : 'none';
         el.querySelectorAll('.fpage .fuse, .fpage .fside, .fpage .fmeta').forEach(n => { n.style.transition = 'opacity .3s cubic-bezier(.2,.8,.2,1), transform .3s cubic-bezier(.2,.8,.2,1)'; n.style.opacity = c ? 0 : 1; n.style.pointerEvents = c ? 'none' : ''; }); };
       /* PM 01/12/2026 (anh Thiện): chạm video khi đang hiện chi tiết thì ẩn đi (giống lúc lướt); chạm lần nữa thì hiện lại. Ẩn bằng chạm thì không tự hiện lại sau 1,5 s. */
       el.querySelector('.feedsc').addEventListener('click', e => { if (e.target.closest('button,[data-act]')) return; clearTimeout(idleT); restoredAt = sc.scrollTop; setCollapsed(!collapsed); });

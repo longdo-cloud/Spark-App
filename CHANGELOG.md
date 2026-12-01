@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-01 (chiều) · PM: tab Photo thêm dữ liệu; lướt feed bỏ tiêu đề category
+- Anh Thiện 01/12/2026: tab Photo ít dữ liệu. Thêm 5 mẫu ảnh từ prototype cũ (legacy PT: Santa Hat Portrait, Snow Angel, Retro Gain, 2000s Flashback, Film Dream; ảnh có sẵn trong img/). Tab Photo có thêm hàng Trending AI Photo, Holiday Glow, 2000s Vibe, Portrait (từ 2 lên 6 hàng). Feed ảnh 12 mẫu (trước 5). Lưới ảnh lọc theo category của tiêu đề (đủ 2 mẫu), không thì hiện mọi mẫu ảnh. Dữ liệu là mẫu.
+- Anh Thiện 01/12/2026: lúc lướt feed (gập) bỏ tiêu đề category và nút lọc trên header, chỉ còn Back + JOIN NOW. Tag A28 chuyển sang thanh gập.
+- Đã bấm lại 102 nút Go, 0 lỗi console; ảnh tab Photo không ảnh nào hỏng.
+
 ## 2026-12-01 (chiều) · PM: chạm video để ẩn / hiện chi tiết
 - Anh Thiện yêu cầu 01/12/2026. Feed: chạm vào video khi đang hiện chi tiết thì ẩn đi như lúc lướt; chạm lần nữa hiện lại. Ẩn bằng chạm thì không tự hiện lại sau 1,5 s; lướt thì vẫn tự hiện. Chạm nút (Use This Style, Save, More) không đổi trạng thái. Đã bấm thật, 0 lỗi console.
 

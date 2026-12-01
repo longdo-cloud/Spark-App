@@ -45,6 +45,12 @@ const T = { // templates (video + photo)
   gameday: { id: 'gameday', name: 'Game Day Glow', kind: 'video', img: 'hero_08', v: '08', price: 100, cat: 'Trending' },
   wolf: { id: 'wolf', name: 'Wolf Cut', kind: 'photo', tool: 'hair', img: '61f1c491d9', res: '93deccbe6a', price: 100, cat: 'Hairstyle' },
   noir: { id: 'noir', name: 'Film Noir', kind: 'photo', img: 'fe31119c36', price: 100, cat: 'Portrait' },
+  /* PM 01/12/2026 (anh Thiện: tab Photo ít dữ liệu): mẫu ảnh lấy từ prototype cũ (legacy/src/p4a.js.html PT, ảnh trong img/), dữ liệu mẫu */
+  santa: { id: 'santa', name: 'Santa Hat Portrait', kind: 'photo', img: 'santa', price: 100, cat: 'Holiday' },
+  snowp: { id: 'snowp', name: 'Snow Angel', kind: 'photo', img: 'snow', price: 100, cat: 'Holiday' },
+  retro: { id: 'retro', name: 'Retro Gain', kind: 'photo', img: 'y2k_1', price: 100, cat: '2000s Vibe' },
+  flash: { id: 'flash', name: '2000s Flashback', kind: 'photo', img: 'y2k_2', price: 100, cat: '2000s Vibe' },
+  film: { id: 'film', name: 'Film Dream', kind: 'photo', img: 'y2k_3', price: 100, cat: '2000s Vibe' },
 };
 const SELFIE = '93c32947a2';           // full-body selfie used in flows
 const SELFIE2 = '9f43c6d6b2';          // second photo

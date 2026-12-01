@@ -465,6 +465,12 @@ const T = { // templates (video + photo)
   gameday: { id: 'gameday', name: 'Game Day Glow', kind: 'video', img: 'hero_08', v: '08', price: 100, cat: 'Trending' },
   wolf: { id: 'wolf', name: 'Wolf Cut', kind: 'photo', tool: 'hair', img: '61f1c491d9', res: '93deccbe6a', price: 100, cat: 'Hairstyle' },
   noir: { id: 'noir', name: 'Film Noir', kind: 'photo', img: 'fe31119c36', price: 100, cat: 'Portrait' },
+  /* PM 01/12/2026 (anh Thiện: tab Photo ít dữ liệu): mẫu ảnh lấy từ prototype cũ (legacy/src/p4a.js.html PT, ảnh trong img/), dữ liệu mẫu */
+  santa: { id: 'santa', name: 'Santa Hat Portrait', kind: 'photo', img: 'santa', price: 100, cat: 'Holiday' },
+  snowp: { id: 'snowp', name: 'Snow Angel', kind: 'photo', img: 'snow', price: 100, cat: 'Holiday' },
+  retro: { id: 'retro', name: 'Retro Gain', kind: 'photo', img: 'y2k_1', price: 100, cat: '2000s Vibe' },
+  flash: { id: 'flash', name: '2000s Flashback', kind: 'photo', img: 'y2k_2', price: 100, cat: '2000s Vibe' },
+  film: { id: 'film', name: 'Film Dream', kind: 'photo', img: 'y2k_3', price: 100, cat: '2000s Vibe' },
 };
 const SELFIE = '93c32947a2';           // full-body selfie used in flows
 const SELFIE2 = '9f43c6d6b2';          // second photo
@@ -770,6 +776,7 @@ SCREENS.tab_video = () => ({
   mount(el) { mountHero(el); autoVideos(el); if (S.firstUse && !S.toured[1]) setTimeout(() => { if (stack[stack.length - 1].el === el && !document.querySelector('.sheet')) tour(1, () => tour(2)); }, 700); },
   resume(el) { el.querySelectorAll('video[data-auto]').forEach(v => { const r = v.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) v.play().catch(() => { }); }); }
 });
+/* PM 01/12/2026 (anh Thiện: tab Photo ít dữ liệu): thêm hàng Trending AI Photo, Holiday Glow, 2000s Vibe, Portrait (dữ liệu mẫu) */
 SCREENS.tab_photo = () => ({
   html: `<div class="scroll"><div style="padding-bottom:140px">
    <div id="ba" style="position:relative;height:536px;overflow:hidden;touch-action:pan-y;user-select:none;--x:50%;cursor:ew-resize">
@@ -787,8 +794,12 @@ SCREENS.tab_photo = () => ({
    </div>
    <div style="padding:28px 16px 0"><div class="sech">✨ Styles</div>
     <div style="display:flex;justify-content:space-between;margin-top:16px">${[['gift', 'Birthday'], ['camera', 'Portrait'], ['brush', 'Art'], ['heart', 'Cute'], ['couple', 'Couple']].map(([i, l]) => `<button class="press" data-act="grid" data-v="${l}" style="display:flex;flex-direction:column;align-items:center;gap:8px;width:61px"><span class="circ l glass" style="font-size:16px">${ic(i)}</span><span class="shs n5">${l}</span></button>`).join('')}</div></div>
-   <div style="margin-top:36px">${rowSection('🎂 Birthday Glow', ['cake', 'lavender', 'thirty'])}</div>
+   <div style="margin-top:36px">${rowSection('📸 Trending AI Photo', ['candle', 'santa', 'flash', 'lavender', 'snowp', 'midnight'])}</div>
+   <div style="margin-top:36px">${rowSection('🎂 Birthday Glow', ['cake', 'lavender', 'thirty', 'candle'])}</div>
    <div style="margin-top:36px">${top10()}</div>
+   <div style="margin-top:36px">${rowSection('🎄 Holiday Glow', ['santa', 'snowp', 'candle', 'cake'])}</div>
+   <div style="margin-top:36px">${rowSection('🪩 2000s Vibe', ['retro', 'flash', 'film'])}</div>
+   <div style="margin-top:36px">${rowSection('🖼 Portrait', ['midnight', 'noir', 'felt'])}</div>
   </div></div>
   ${largeTitle('Photo')}${tabBar('photo')}`,
   mount(el) { // before/after: drag anywhere, gentle wobble until touched (same as pm-audit)
@@ -820,7 +831,8 @@ ACT.grid = el => go('grid', { title: el.dataset.v });
 
 /* Generate video / Generate image flows — Figma 1365:77183 (video) & 1365:81391 (image) */
 const FEED_VIDEO = ['granny', 'giant', 'whale', 'gameday', 'rain', 'pool', 'storm', 'space', 'moon', 'nurse', 'moss', 'melon', 'snack', 'chefs', 'neon', 'cosmic', 'billionaire', 'street', 'skyhero'];
-const FEED_PHOTO = ['lavender', 'cake', 'thirty', 'candle', 'midnight'];
+/* PM 01/12/2026: feed ảnh có đủ mẫu ảnh (thêm mẫu từ prototype cũ) */
+const FEED_PHOTO = ['lavender', 'cake', 'thirty', 'candle', 'santa', 'snowp', 'flash', 'retro', 'film', 'midnight', 'noir', 'felt'];
 const CATS = [['🔥', 'Trending AI Video'], ['📸', 'Trending AI Photo'], ['✨', 'Trending AI Tools'], ['⚡', 'Action Video'], ['🎀', 'AI Hair Studio'], ['🎄', 'Holiday Glow'], ['💖', 'Valentine'], ['🎃', 'Halloween Night'], ['💿', 'Y2K Vibes']];
 const isVid = t => t.kind === 'video';
 /* play only the videos that are on screen */
@@ -846,7 +858,9 @@ function gridCard(t) {
 }
 SCREENS.grid = ({ title = '🔥 Trending AI Video' }) => {
   const clean = title.replace(/^[^A-Za-z]+/, '').trim() || 'Trending AI Video';
-  const ids = /Photo|Birthday|Portrait|Art|Cute|Couple/.test(clean) ? ['lavender', 'candle', 'cake', 'papercut', 'thirty', 'felt'] : ['granny', 'giant', 'whale', 'gameday', 'rain', 'pool', 'storm', 'space', 'moon', 'nurse', 'moss', 'melon', 'snack', 'chefs', 'billionaire', 'neon', 'cosmic', 'street', 'skyhero', 'pinkhair'];
+  /* PM 01/12/2026: lưới ảnh lọc theo category của tiêu đề (đủ 2 mẫu trở lên), không thì hiện mọi mẫu ảnh */
+  const isPhoto = /Photo|Birthday|Portrait|Art|Cute|Couple|Holiday|2000s/.test(clean); const byCat = FEED_PHOTO.concat('papercut').filter(id => clean.includes(T[id].cat));
+  const ids = isPhoto ? (byCat.length >= 2 ? byCat : FEED_PHOTO.concat('papercut')) : ['granny', 'giant', 'whale', 'gameday', 'rain', 'pool', 'storm', 'space', 'moon', 'nurse', 'moss', 'melon', 'snack', 'chefs', 'billionaire', 'neon', 'cosmic', 'street', 'skyhero', 'pinkhair'];
   return {
     html: `<div class="scroll"><div style="padding:184px 16px 40px;display:grid;grid-template-columns:179px 179px;gap:12px">${ids.map(id => gridCard(T[id])).join('')}</div></div>
   <div class="abs" style="left:0;top:0;width:100%;height:168px;background:linear-gradient(#000 85%,transparent);z-index:29;pointer-events:none"></div>
@@ -893,7 +907,7 @@ SCREENS.feed = ({ id = 'neon' }) => {
       let collapsed = false, restoredAt = null;
       /* pm-audit: swiping folds the chrome (chips, details, Use This Style) into the compact bar; tapping the video brings the full UI back */
       const setCollapsed = c => { if (c === collapsed) return; collapsed = c; el.classList.toggle('fcollapsed', c);
-        top.style.opacity = c ? 0 : 1; top.style.pointerEvents = c ? 'none' : ''; ttl.style.opacity = c ? 1 : 0; ttl.style.pointerEvents = c ? 'auto' : 'none'; cp.style.opacity = c ? 1 : 0; cp.style.pointerEvents = c ? 'auto' : 'none';
+        top.style.opacity = c ? 0 : 1; top.style.pointerEvents = c ? 'none' : ''; /* PM 01/12/2026 (anh Thiện): lúc lướt (gập) không hiện tiêu đề category và nút lọc trên header, chỉ còn Back + JOIN NOW */ ttl.style.opacity = 0; ttl.style.pointerEvents = 'none'; cp.style.opacity = c ? 1 : 0; cp.style.pointerEvents = c ? 'auto' : 'none';
         el.querySelectorAll('.fpage .fuse, .fpage .fside, .fpage .fmeta').forEach(n => { n.style.transition = 'opacity .3s cubic-bezier(.2,.8,.2,1), transform .3s cubic-bezier(.2,.8,.2,1)'; n.style.opacity = c ? 0 : 1; n.style.pointerEvents = c ? 'none' : ''; }); };
       /* PM 01/12/2026 (anh Thiện): chạm video khi đang hiện chi tiết thì ẩn đi (giống lúc lướt); chạm lần nữa thì hiện lại. Ẩn bằng chạm thì không tự hiện lại sau 1,5 s. */
       el.querySelector('.feedsc').addEventListener('click', e => { if (e.target.closest('button,[data-act]')) return; clearTimeout(idleT); restoredAt = sc.scrollTop; setCollapsed(!collapsed); });
@@ -1875,7 +1889,7 @@ const ITEMS = [
  {id:'B24',v:'b',ev:'Không có giới hạn chạy song song 3 video / 6 ảnh; Create luôn được, Queue không có thông báo giới hạn.',go:gj('Gallery','Queue'),a:[{text:'Making now',scr:'tab_gallery',at:'right'}]},
  {id:'A26',v:'b',ev:'Tools: 8 công cụ, không Hair Color; xem A13 và A25.',go:gj('App','Tools tab'),see:'A13'},
  {id:'A27',v:'b',ev:'Lưới category: hàng chip tĩnh, không gập thành nút tròn khi cuộn; xem A16.',go:gj('Generate video','Collection grid'),see:'A16'},
- {id:'A28',v:'b',ev:'Đúng một nửa. Chạm video khi gập thì hiện lại đủ UI (kiểm bằng cú bấm thật). PM 01/12: thêm lướt xong thả tay đứng yên 1,5 s thì tự hiện lại đủ UI, và nhún một lần khi vào feed đứng yên 2,5 s (flow.js FEED_DETAIL_MS, FEED_NUDGE_MS). Nhưng chạm tên category / nút lọc ở thanh gập chỉ mở sheet Categories, feed vẫn gập (flow.js ACT.cats, feedttl; kiểm bấm thật); REQ-74: chạm nút tròn thì bung chip và đưa feed về đầy đủ.',go:feedSwiped,a:[{sel:'.feedttl'}],tag:'A28 · REQ-74'},
+ {id:'A28',v:'b',ev:'Đúng một nửa. Chạm video khi gập thì hiện lại đủ UI (kiểm bằng cú bấm thật). PM 01/12: lúc gập bỏ tiêu đề category và nút lọc ở header (anh Thiện), nên không còn chạm tên category khi gập. Thêm lướt xong thả tay đứng yên 1,5 s thì tự hiện lại đủ UI, và nhún một lần khi vào feed đứng yên 2,5 s (flow.js FEED_DETAIL_MS, FEED_NUDGE_MS). Nhưng chạm tên category / nút lọc ở thanh gập chỉ mở sheet Categories, feed vẫn gập (flow.js ACT.cats, feedttl; kiểm bấm thật); REQ-74: chạm nút tròn thì bung chip và đưa feed về đầy đủ.',go:feedSwiped,a:[{sel:'.compact'}],tag:'A28 · REQ-74'},
  {id:'A29',v:'b',ev:'Viền sáng chạy (.usethis::after, lime) chỉ có trên nút compact "Use this" khi đang lướt; nút "Use This Style" (.fuse) ở trạng thái đủ UI (lúc mở feed, và sau khi chạm hiện lại) không có (getComputedStyle ::after = none).',go:gj('Generate video','Template feed'),a:[{sel:'.fuse'}]},
  {id:'A30',v:'a',ev:'Feed: Back + JOIN NOW / số coin; tên mẫu hiện ở tiêu đề khi lướt.',go:gj('Generate video','Template feed'),a:[{sel:'.tb'}]},
  {id:'A31',v:'f',req:'REQ-17, REQ-74',ev:'ĐÃ SỬA trong nhánh này: bỏ badge giây ở card Gallery và nhãn "0:03 / 0:08" ở viewer (gallery.js). Short / Long đã có ở settings.',go:gj('Gallery','Video'),a:[{sel:'.mcard'}]},

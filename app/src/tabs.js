@@ -59,6 +59,7 @@ SCREENS.tab_video = () => ({
   mount(el) { mountHero(el); autoVideos(el); if (S.firstUse && !S.toured[1]) setTimeout(() => { if (stack[stack.length - 1].el === el && !document.querySelector('.sheet')) tour(1, () => tour(2)); }, 700); },
   resume(el) { el.querySelectorAll('video[data-auto]').forEach(v => { const r = v.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) v.play().catch(() => { }); }); }
 });
+/* PM 01/12/2026 (anh Thiện: tab Photo ít dữ liệu): thêm hàng Trending AI Photo, Holiday Glow, 2000s Vibe, Portrait (dữ liệu mẫu) */
 SCREENS.tab_photo = () => ({
   html: `<div class="scroll"><div style="padding-bottom:140px">
    <div id="ba" style="position:relative;height:536px;overflow:hidden;touch-action:pan-y;user-select:none;--x:50%;cursor:ew-resize">
@@ -76,8 +77,12 @@ SCREENS.tab_photo = () => ({
    </div>
    <div style="padding:28px 16px 0"><div class="sech">✨ Styles</div>
     <div style="display:flex;justify-content:space-between;margin-top:16px">${[['gift', 'Birthday'], ['camera', 'Portrait'], ['brush', 'Art'], ['heart', 'Cute'], ['couple', 'Couple']].map(([i, l]) => `<button class="press" data-act="grid" data-v="${l}" style="display:flex;flex-direction:column;align-items:center;gap:8px;width:61px"><span class="circ l glass" style="font-size:16px">${ic(i)}</span><span class="shs n5">${l}</span></button>`).join('')}</div></div>
-   <div style="margin-top:36px">${rowSection('🎂 Birthday Glow', ['cake', 'lavender', 'thirty'])}</div>
+   <div style="margin-top:36px">${rowSection('📸 Trending AI Photo', ['candle', 'santa', 'flash', 'lavender', 'snowp', 'midnight'])}</div>
+   <div style="margin-top:36px">${rowSection('🎂 Birthday Glow', ['cake', 'lavender', 'thirty', 'candle'])}</div>
    <div style="margin-top:36px">${top10()}</div>
+   <div style="margin-top:36px">${rowSection('🎄 Holiday Glow', ['santa', 'snowp', 'candle', 'cake'])}</div>
+   <div style="margin-top:36px">${rowSection('🪩 2000s Vibe', ['retro', 'flash', 'film'])}</div>
+   <div style="margin-top:36px">${rowSection('🖼 Portrait', ['midnight', 'noir', 'felt'])}</div>
   </div></div>
   ${largeTitle('Photo')}${tabBar('photo')}`,
   mount(el) { // before/after: drag anywhere, gentle wobble until touched (same as pm-audit)
