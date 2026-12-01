@@ -17,7 +17,7 @@
 .coinfx .cf-face,.coinfx .cf-glare{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .coinfx .cf-face{transform:translateZ(0)}
 .coinfx .cf-back{backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.coinfx .cf-glare{position:absolute;inset:0;transform:translateZ(.5px);-webkit-mask:url(img/bigcoin.png) center/contain no-repeat;mask:url(img/bigcoin.png) center/contain no-repeat;overflow:hidden;pointer-events:none}
+.coinfx .cf-glare{position:absolute;inset:0;transform:translateZ(.5px);-webkit-mask:url(img/coin_s_big.png) center/contain no-repeat;mask:url(img/coin_s_big.png) center/contain no-repeat;overflow:hidden;pointer-events:none}
 .coinfx .cf-glare b{position:absolute;top:-20%;left:-60%;width:60%;height:140%;background:linear-gradient(100deg,rgba(255,247,255,0) 0%,rgba(255,247,255,.55) 40%,rgba(255,247,255,.75) 50%,rgba(255,247,255,0) 62%,rgba(255,247,255,.5) 74%,rgba(255,247,255,0) 86%)}
 .coinfx.cspin .cf-tilt{animation:cfTiltX 3s ease-in-out infinite}
 .coinfx.cspin .cf-in{animation:cfSpinY 3s ease-in-out infinite}

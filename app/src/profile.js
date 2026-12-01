@@ -1,5 +1,6 @@
 /* Profile → Credits & Account — Figma 1222:114910 */
-const BIGCOIN = 'img/bigcoin.png';
+/* PM 01/12/2026 (anh Thiện: đồng bộ hết): coin lớn (Refill, Top-up, Credits) dùng coin S mẫu A */
+const BIGCOIN = 'img/coin_s_big.png';
 /* Coin with Figma motion: 'spin' = Refill credits (Coin Spin 3s loop: rotateY 360°, rotateX 0→28°→0, glare sweeps); 'glare' = Gift · Claim offer Option 1 (glare 2.4s loop) */
 const coinFx = (w, mode, style = '') => `<div class="coinfx ${mode}" style="width:${w}px;height:${w}px;${style}"><div class="cf-tilt"><div class="cf-in">${Array.from({ length: 13 }, (_, k) => `<img class="cf-edge" src="${BIGCOIN}" alt="" style="transform:translateZ(${-(k + 1) * w / 282}px)">`).join('')}<img class="cf-back" src="${BIGCOIN}" alt="" style="transform:translateZ(${-14 * w / 282}px) rotateY(180deg)"><img class="cf-face" src="${BIGCOIN}" alt=""><i class="cf-glare"><b></b></i></div></div></div>`;
 const PRO = { used: 3190, total: 4000, weekly: 9, reset: 'Dec 16, 2026' };
@@ -18,7 +19,7 @@ function creditsCard() {
       <div style="position:absolute;inset:0;border-radius:28px;overflow:hidden;pointer-events:none">
         <i style="position:absolute;left:-69px;top:-90px;width:240px;height:120px;border-radius:50%;background:rgba(239,203,234,.45);filter:blur(72px)"></i>
         <i style="position:absolute;left:61px;top:-100px;width:200px;height:110px;border-radius:50%;background:rgba(205,239,218,.28);filter:blur(72px)"></i>
-        ${sp}<img src="img/credit_star.webp" alt="" class="credstar" style="position:absolute;left:201px;top:-21px;width:185px;height:185px;opacity:.85;mix-blend-mode:lighten;-webkit-mask:linear-gradient(#000 38%,rgba(0,0,0,.35) 62%,transparent 88%);mask:linear-gradient(#000 38%,rgba(0,0,0,.35) 62%,transparent 88%)"></div>
+        ${sp}<img src="img/coin_s_big.png" alt="" class="credstar" style="position:absolute;left:201px;top:-21px;width:185px;height:185px;opacity:.85;mix-blend-mode:lighten;-webkit-mask:linear-gradient(#000 38%,rgba(0,0,0,.35) 62%,transparent 88%);mask:linear-gradient(#000 38%,rgba(0,0,0,.35) 62%,transparent 88%)"></div>
       <div style="position:relative;font-size:20px;line-height:25px;font-weight:600">Credits</div><div style="position:relative;font-size:13px;line-height:18px;color:rgba(255,255,255,.6);margin-top:4px;white-space:nowrap">You’re on an active <b style="color:#fff;font-weight:600">Spark Pro</b> plan.<br>Credits renew monthly.</div>
       <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px;line-height:18px"><span>Current session</span><b style="font-weight:600">${pct}% used</b></div>
       <div style="display:flex;align-items:center;gap:8px;margin-top:12px;height:41px"><img src="img/coin_s.png" style="width:40px;height:40px" alt=""><span style="font-size:34px;font-weight:700;letter-spacing:-.4px">${fmt(PRO.used)}</span><span style="margin-left:auto;font-size:17px;color:rgba(255,255,255,.6)">${fmt(PRO.total)}</span></div>
