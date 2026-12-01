@@ -85,7 +85,7 @@ SCREENS.feed = ({ id = 'neon' }) => {
         el.querySelectorAll('.fpage video').forEach((v, k) => k === i ? v.play().catch(() => { }) : v.pause());
       }, { passive: true });
       top.style.transition = 'opacity .25s'; el.dataset.cur = order[0]; autoVideos(el);
-      if (S.firstUse && !S.toured[3]) setTimeout(() => { if (stack[stack.length - 1].el !== el) return; const d = tour(3, () => tour(4));
+      if (!PM_NO_TOUR && S.firstUse && !S.toured[3]) setTimeout(() => { if (stack[stack.length - 1].el !== el) return; const d = tour(3, () => tour(4));
         const swipe = e => { if (e.type === 'wheel' && e.deltaY < 6) return; e.preventDefault(); d._close(); smoothScroll(sc, 'scrollTop', sc.clientHeight, 620, null, easeOutQuint); };
         d.addEventListener('wheel', swipe, { passive: false }); let y0 = null; d.addEventListener('pointerdown', e => { y0 = e.clientY; }); d.addEventListener('pointermove', e => { if (y0 !== null && y0 - e.clientY > 40) { y0 = null; swipe(e); } });
         d.addEventListener('click', e => { if (!d.isConnected) e.stopImmediatePropagation(); }, true); }, 600);

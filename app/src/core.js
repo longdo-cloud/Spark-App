@@ -263,7 +263,10 @@ const TOURS = {
   4: { hole: [10, 118, 382, 48], ring: [346, 120], hand: [229, 138, 'swipeX'], trail: [133, 156, 110, 'x'], tip: 230, t: 'Swipe to browse categories', s: 'Tap the filter to see them all', c: 'Tap anywhere to continue' },
   5: { hole: [212, 60, 48, 48], hand: [215, 80, 'tap'], tip: 172, t: 'Tap to change category', s: 'All categories open in one list', c: 'Tap anywhere to continue' },
 };
+/* PM 01/12/2026 (anh Thiện): bỏ coach mark / tour guide, không hiện bước nào (N18, chưa có REQ). */
+const PM_NO_TOUR = true;
 function tour(n, next, force) {
+  if (PM_NO_TOUR) { next && next(); return null; }
   if (!force && (!S.firstUse || S.toured[n])) { next && next(); return; }
   S.toured[n] = 1; const T0 = TOURS[n]; const p = $phone(); p.querySelectorAll('.spot').forEach(x => x.remove());
   const d = document.createElement('div'); d.className = 'spot'; d.dataset.tour = n;

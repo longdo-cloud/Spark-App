@@ -5,13 +5,14 @@ const ROWS_VIDEO = [
   ['✨ Fantasy Video', ['giant', 'storm', 'moss', 'cosmic', 'skyhero', 'neon']],
 ];
 const TOP10 = ['candle', 'papercut', 'felt', 'midnight', 'noir'];
+/* PM 01/12/2026 (REQ-74): card ở hàng home và Top 10 mở feed chi tiết tại đúng mẫu (openTpl), không mở thẳng Create. Hero Try now vẫn mở Create (REQ-71). */
 function rowSection(title, ids, w = 160, h = 252) {
   return `<section style="display:flex;flex-direction:column;gap:16px"><button class="sech" style="padding:0 16px" data-act="grid" data-v="${esc(title)}">${title} ${ic('chev')}</button>
-  <div class="hscroll" style="gap:12px;padding:0 16px">${ids.map(id => card(T[id], w, h, 'createTpl')).join('')}</div></section>`;
+  <div class="hscroll" style="gap:12px;padding:0 16px">${ids.map(id => card(T[id], w, h, 'openTpl')).join('')}</div></section>`;
 }
 function top10() {
   return `<section style="display:flex;flex-direction:column;gap:16px"><button class="sech" style="padding:0 16px" data-act="grid" data-v="📸 Trending AI Photo">🏆 Top 10 photo styles this week ${ic('chev')}</button>
-  <div class="hscroll" style="gap:12px;padding:0 16px">${TOP10.map((id, i) => `<button class="press" data-act="createTpl" data-v="${id}" style="position:relative;width:202px;height:224px;flex:none">
+  <div class="hscroll" style="gap:12px;padding:0 16px">${TOP10.map((id, i) => `<button class="press" data-act="openTpl" data-v="${id}" style="position:relative;width:202px;height:224px;flex:none">
     <span style="position:absolute;left:0;bottom:-18px;font-size:176px;font-weight:900;letter-spacing:-10.5px;line-height:1;background:linear-gradient(#fff,rgba(140,140,148,.8) 55%,rgba(77,77,82,0));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.35)">${i + 1}</span>
     <span class="mcard" style="position:absolute;right:0;top:0;width:126px;height:224px;border-radius:16px"><img src="${IMG(T[id].img)}" alt="" loading="lazy"><span class="scrim" style="font-size:13px;line-height:16px;padding:40px 10px 12px;background:linear-gradient(transparent,rgba(0,0,0,.85))">${T[id].name}</span></span></button>`).join('')}</div></section>`;
 }
