@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-01 (chiều) · PM: PM marks mặc định tắt
+- Anh Thiện 01/12/2026: mỗi lần mở trang, "Show PM marks" luôn tắt (không nhớ lần trước); bật bằng công tắc hoặc ?pm=on. Bấm Go trong panel thì tự bật marks cho lần xem đó để thấy chỗ khoanh. Panel checklist vẫn đóng khi mở trang.
+
 ## 2026-12-01 (chiều) · PM: trả lại ảnh coin cũ
 - Anh Thiện 01/12/2026, sau họp với design: đổi kiểu coin ảnh hưởng nhiều màn và trạng thái, nên trả lại ảnh coin cũ của Long (img/coin.png, img/bigcoin.png, img/credit_star.webp, icon trang). Mọi vị trí bố trí giữ nguyên (dòng giá dưới nút, số coin trên header…). File coin_s*.png vẫn trong img/ nhưng không dùng. So với trước khi đổi coin (712b5ad): profile.js, profile.css, shell.html trùng; core.js chỉ khác chú thích và joinNow. 0 ảnh hỏng, 0 lỗi console.
 

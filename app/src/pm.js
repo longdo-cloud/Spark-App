@@ -12,7 +12,8 @@ const side = document.getElementById('side');
 if (!phone) return;
 const LS_ON = 'spark-pm-marks', LS_DONE = 'spark-pm-v2-done';
 const q = new URLSearchParams(location.search);
-let on = true; try { on = localStorage.getItem(LS_ON) !== '0'; } catch (e) { }
+/* PM 01/12/2026 (anh Thiện): mặc định luôn tắt PM marks mỗi lần mở trang; bật bằng công tắc (chỉ trong lần xem đó) hoặc ?pm=on */
+let on = q.get('pm') === 'on';
 const forcedOff = q.get('pm') === 'off'; if (forcedOff) on = false;
 
 /* ---------- navigation helpers (reuse main.js JUMPS / go / reset) ---------- */
@@ -222,6 +223,7 @@ function flash(it, tries, id) {
 function run(id) {
   const it = ITEMS.find(x => x.id === id) || FLOWS.find(x => x.id === id); if (!it) return; const rid = ++runId; flashItem = null; noteText = ''; layer.textContent = '';
   try { it.go(); } catch (e) { console.error('PM go', id, e); }
+  if (!on && !forcedOff) { on = true; const m = $id('pm-marks'); if (m) m.checked = true; } /* bấm Go thì bật marks cho lần xem đó để thấy khoanh */
   setTimeout(() => flash(it, 0, rid), 900);
 }
 
