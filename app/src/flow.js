@@ -55,7 +55,7 @@ SCREENS.feed = ({ id = 'neon' }) => {
     <div class="abs" style="left:0;bottom:0;width:100%;height:325px;background:linear-gradient(transparent,rgba(0,0,0,.8))"></div>
     <div class="abs fmeta" style="left:16px;top:700px;width:300px">
       <div style="font-size:36px;line-height:43px;font-weight:800;font-style:italic;letter-spacing:-.5px">${t.name}</div>
-      <div class="fns" style="display:flex;align-items:center;gap:4px;margin-top:4px;color:rgba(255,255,255,.85)"><img src="img/coin_s.png" style="width:20px;height:20px" alt="">${t.price} coins</div></div>
+      <div class="fns" style="display:flex;align-items:center;gap:4px;margin-top:4px;color:rgba(255,255,255,.85)"><img src="img/coin.png" style="width:20px;height:20px" alt="">${t.price} coins</div></div>
     <div class="abs fside" style="left:340px;top:732px;display:flex;flex-direction:column;gap:12px"><!-- PM 01/12/2026 (anh Thiện): icon bên phải feed bỏ chữ Save / More, giữ aria-label -->
       <button class="press" data-act="feedSave" data-v="${t.id}" aria-label="Save" style="display:flex;flex-direction:column;align-items:center"><span class="circ glass dark">${ic(bm ? 'bookmarkf' : 'bookmark')}</span></button>
       <button class="press" data-act="more" data-v="${t.id}" aria-label="More" style="display:flex;flex-direction:column;align-items:center"><span class="circ glass dark">${ic('ellipsis')}</span></button></div>
@@ -182,7 +182,7 @@ function photoCard(st) {
   return `<div style="height:152px;border-radius:24px;background:rgba(255,255,255,.08);padding:0 16px;display:flex;align-items:center;gap:16px;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)">${left}<div style="flex:1;min-width:0">${text}</div>${right}</div>`;
 }
 /* PM 01/12/2026 (anh Thiện): giá coin luôn nằm một chỗ, dòng ngay dưới nút chính (Create, Save trong cài đặt), kể cả Tools; nút không ghi giá */
-const priceLine = (t, price) => `<div class="fn ctr pmprice" style="color:rgba(255,255,255,.5);margin-top:12px;display:flex;align-items:center;justify-content:center;gap:4px"><img src="img/coin_s.png" style="width:16px;height:16px" alt="">${price} · ${isVid(t) ? 'Price changes with the length only.' : 'Same price for every setting.'}</div>`;
+const priceLine = (t, price) => `<div class="fn ctr pmprice" style="color:rgba(255,255,255,.5);margin-top:12px;display:flex;align-items:center;justify-content:center;gap:4px"><img src="img/coin.png" style="width:16px;height:16px" alt="">${price} · ${isVid(t) ? 'Price changes with the length only.' : 'Same price for every setting.'}</div>`;
 SCREENS.create = ({ id = 'neon', people = 1, fresh = true }) => {
   const key = id + people; if (fresh || !SETUP[key]) SETUP[key] = SETUP[key] && !fresh ? SETUP[key] : newCreate(id, people);
   const st = SETUP[key]; const t = T[id]; const price = priceOf(st);
@@ -338,7 +338,7 @@ ACT.doCreate = () => {
   S.coins -= price; go('making', { id: st.id, photo: st.photos[0], price });
 };
 function notEnoughCoins(need) {
-  alertBox({ icon: `<img src="img/coin_s.png" style="width:56px;height:56px;margin:4px auto 12px" alt="">`, title: `You need ${need} more coins`, msg: 'Get more coins to make this.', h: true, acts: [{ t: 'Cancel' }, { t: 'Get coins', cls: 'def', fn: () => go('refill', { returnTo: true }) }] });
+  alertBox({ icon: `<img src="img/coin.png" style="width:56px;height:56px;margin:4px auto 12px" alt="">`, title: `You need ${need} more coins`, msg: 'Get more coins to make this.', h: true, acts: [{ t: 'Cancel' }, { t: 'Get coins', cls: 'def', fn: () => go('refill', { returnTo: true }) }] });
 }
 
 /* 08 · Making */
@@ -388,7 +388,7 @@ SCREENS.result = ({ id = 'neon', img, failed = false, kind }) => {
     ? `<div class="abs" style="left:${(402 - w) / 2}px;top:${y}px;width:${w}px;height:${h}px;border-radius:24px;overflow:hidden"><img src="${IMG(src)}" style="position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(32px)" alt=""><div class="abs" style="inset:0;background:rgba(0,0,0,.55)"></div>
        <div class="abs" style="left:24px;right:24px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center"><img src="img/lg_error.png" style="width:64px;height:64px" alt="">
        <div><div class="t3">Couldn't make your ${vid ? 'video' : 'photo'}</div><div class="sh" style="color:rgba(255,255,255,.7);margin-top:8px">Something went wrong on our side. Please try again.</div></div>
-       <span class="pill" style="background:var(--yellow20);color:var(--yellow);height:28px;padding:0 12px">${ic('shield')} ${price} <img src="img/coin_s.png" style="width:16px;height:16px" alt=""> refunded</span></div></div>`
+       <span class="pill" style="background:var(--yellow20);color:var(--yellow);height:28px;padding:0 12px">${ic('shield')} ${price} <img src="img/coin.png" style="width:16px;height:16px" alt=""> refunded</span></div></div>`
     : `<button class="abs" style="left:${(402 - w) / 2}px;top:${y}px;width:${w}px;height:${h}px;border-radius:24px;overflow:hidden" data-act="${vid ? 'playToggle' : ''}">${t.v && vid ? `<video src="v/${t.v}.mp4" poster="${IMG(src)}" playsinline loop style="width:100%;height:100%;object-fit:cover"></video>` : `<img src="${IMG(src)}" style="width:100%;height:100%;object-fit:cover" alt="">`}
        ${vid ? `<span class="abs playbtn glass dark circ" style="width:64px;height:64px;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px">${ic('play')}</span>` : ''}</button>`;
   return {
@@ -407,7 +407,7 @@ function toolResult(t, src, failed, price) {
     <div class="abs" style="left:77px;top:144px;width:248px;height:440px;border-radius:17.5px;overflow:hidden"><img src="${IMG(src)}" style="width:100%;height:100%;object-fit:cover${failed ? ';filter:blur(24px);transform:scale(1.15)' : ''}" alt="">${failed ? `<div class="abs" style="inset:0;background:rgba(0,0,0,.55)"></div>
       <div class="abs" style="left:-12px;right:-12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:0 12px"><img src="img/lg_error.png" style="width:56px;height:56px" alt="">
       <div><div class="t3">Couldn't make your photo</div><div class="fn" style="color:rgba(255,255,255,.7);margin-top:6px">Something went wrong on our side. Please try again.</div></div>
-      <span class="pill" style="background:var(--yellow20);color:var(--yellow);height:28px;padding:0 12px">${ic('shield')} ${price} <img src="img/coin_s.png" style="width:16px;height:16px" alt=""> refunded</span></div>` : ''}</div>
+      <span class="pill" style="background:var(--yellow20);color:var(--yellow);height:28px;padding:0 12px">${ic('shield')} ${price} <img src="img/coin.png" style="width:16px;height:16px" alt=""> refunded</span></div>` : ''}</div>
     ${failed ? '' : `<div class="abs" style="left:16px;right:16px;top:628px;display:flex;justify-content:center;gap:4px">${soc.map(([k, l]) => `<button class="press" data-act="shareTo" style="width:70px;display:flex;flex-direction:column;align-items:center;gap:4px"><img src="img/soc_${k}.png" style="width:48px;height:48px" alt=""><span class="c1" style="font-weight:700">${l}</span></button>`).join('')}</div>`}
     <div class="abs" style="left:16px;right:16px;top:720px;display:flex;flex-direction:column;gap:12px">
       ${failed ? `<button class="btn glass prom" data-act="tryAgain" data-v="${t.id}" style="height:54px;font-weight:600">Try again · ${COIN} ${price}</button><button class="btn glass" style="height:54px;font-weight:600" data-act="anotherPhoto" data-v="${t.id}">Use another photo</button>`

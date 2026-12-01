@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-01 (chiều) · PM: trả lại ảnh coin cũ
+- Anh Thiện 01/12/2026, sau họp với design: đổi kiểu coin ảnh hưởng nhiều màn và trạng thái, nên trả lại ảnh coin cũ của Long (img/coin.png, img/bigcoin.png, img/credit_star.webp, icon trang). Mọi vị trí bố trí giữ nguyên (dòng giá dưới nút, số coin trên header…). File coin_s*.png vẫn trong img/ nhưng không dùng. So với trước khi đổi coin (712b5ad): profile.js, profile.css, shell.html trùng; core.js chỉ khác chú thích và joinNow. 0 ảnh hỏng, 0 lỗi console.
+
 ## 2026-12-01 (chiều) · PM: Gallery: Add Photo đầu tiên, header hiện coin, bỏ nút Select
 - Anh Thiện 01/12/2026: Uploads: ô Add Photo luôn là ô đầu tiên (nhóm ngày đầu: Add Photo + 2 ảnh).
 - Trạng thái đã dùng (có dữ liệu): header mọi màn hiện số coin (bấm mở Refill) thay JOIN NOW; JOIN NOW chỉ còn ở lần đầu dùng (core.js joinNow).
