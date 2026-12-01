@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-01 (chiều) · PM: chạm video để ẩn / hiện chi tiết
+- Anh Thiện yêu cầu 01/12/2026. Feed: chạm vào video khi đang hiện chi tiết thì ẩn đi như lúc lướt; chạm lần nữa hiện lại. Ẩn bằng chạm thì không tự hiện lại sau 1,5 s; lướt thì vẫn tự hiện. Chạm nút (Use This Style, Save, More) không đổi trạng thái. Đã bấm thật, 0 lỗi console.
+
 ## 2026-12-01 (chiều) · PM: jump xem nhanh hiệu ứng feed
 - Menu jump thêm nhóm "Feed · hiệu ứng (PM 01/12)": "Nhún gợi ý vuốt (ngay)" chạy hiệu ứng nhún không chờ 2,5 s; "Lướt → tự hiện chi tiết (1,5 s)" tự lướt sang mẫu kế, giao diện gập rồi tự mở. Đã bấm thật cả hai, 0 lỗi console.
 

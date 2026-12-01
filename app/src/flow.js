@@ -75,7 +75,8 @@ SCREENS.feed = ({ id = 'neon' }) => {
       const setCollapsed = c => { if (c === collapsed) return; collapsed = c; el.classList.toggle('fcollapsed', c);
         top.style.opacity = c ? 0 : 1; top.style.pointerEvents = c ? 'none' : ''; ttl.style.opacity = c ? 1 : 0; ttl.style.pointerEvents = c ? 'auto' : 'none'; cp.style.opacity = c ? 1 : 0; cp.style.pointerEvents = c ? 'auto' : 'none';
         el.querySelectorAll('.fpage .fuse, .fpage .fside, .fpage .fmeta').forEach(n => { n.style.transition = 'opacity .3s cubic-bezier(.2,.8,.2,1), transform .3s cubic-bezier(.2,.8,.2,1)'; n.style.opacity = c ? 0 : 1; n.style.pointerEvents = c ? 'none' : ''; }); };
-      el.querySelector('.feedsc').addEventListener('click', e => { if (!collapsed || e.target.closest('button,[data-act]')) return; restoredAt = sc.scrollTop; setCollapsed(false); });
+      /* PM 01/12/2026 (anh Thiện): chạm video khi đang hiện chi tiết thì ẩn đi (giống lúc lướt); chạm lần nữa thì hiện lại. Ẩn bằng chạm thì không tự hiện lại sau 1,5 s. */
+      el.querySelector('.feedsc').addEventListener('click', e => { if (e.target.closest('button,[data-act]')) return; clearTimeout(idleT); restoredAt = sc.scrollTop; setCollapsed(!collapsed); });
       /* PM 01/12/2026 (anh Thiện, REQ-74 UX; thời gian là mẫu, chưa có REQ):
          (1) lướt xong, thả tay, đứng yên FEED_DETAIL_MS thì tự hiện lại đủ thông tin (details state);
          (2) mới vào feed mà đứng yên FEED_NUDGE_MS chưa lướt thì nhún một lần (hé mẫu kế) để gợi ý vuốt được. */
