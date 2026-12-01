@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-01 (chiều) · PM: icon Save / More ở feed bỏ chữ
+- Anh Thiện 01/12/2026: icon bên phải feed chi tiết chỉ còn nút tròn, bỏ nhãn "Save", "More" (giữ aria-label). Cột icon dời xuống để nút More ngang hàng nút Use This Style.
+
 ## 2026-12-01 (chiều) · PM: vòng sáng nút Use giảm còn 1,5 px
 - Anh Thiện 01/12/2026: vòng sáng của hào quang thở quanh Use This Style / Use this từ 3 px xuống 1,5 px (flow.css pmbreath).
 
