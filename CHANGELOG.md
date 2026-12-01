@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-01 (chiều) · PM: vòng sáng nút Use giảm còn 1,5 px
+- Anh Thiện 01/12/2026: vòng sáng của hào quang thở quanh Use This Style / Use this từ 3 px xuống 1,5 px (flow.css pmbreath).
+
 ## 2026-12-01 (chiều) · PM: nút Use This Style / Use this nhỏ lại, glow mạnh hơn
 - Anh Thiện 01/12/2026: hai nút cỡ bằng badge JOIN NOW (cao 28, padding 12, chữ 15/600, icon 16). Viền chạy sáng mạnh hơn: 2 vệt sáng trắng + lime quay 1,5 s, viền 2,5 px, drop-shadow; hào quang lime thở 1,8 s. Áp cho cả nút đủ UI và nút compact khi lướt. Tắt chuyển động khi máy bật giảm chuyển động. A29 thành (a) PM đã sửa. Ảnh: pm-docs/figma-sync-20261201-flow-copy/pm-v3-shots/cta-glow*.png.
 

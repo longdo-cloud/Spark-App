@@ -292,12 +292,12 @@ html.mobile .status,html.mobile .island{visibility:hidden}
 @keyframes toastDown{to{transform:translateY(90px);opacity:0}}
 
 /* PM 01/12/2026 (anh Thiện, REQ-74 UX): nút Use This Style / Use this cỡ bằng badge JOIN NOW (cao 28, chữ 15/600),
-   viền chạy sáng mạnh hơn (2 vệt sáng quay nhanh, viền dày hơn) + hào quang thở để bắt mắt hơn */
+   viền chạy sáng mạnh hơn (2 vệt sáng quay nhanh, viền dày hơn) + hào quang thở để bắt mắt hơn (vòng sáng 1,5 px, anh Thiện chốt 01/12) */
 .btn.pmcta{height:28px;width:auto;padding:0 12px;gap:4px;font-size:15px;font-weight:600;letter-spacing:-.23px}
 .btn.pmglow{overflow:visible;animation:pmbreath 1.8s ease-in-out infinite}
 .btn.pmglow::after{content:"";position:absolute;inset:-2.5px;border-radius:inherit;padding:2.5px;background:conic-gradient(from var(--a,0deg),transparent 0 18%,#fff 26%,var(--lime) 32%,transparent 40% 68%,#fff 76%,var(--lime) 82%,transparent 90%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:runa 1.5s linear infinite;filter:drop-shadow(0 0 4px rgba(240,254,101,.9));pointer-events:none}
 .btn.usethis.pmglow{box-shadow:none}
-@keyframes pmbreath{0%,100%{box-shadow:0 0 0 0 rgba(240,254,101,.0),0 0 10px rgba(240,254,101,.35)}50%{box-shadow:0 0 0 3px rgba(240,254,101,.25),0 0 22px 4px rgba(240,254,101,.6)}}
+@keyframes pmbreath{0%,100%{box-shadow:0 0 0 0 rgba(240,254,101,.0),0 0 10px rgba(240,254,101,.35)}50%{box-shadow:0 0 0 1.5px rgba(240,254,101,.25),0 0 22px 4px rgba(240,254,101,.6)}}
 @media (prefers-reduced-motion:reduce){.btn.pmglow,.btn.pmglow::after{animation:none}}
 /* PM layer (pm.js). Everything is prefixed pm / #pm so it cannot touch Long's styles. */
 #pmlayer{position:absolute;inset:0;pointer-events:none;z-index:9990;overflow:hidden;border-radius:inherit}
