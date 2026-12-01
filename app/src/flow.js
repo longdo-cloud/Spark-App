@@ -191,17 +191,25 @@ SCREENS.create = ({ id = 'neon', people = 1, fresh = true }) => {
     <div class="abs" style="left:0;top:0;width:100%;height:140px;background:linear-gradient(rgba(0,0,0,.55),transparent)"></div>
     <div class="abs" style="left:0;top:${people === 2 ? 380 : 469}px;width:100%;bottom:0;background:linear-gradient(rgba(10,10,12,0),#0a0a0c 37%)"></div>`}
     <div class="tb">${closeBtn('closeCreate')}<div class="ttl">${t.name}</div></div>
-    <div class="abs" style="left:16px;right:16px;top:${people === 2 ? 437 : 530}px;display:flex;flex-direction:column;gap:12px">${photoCard(st)}${settingsBar(st)}</div>
-    <div class="abs" style="left:16px;right:16px;top:762px">
+    <!-- PM 01/12/2026 (anh Thiện): nút hạ (chevron) trên bảng chỉnh sửa, bấm hoặc vuốt xuống thì bảng hạ xuống và về lại trạng thái không chỉnh sửa (feed / màn trước) -->
+    <button class="abs circ s glass dark pmdropbtn" data-act="dropCreate" aria-label="Close editing" style="left:50%;margin-left:-20px;top:${people === 2 ? 389 : 482}px;width:40px;height:32px;border-radius:16px;z-index:5">${ic('chevdown')}</button>
+    <div class="abs pmpanel" style="left:16px;right:16px;top:${people === 2 ? 437 : 530}px;display:flex;flex-direction:column;gap:12px">${photoCard(st)}${settingsBar(st)}</div>
+    <div class="abs pmpanel" style="left:16px;right:16px;top:762px">
       <button class="btn glass ${ready ? 'prom' : 'dis'}" style="height:50px;font-weight:500" data-act="doCreate">${label} ${COIN} ${price}</button>
       ${checking ? `<div class="ctr" style="font-size:13px;color:rgba(255,255,255,.5);margin-top:12px">Checking your photo...</div>` : ''}</div>`,
-    mount(el) { el.dataset.key = key; autoVideos(el); }
+    mount(el) { el.dataset.key = key; autoVideos(el);
+      /* PM 01/12/2026: vuốt xuống trên bảng chỉnh sửa (> 60 px) cũng hạ bảng */
+      let y0 = null; el.addEventListener('pointerdown', e => { y0 = e.target.closest('.pmpanel,.pmdropbtn') ? e.clientY : null; });
+      el.addEventListener('pointermove', e => { if (y0 !== null && (e.clientY - y0) / phoneScale(el) > 60) { y0 = null; const eat = ce => { ce.stopPropagation(); ce.preventDefault(); }; window.addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => window.removeEventListener('click', eat, { capture: true }), 400); ACT.dropCreate(); } });
+      el.addEventListener('pointerup', () => { y0 = null; }); }
   };
 };
 const curSetupSafe = () => { try { return curSetup(); } catch (e) { return null; } };
 const curSetup = () => SETUP[stack[stack.length - 1].el.dataset.key] || SETUP[Object.keys(SETUP).pop()];
 const refreshCreate = () => { const c = stack[stack.length - 1]; if (c.name === 'create') { c.args.fresh = false; rerender(); } };
 ACT.closeCreate = () => back();
+/* PM 01/12/2026: hạ bảng chỉnh sửa xuống rồi về màn trước (feed), không trượt ngang */
+ACT.dropCreate = () => { const cur = stack[stack.length - 1]; if (cur.name !== 'create' || cur.el.classList.contains('pmdropping')) return; cur.el.classList.add('pmdropping'); setTimeout(() => { cur.el.dataset.anim = 'up'; cur.el.classList.add('pmdropfade'); back(); }, 260); };
 ACT.addPhoto = el => { const st = curSetup(); st.slot = +(el.dataset.i || 0); if (!S.guideAgreed) guidelinesSheet(chooseSheet); else chooseSheet(); };
 
 /* 04 · Guidelines + Permission */

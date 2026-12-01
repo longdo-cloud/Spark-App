@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-01 (chiều) · PM: nút hạ bảng chỉnh sửa ở Create
+- Anh Thiện 01/12/2026: vào Create từ Use This Style không có cách hạ về trạng thái không chỉnh sửa. Thêm nút tròn mũi tên xuống ngay trên bảng chỉnh sửa (Add your photo, thanh cài đặt, nút Create); bấm, hoặc vuốt xuống trên bảng hơn 60 px, thì bảng hạ xuống rồi về màn trước (feed tại đúng mẫu; vào từ hero thì về home), không trượt ngang. Nút ✕ giữ nguyên. Đã kiểm: bấm thật, kéo chuột thật, chạm Add your photo vẫn mở sheet, 0 lỗi console.
+
 ## 2026-12-01 (chiều) · PM: viền chạy nút Use chậm lại
 - Anh Thiện 01/12/2026: một vòng viền chạy từ 1,5 s lên 2,2 s (flow.css .pmglow::after).
 
