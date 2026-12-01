@@ -439,7 +439,8 @@ const FIG = {"tvideo": [216, 170], "tphoto": [216, 170], "ttools": [180, 184], "
 const ic = (n, cls = '') => { const f = FIG[n]; if (f) return `<i class="ic fi fi-${n} ${cls}" aria-hidden="true" style="width:${(f[0] / 144).toFixed(3)}em;height:${(f[1] / 144).toFixed(3)}em"></i>`; const d = ICONS[n]; if (!d) return ''; return `<svg class="ic ${cls}" viewBox="${d[0]}" aria-hidden="true"><path d="${d[1]}"/></svg>`; };
 const IMG = h => h.includes('/') ? h : `img/${h}.jpg`;
 const PNG = n => `img/${n}.png`;
-const COIN = `<img class="coin" src="img/coin.png" alt="">`;
+/* PM 01/12/2026 (anh Thiện chọn mẫu A · lime nổi khối, pm-docs/figma-sync-20261201-flow-copy/coin-icon): icon coin mới có chữ S, img/coin_s.png thay img/coin.png ở mọi chỗ hiện coin trong app */
+const COIN = `<img class="coin" src="img/coin_s.png" alt="">`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ---------- data ---------- */
@@ -901,7 +902,7 @@ SCREENS.feed = ({ id = 'neon' }) => {
     <div class="abs" style="left:0;bottom:0;width:100%;height:325px;background:linear-gradient(transparent,rgba(0,0,0,.8))"></div>
     <div class="abs fmeta" style="left:16px;top:700px;width:300px">
       <div style="font-size:36px;line-height:43px;font-weight:800;font-style:italic;letter-spacing:-.5px">${t.name}</div>
-      <div class="fns" style="display:flex;align-items:center;gap:4px;margin-top:4px;color:rgba(255,255,255,.85)"><img src="img/coin.png" style="width:20px;height:20px" alt="">${t.price} coins</div></div>
+      <div class="fns" style="display:flex;align-items:center;gap:4px;margin-top:4px;color:rgba(255,255,255,.85)"><img src="img/coin_s.png" style="width:20px;height:20px" alt="">${t.price} coins</div></div>
     <div class="abs fside" style="left:340px;top:732px;display:flex;flex-direction:column;gap:12px"><!-- PM 01/12/2026 (anh Thiện): icon bên phải feed bỏ chữ Save / More, giữ aria-label -->
       <button class="press" data-act="feedSave" data-v="${t.id}" aria-label="Save" style="display:flex;flex-direction:column;align-items:center"><span class="circ glass dark">${ic(bm ? 'bookmarkf' : 'bookmark')}</span></button>
       <button class="press" data-act="more" data-v="${t.id}" aria-label="More" style="display:flex;flex-direction:column;align-items:center"><span class="circ glass dark">${ic('ellipsis')}</span></button></div>
@@ -1028,7 +1029,7 @@ function photoCard(st) {
   return `<div style="height:152px;border-radius:24px;background:rgba(255,255,255,.08);padding:0 16px;display:flex;align-items:center;gap:16px;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)">${left}<div style="flex:1;min-width:0">${text}</div>${right}</div>`;
 }
 /* PM 01/12/2026 (anh Thiện): giá coin luôn nằm một chỗ, dòng ngay dưới nút chính (Create, Save trong cài đặt), kể cả Tools; nút không ghi giá */
-const priceLine = (t, price) => `<div class="fn ctr pmprice" style="color:rgba(255,255,255,.5);margin-top:12px;display:flex;align-items:center;justify-content:center;gap:4px"><img src="img/coin.png" style="width:16px;height:16px" alt="">${price} · ${isVid(t) ? 'Price changes with the length only.' : 'Same price for every setting.'}</div>`;
+const priceLine = (t, price) => `<div class="fn ctr pmprice" style="color:rgba(255,255,255,.5);margin-top:12px;display:flex;align-items:center;justify-content:center;gap:4px"><img src="img/coin_s.png" style="width:16px;height:16px" alt="">${price} · ${isVid(t) ? 'Price changes with the length only.' : 'Same price for every setting.'}</div>`;
 SCREENS.create = ({ id = 'neon', people = 1, fresh = true }) => {
   const key = id + people; if (fresh || !SETUP[key]) SETUP[key] = SETUP[key] && !fresh ? SETUP[key] : newCreate(id, people);
   const st = SETUP[key]; const t = T[id]; const price = priceOf(st);
@@ -1192,7 +1193,7 @@ ACT.doCreate = () => {
   S.coins -= price; go('making', { id: st.id, photo: st.photos[0], price });
 };
 function notEnoughCoins(need) {
-  alertBox({ icon: `<img src="img/coin.png" style="width:56px;height:56px;margin:4px auto 12px" alt="">`, title: `You need ${need} more coins`, msg: 'Get more coins to make this.', h: true, acts: [{ t: 'Cancel' }, { t: 'Get coins', cls: 'def', fn: () => go('refill', { returnTo: true }) }] });
+  alertBox({ icon: `<img src="img/coin_s.png" style="width:56px;height:56px;margin:4px auto 12px" alt="">`, title: `You need ${need} more coins`, msg: 'Get more coins to make this.', h: true, acts: [{ t: 'Cancel' }, { t: 'Get coins', cls: 'def', fn: () => go('refill', { returnTo: true }) }] });
 }
 
 /* 08 · Making */
@@ -1242,7 +1243,7 @@ SCREENS.result = ({ id = 'neon', img, failed = false, kind }) => {
     ? `<div class="abs" style="left:${(402 - w) / 2}px;top:${y}px;width:${w}px;height:${h}px;border-radius:24px;overflow:hidden"><img src="${IMG(src)}" style="position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(32px)" alt=""><div class="abs" style="inset:0;background:rgba(0,0,0,.55)"></div>
        <div class="abs" style="left:24px;right:24px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center"><img src="img/lg_error.png" style="width:64px;height:64px" alt="">
        <div><div class="t3">Couldn't make your ${vid ? 'video' : 'photo'}</div><div class="sh" style="color:rgba(255,255,255,.7);margin-top:8px">Something went wrong on our side. Please try again.</div></div>
-       <span class="pill" style="background:var(--yellow20);color:var(--yellow);height:28px;padding:0 12px">${ic('shield')} ${price} <img src="img/coin.png" style="width:16px;height:16px" alt=""> refunded</span></div></div>`
+       <span class="pill" style="background:var(--yellow20);color:var(--yellow);height:28px;padding:0 12px">${ic('shield')} ${price} <img src="img/coin_s.png" style="width:16px;height:16px" alt=""> refunded</span></div></div>`
     : `<button class="abs" style="left:${(402 - w) / 2}px;top:${y}px;width:${w}px;height:${h}px;border-radius:24px;overflow:hidden" data-act="${vid ? 'playToggle' : ''}">${t.v && vid ? `<video src="v/${t.v}.mp4" poster="${IMG(src)}" playsinline loop style="width:100%;height:100%;object-fit:cover"></video>` : `<img src="${IMG(src)}" style="width:100%;height:100%;object-fit:cover" alt="">`}
        ${vid ? `<span class="abs playbtn glass dark circ" style="width:64px;height:64px;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px">${ic('play')}</span>` : ''}</button>`;
   return {
@@ -1261,7 +1262,7 @@ function toolResult(t, src, failed, price) {
     <div class="abs" style="left:77px;top:144px;width:248px;height:440px;border-radius:17.5px;overflow:hidden"><img src="${IMG(src)}" style="width:100%;height:100%;object-fit:cover${failed ? ';filter:blur(24px);transform:scale(1.15)' : ''}" alt="">${failed ? `<div class="abs" style="inset:0;background:rgba(0,0,0,.55)"></div>
       <div class="abs" style="left:-12px;right:-12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:0 12px"><img src="img/lg_error.png" style="width:56px;height:56px" alt="">
       <div><div class="t3">Couldn't make your photo</div><div class="fn" style="color:rgba(255,255,255,.7);margin-top:6px">Something went wrong on our side. Please try again.</div></div>
-      <span class="pill" style="background:var(--yellow20);color:var(--yellow);height:28px;padding:0 12px">${ic('shield')} ${price} <img src="img/coin.png" style="width:16px;height:16px" alt=""> refunded</span></div>` : ''}</div>
+      <span class="pill" style="background:var(--yellow20);color:var(--yellow);height:28px;padding:0 12px">${ic('shield')} ${price} <img src="img/coin_s.png" style="width:16px;height:16px" alt=""> refunded</span></div>` : ''}</div>
     ${failed ? '' : `<div class="abs" style="left:16px;right:16px;top:628px;display:flex;justify-content:center;gap:4px">${soc.map(([k, l]) => `<button class="press" data-act="shareTo" style="width:70px;display:flex;flex-direction:column;align-items:center;gap:4px"><img src="img/soc_${k}.png" style="width:48px;height:48px" alt=""><span class="c1" style="font-weight:700">${l}</span></button>`).join('')}</div>`}
     <div class="abs" style="left:16px;right:16px;top:720px;display:flex;flex-direction:column;gap:12px">
       ${failed ? `<button class="btn glass prom" data-act="tryAgain" data-v="${t.id}" style="height:54px;font-weight:600">Try again · ${COIN} ${price}</button><button class="btn glass" style="height:54px;font-weight:600" data-act="anotherPhoto" data-v="${t.id}">Use another photo</button>`
@@ -1476,7 +1477,7 @@ function creditsCard() {
         ${sp}<img src="img/credit_star.webp" alt="" class="credstar" style="position:absolute;left:201px;top:-21px;width:185px;height:185px;opacity:.85;mix-blend-mode:lighten;-webkit-mask:linear-gradient(#000 38%,rgba(0,0,0,.35) 62%,transparent 88%);mask:linear-gradient(#000 38%,rgba(0,0,0,.35) 62%,transparent 88%)"></div>
       <div style="position:relative;font-size:20px;line-height:25px;font-weight:600">Credits</div><div style="position:relative;font-size:13px;line-height:18px;color:rgba(255,255,255,.6);margin-top:4px;white-space:nowrap">You’re on an active <b style="color:#fff;font-weight:600">Spark Pro</b> plan.<br>Credits renew monthly.</div>
       <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px;line-height:18px"><span>Current session</span><b style="font-weight:600">${pct}% used</b></div>
-      <div style="display:flex;align-items:center;gap:8px;margin-top:12px;height:41px"><img src="img/coin.png" style="width:40px;height:40px" alt=""><span style="font-size:34px;font-weight:700;letter-spacing:-.4px">${fmt(PRO.used)}</span><span style="margin-left:auto;font-size:17px;color:rgba(255,255,255,.6)">${fmt(PRO.total)}</span></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:12px;height:41px"><img src="img/coin_s.png" style="width:40px;height:40px" alt=""><span style="font-size:34px;font-weight:700;letter-spacing:-.4px">${fmt(PRO.used)}</span><span style="margin-left:auto;font-size:17px;color:rgba(255,255,255,.6)">${fmt(PRO.total)}</span></div>
       <div style="height:8px;border-radius:4px;background:rgba(120,120,128,.32);margin-top:12px;overflow:hidden"><i style="display:block;height:100%;width:68%;border-radius:4px;background:linear-gradient(90deg,#efcbea,#cecbf4,#cdefda,#f6f3cb)"></i></div>
       <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px;line-height:18px;color:rgba(255,255,255,.6)"><span>Weekly limits</span><span>Resets</span></div>
       <div style="display:flex;justify-content:space-between;font-size:15px;line-height:20px;font-weight:600"><span>${PRO.weekly}% used</span><span>${PRO.reset}</span></div>
@@ -1534,12 +1535,12 @@ SCREENS.coinHistory = ({ filter = 'All' } = {}) => {
   const empty = !S.signedIn || (!S.pro && S.coins === 480 && !S.spent);
   const row = ([n, k, t, d, im]) => { const isImg = /^[0-9a-f]{10}$/.test(im);
     return `<div style="height:84px;display:flex;align-items:center;gap:12px;padding:0 16px 0 12px;position:relative">${isImg ? `<span style="width:44px;height:60px;border-radius:8px;overflow:hidden;flex:none"><img src="${IMG(im)}" style="width:100%;height:100%;object-fit:cover" alt=""></span>` : `<span style="width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,.09);flex:none;display:flex;align-items:center;justify-content:center;color:var(--lime);font-size:19px">${ic(im)}</span>`}
-    <span style="flex:1;min-width:0"><span style="display:block;font-size:17px;line-height:22px;font-weight:600">${n}</span><span style="font-size:13px;line-height:18px;color:rgba(255,255,255,.6)">${k} | ${t}</span></span><span style="display:flex;align-items:center;gap:4px;font-size:17px;font-weight:600;color:${d > 0 ? 'var(--green)' : '#fff'}">${d > 0 ? '+' + d : '−' + Math.abs(d)}<img src="img/coin.png" style="width:24px;height:24px" alt=""></span></div>`; };
+    <span style="flex:1;min-width:0"><span style="display:block;font-size:17px;line-height:22px;font-weight:600">${n}</span><span style="font-size:13px;line-height:18px;color:rgba(255,255,255,.6)">${k} | ${t}</span></span><span style="display:flex;align-items:center;gap:4px;font-size:17px;font-weight:600;color:${d > 0 ? 'var(--green)' : '#fff'}">${d > 0 ? '+' + d : '−' + Math.abs(d)}<img src="img/coin_s.png" style="width:24px;height:24px" alt=""></span></div>`; };
   const list = HIST.map(([h, items]) => { const f = items.filter(i => filter === 'All' || (filter === 'Spent' ? i[3] < 0 : i[3] > 0)); return f.length ? `<div style="margin-top:20px;font-size:13px;line-height:18px;font-weight:600;color:rgba(255,255,255,.6)">${h}</div><div style="margin-top:12px;border-radius:20px;background:rgba(255,255,255,.09);overflow:hidden">${f.map(row).join('<div style="height:1px;margin:0 16px 0 12px;background:rgba(255,255,255,.08)"></div>')}</div>` : ''; }).join('');
   const body = empty ? `<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:96px 24px 0"><img src="img/ee471ee025.jpg" style="width:120px;height:120px;mix-blend-mode:screen" alt=""><div class="t3" style="margin-top:8px">No activity yet</div><div class="sh n5">Coins you use or add will show up here. Start creating and they’ll appear in this list.</div><button class="btn glass prom m" style="width:auto;padding:0 24px;margin-top:16px" data-act="startCreating">Start creating</button></div>`
     : `${S.pro ? `<div style="border-radius:28px;padding:20px;background:radial-gradient(90% 80% at 85% 10%,rgba(120,90,200,.55),transparent 60%),linear-gradient(160deg,#2a2440,#191626 70%)">
         <div class="fns" style="display:flex;justify-content:space-between"><span style="color:rgba(255,255,255,.7)">Current session</span><b>76% used</b></div>
-        <div style="display:flex;align-items:center;gap:8px;margin-top:8px"><img src="img/coin.png" style="width:32px;height:32px" alt=""><span style="font-size:34px;font-weight:800">3,190</span><span class="sh n5" style="margin-left:auto">4,000</span></div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:8px"><img src="img/coin_s.png" style="width:32px;height:32px" alt=""><span style="font-size:34px;font-weight:800">3,190</span><span class="sh n5" style="margin-left:auto">4,000</span></div>
         <div style="height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:10px"><i style="display:block;height:100%;width:76%;border-radius:3px;background:linear-gradient(90deg,#efcbea,#cecbf4,#cdefda,#f6f3cb)"></i></div>
         <div class="fns" style="display:flex;justify-content:space-between;margin-top:12px;color:rgba(255,255,255,.7)"><span>Weekly limits</span><span>Resets</span></div><div class="shs" style="display:flex;justify-content:space-between"><span>9% used</span><span>Dec 16, 2026</span></div>
         <button class="btn glass pastel" style="height:50px;margin-top:16px" data-act="coins">${ic('plus')} Get more coins</button></div>` : ''}
@@ -1659,7 +1660,7 @@ SCREENS.topup2 = ({ add = 1100, c = 1000, b = 100, paid = '$23.99' }) => ({
   <div class="abs" style="left:16px;right:16px;top:476px;border-radius:20px;background:#1c1c1e;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);padding:7px 17px">
     ${[['Coin pack', `${fmt(c)} coins`], ['Bonus', `<span style="color:var(--lime)">+${b} coins</span>`], ['Paid', paid]].map(([l, v]) => `<div style="height:42px;display:flex;align-items:center;justify-content:space-between;font-size:15px"><span style="color:rgba(235,235,245,.7)">${l}</span><span>${v}</span></div>`).join('')}
     <div style="height:1px;background:rgba(255,255,255,.09)"></div>
-    <div style="height:42px;display:flex;align-items:center;justify-content:space-between;font-size:15px"><span style="color:rgba(235,235,245,.7)">New balance</span><span style="display:flex;align-items:center;gap:6px;font-size:17px;font-weight:600">${fmt(S.coins)}<img src="img/coin.png" style="width:18px;height:18px" alt=""></span></div>
+    <div style="height:42px;display:flex;align-items:center;justify-content:space-between;font-size:15px"><span style="color:rgba(235,235,245,.7)">New balance</span><span style="display:flex;align-items:center;gap:6px;font-size:17px;font-weight:600">${fmt(S.coins)}<img src="img/coin_s.png" style="width:18px;height:18px" alt=""></span></div>
     <div style="height:42px;display:flex;align-items:center;justify-content:space-between;font-size:15px"><span style="color:rgba(235,235,245,.7)">Valid until</span><span>Nov 26, 2027</span></div></div>
   <div class="abs" style="left:16px;right:16px;top:720px;display:flex;flex-direction:column;gap:12px"><button class="btn glass pastel" style="height:54px;font-weight:600" data-act="continueCreating">Continue creating</button>
   <button class="btn glass" style="height:54px;font-weight:600" data-act="histFromTopup">View credit history</button></div>`,
@@ -1672,7 +1673,7 @@ function giftReceived() {
     <div class="abs" style="left:-51px;top:-57px;width:440px;height:440px;border-radius:50%;background:radial-gradient(closest-side,rgba(237,237,237,.22),transparent);"></div>
     <div class="abs" style="left:24px;right:24px;top:196px;text-align:center"><div style="font-size:22px;line-height:28px;font-weight:700">Your gift has arrived!</div>
       <div style="font-size:13px;line-height:18px;color:#c4c6cb;margin-top:8px">Thanks for joining Spark. Try any AI tool — Hairstyle, Hair Color, Face Slim and more.</div>
-      <div style="height:78px;border-radius:20px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12);margin-top:24px;display:flex;align-items:center;justify-content:center;gap:10px"><img src="img/coin.png" style="width:40px;height:40px" alt=""><span style="font-size:34px;line-height:41px;font-weight:700">+480</span><span style="font-size:17px;color:rgba(235,235,245,.7);margin-top:8px">coins</span></div>
+      <div style="height:78px;border-radius:20px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12);margin-top:24px;display:flex;align-items:center;justify-content:center;gap:10px"><img src="img/coin_s.png" style="width:40px;height:40px" alt=""><span style="font-size:34px;line-height:41px;font-weight:700">+480</span><span style="font-size:17px;color:rgba(235,235,245,.7);margin-top:8px">coins</span></div>
       <button class="btn" style="margin-top:24px;height:52px;background:linear-gradient(90deg,#efcbea,#cecbf4 38%,#cdefda 72%,#f6f3cb);color:#0b0e0e;font-weight:600" data-x="claim">Claim 480 credits</button>
       <div style="font-size:13px;color:#979aa2;margin-top:12px">Credits never expire</div></div></div>`;
   d.querySelector('[data-x=claim]').onclick = () => { d.remove(); S.coins += 480; toast('480 credits added'); };
@@ -1697,7 +1698,7 @@ SCREENS.paywall = ({ sel = 1 } = {}) => ({
     <span class="cbx ${i === sel ? 'on' : ''}" style="${i === sel ? 'background:#fff' : ''}">${ic('check')}</span><span style="flex:1"><span class="shs" style="display:block">${a}</span><span class="fns n5">${b}</span></span><span style="text-align:right"><span class="shs" style="display:block">${p}</span><span class="fns n5">${q}</span></span>
     ${tag ? `<span class="pill" style="position:absolute;right:12px;top:-10px;height:20px;font-size:11px;background:#fff;color:#000;font-weight:700">${tag}</span>` : ''}</button>`).join('')}</div>
   <div class="abs" style="left:16px;right:16px;top:716px"><button class="btn glass pastel" style="height:50px" data-act="claim">Claim offer</button>
-    <div class="fns ctr" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:4px"><img src="img/coin.png" style="width:16px;height:16px" alt="">Get 100 bonus Credits/month · Valid up to 31 days while VIP is active</div>
+    <div class="fns ctr" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:4px"><img src="img/coin_s.png" style="width:16px;height:16px" alt="">Get 100 bonus Credits/month · Valid up to 31 days while VIP is active</div>
     <div class="ctr n6" style="font-size:10px;margin-top:6px">Contact Us · Privacy Policy · Restore Purchases</div></div>`,
   mount(el) { const R = el.querySelector('.baR'), L = el.querySelector('.baL'); let t = 0, drag = false; const set = x => { R.style.clipPath = `inset(0 0 0 ${x}%)`; L.style.left = x + '%'; };
     const box = el.querySelector('.ba'); const mv = e => { if (!drag) return; const r = box.getBoundingClientRect(); set(Math.max(5, Math.min(95, ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) / r.width * 100))); };

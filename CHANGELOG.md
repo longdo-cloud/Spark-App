@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-01 (chiều) · PM: icon coin mới có chữ S (mẫu A)
+- Anh Thiện chọn mẫu A · lime nổi khối (codex-imagegen, pm-docs/figma-sync-20261201-flow-copy/coin-icon). Cắt nền thành tròn trong suốt 180×180: img/coin_s.png. Thay img/coin.png ở mọi chỗ hiện coin trong app (core.js COIN, flow.js, profile.js: 12 chỗ). Giữ img/coin.png cho icon trang và apple-touch-icon (shell.html). Ngôi sao lớn trên thẻ Credits và Refill (credit_star) chưa đổi.
+
 ## 2026-12-01 (chiều) · PM: Create bỏ nút ✕; giá luôn ở dòng dưới nút
 - Anh Thiện 01/12/2026: màn Create bỏ nút ✕ góc trên (thoát bằng nút hạ / vuốt xuống).
 - Giá coin luôn ở một chỗ: dòng ngay dưới nút chính, cùng một mẫu (priceLine: "🪙 120 · Price changes with the length only." / "Same price for every setting."). Nút Create chỉ ghi "Create" (bỏ "Create · 120", "Create with 120"). Sheet cài đặt dùng cùng dòng, nay hiện cả ở Tools (trước bị ẩn). "Checking your photo..." nằm dưới dòng giá.

@@ -4,7 +4,8 @@ const FIG = __FIG__; // icons exported from Figma (SF Symbols), px at 144px font
 const ic = (n, cls = '') => { const f = FIG[n]; if (f) return `<i class="ic fi fi-${n} ${cls}" aria-hidden="true" style="width:${(f[0] / 144).toFixed(3)}em;height:${(f[1] / 144).toFixed(3)}em"></i>`; const d = ICONS[n]; if (!d) return ''; return `<svg class="ic ${cls}" viewBox="${d[0]}" aria-hidden="true"><path d="${d[1]}"/></svg>`; };
 const IMG = h => h.includes('/') ? h : `img/${h}.jpg`;
 const PNG = n => `img/${n}.png`;
-const COIN = `<img class="coin" src="img/coin.png" alt="">`;
+/* PM 01/12/2026 (anh Thiện chọn mẫu A · lime nổi khối, pm-docs/figma-sync-20261201-flow-copy/coin-icon): icon coin mới có chữ S, img/coin_s.png thay img/coin.png ở mọi chỗ hiện coin trong app */
+const COIN = `<img class="coin" src="img/coin_s.png" alt="">`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ---------- data ---------- */
