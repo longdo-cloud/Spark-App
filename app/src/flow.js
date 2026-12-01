@@ -90,6 +90,7 @@ SCREENS.feed = ({ id = 'neon' }) => {
         pages.forEach(p => p.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-72px)', offset: .45 }, { transform: 'translateY(6px)', offset: .8 }, { transform: 'translateY(0)' }], { duration: 900, easing: 'cubic-bezier(.32,.72,0,1)' }));
       };
       nudgeT = setTimeout(nudge, FEED_NUDGE_MS);
+      el._pmNudge = () => { touched = false; clearTimeout(nudgeT); nudge(); }; /* jump menu: chạy hiệu ứng ngay, không chờ */
       ['pointerdown', 'touchstart', 'wheel'].forEach(t => sc.addEventListener(t, () => { holding = t !== 'wheel'; stopNudge(); clearTimeout(idleT); }, { passive: true }));
       /* thả tay có thể ở ngoài vùng feed (kéo chuột của attachPager nghe pointerup trên window) */
       const release = () => { if (!el.isConnected) return ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(t => window.removeEventListener(t, release)); if (!holding) return; holding = false; if (collapsed) armDetail(); };
