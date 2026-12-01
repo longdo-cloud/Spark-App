@@ -1365,9 +1365,12 @@ SCREENS.tab_gallery = () => {
   else if (g === 'bookmarks') body = bookmarksBody();
   const sel = S.galSelect;
   const right = `<button class="circ s glass" data-act="profile" aria-label="Profile" style="overflow:hidden"><img src="${IMG(AVATAR)}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;background:#fff"></button>`;
+  /* PM 01/12/2026 (anh Thiện): nút Select trên header (Video, Image, Uploads khi có mục) để vào Select mode, ngoài cách nhấn giữ */
+  const canSel = !sel && ['video', 'image', 'uploads'].includes(g) && (g === 'video' ? !S.galEmpty : (g === 'image' ? GAL_IMAGE.length : GAL_UPLOADS.length) > 0);
+  const selBtn = canSel ? `<button class="badge glass dark pmselbtn" data-act="galSelStart">Select</button>` : '';
   const head = sel ? `<div class="abs" style="left:16px;right:16px;top:62px;height:50px;display:flex;align-items:center;justify-content:space-between;z-index:30"><button class="btn glass" style="height:50px;width:110px;font-weight:500" data-act="galSelAll">Select All</button><button class="circ glass" style="width:50px;height:50px" data-act="galSelCancel" aria-label="Done">${ic('close')}</button></div>
-    <div class="abs selcount" style="left:16px;top:122px;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.4px;z-index:30">${sel.size} selected</div>` : largeTitle('Gallery', right);
-  const bar = sel ? `<div class="abs" style="left:16px;right:16px;top:791px;display:flex;justify-content:space-between;z-index:40"><button class="btn glass" style="width:179px;height:50px;font-weight:500" data-act="galSelSave">Save to Photos</button><button class="circ glass" style="width:50px;height:50px;color:#ff453a" data-act="galSelDelete" aria-label="Delete">${ic('trash')}</button></div>` : tabBar('gallery');
+    <div class="abs selcount" style="left:16px;top:122px;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.4px;z-index:30">${sel.size ? sel.size + ' selected' : 'Select items'}</div>` : largeTitle('Gallery', selBtn + right);
+  const bar = sel ? `<div class="abs" style="left:16px;right:16px;top:791px;display:flex;justify-content:space-between;z-index:40"><button class="btn glass" style="width:179px;height:50px;font-weight:500;${sel && !sel.size ? 'opacity:.4;pointer-events:none' : ''}" data-act="galSelSave" ${sel && !sel.size ? 'disabled' : ''}>Save to Photos</button><button class="circ glass" style="width:50px;height:50px;color:#ff453a;${sel && !sel.size ? 'opacity:.4;pointer-events:none' : ''}" data-act="galSelDelete" aria-label="Delete">${ic('trash')}</button></div>` : tabBar('gallery');
   return { html: `<div class="scroll"><div style="padding:${sel ? 124 : 124}px 0 140px;display:flex;flex-direction:column;gap:23px;${sel ? 'padding-top:124px' : ''}">${galleryChips(g)}<div style="display:flex;flex-direction:column;gap:28px">${body}</div></div></div>
   <div class="abs" style="left:0;top:0;width:100%;height:124px;background:linear-gradient(#000 70%,transparent);z-index:25;pointer-events:none"></div>${head}${bar}`,
     mount(el) {
@@ -1382,12 +1385,15 @@ ACT.galCreateVideo = () => { S.tab = 'video'; reset('tab_video'); };
 ACT.galCreatePhoto = () => { S.tab = 'photo'; reset('tab_photo'); };
 const selToggle = el => { if (el.dataset.lp) { delete el.dataset.lp; return true; } if (!S.galSelect || S.galSelKind !== el.dataset.k) return false; const v = el.dataset.v;
   if (S.galSelect.has(v)) S.galSelect.delete(v); else S.galSelect.add(v); el.classList.toggle('issel', S.galSelect.has(v));
-  if (!S.galSelect.size) { S.galSelect = null; rerender(); return true; }
+  /* PM 01/12/2026: bỏ chọn hết vẫn ở Select mode (thoát bằng ✕), nút Save/Delete mờ khi 0 mục */
+  if (S.galSelect.size <= 1) { rerender(); return true; }
   const scr = stack[stack.length - 1].el; const t = scr.querySelector('.selcount'); if (t) t.textContent = S.galSelect.size + ' selected'; return true; };
 ACT.galPlay = el => { if (selToggle(el)) return; const it = GAL_VIDEO[+el.dataset.g][1][+el.dataset.i]; go('galView', { img: it[3] || it[0], title: it[2], dur: it[1], kind: 'video' }); };
 ACT.galImg = el => { if (selToggle(el)) return; const list = el.dataset.k === 'uploads' ? GAL_UPLOADS : GAL_IMAGE; go('galView', { img: list[+el.dataset.v], title: 'Neon Corridor', kind: 'photo' }); };
 ACT.galSelAll = () => { const k0 = S.galSelKind; const el0 = stack[stack.length - 1].el;  const k = S.galSelKind; S.galSelect = new Set(k === 'video' ? GAL_VIDEO.flatMap(([, it], gi) => it.map((_, i) => gi + '-' + i)) : (k === 'uploads' ? GAL_UPLOADS : GAL_IMAGE).map((_, i) => String(i))); el0.querySelectorAll('.glp').forEach((b, i) => setTimeout(() => b.classList.add('issel'), i * 25)); const t = el0.querySelector('.selcount'); if (t) t.textContent = S.galSelect.size + ' selected'; };
 ACT.galSelCancel = () => { S.galSelect = null; rerender(); };
+/* PM 01/12/2026: nút Select mở Select mode với 0 mục đã chọn */
+ACT.galSelStart = () => { S.galSelKind = S.galleryTab; S.galSelect = new Set(); rerender(); };
 ACT.galSelSave = () => { const n = S.galSelect.size; S.galSelect = null; rerender(); toast(`Saved ${n} item${n > 1 ? 's' : ''} to Photos`); };
 function galAlert(title, msg, danger, keep, onDanger) { // Figma 03f / 04f
   const p = $phone(); const d = document.createElement('div'); d.className = 'alertdim';

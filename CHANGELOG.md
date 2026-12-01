@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-01 (chiều) · PM: nút Select ở Gallery
+- Anh Thiện 01/12/2026: Gallery thiếu nút Select. Thêm nút "Select" trên header (cạnh JOIN NOW, avatar) ở tab Video, Image, Uploads khi có mục; bấm vào Select mode với 0 mục ("Select items", Save to Photos và Delete mờ đến khi chọn). Nhấn giữ vẫn dùng được. Bỏ chọn hết vẫn ở Select mode, thoát bằng ✕. Queue và Bookmarks không có nút. Đã bấm thật ở Image và Video, 0 lỗi console.
+
 ## 2026-12-01 (chiều) · PM: bỏ nút hạ ở Create, hiện lại ✕
 - Anh Thiện 01/12/2026: bỏ nút hạ (chevron) và vuốt xuống ở màn Create; hiện lại nút ✕ góc trên (closeCreate). Giữ dòng giá dưới nút Create. Đã bấm thật ✕ → về feed, 0 lỗi console.
 
