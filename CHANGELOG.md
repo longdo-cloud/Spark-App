@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-01 — PM pm/v2: đối chiếu Figma "Flow (Copy)" (trang Main flow), thêm nhóm Go "Luồng Figma" (PM agent theo uỷ quyền của Thiện)
+
+- **Nguồn:** file Figma Flow (Copy), trang Main flow `20:356`; không có commit mới của Long (origin/main = 0238216). Bảng luồng và bằng chứng: `pm-docs/figma-sync-20261201-flow-copy/checklist-v3.md` (repo cha).
+- **Đi từng cạnh luồng bằng cú bấm thật** (elementFromPoint ở tâm + click) trên https://spark-prototype-pm.localhost: 31 nhóm cạnh, khớp đích Figma trừ 2 chỗ: Gallery › Image tap ảnh (Figma mở Photo result, prototype mở viewer, F4) và mua Pro (Claim offer xong Profile vẫn hiện Free, F5, `profile.js:253`).
+- **Lớp PM (`pm.js`, `pm.css`):** mục mới F3 (cạnh khớp), F4, F5, F6 (pill và banner mở lưới, PRD mở feed); N12 và A7 chuyển sang "cần chốt" (Figma cố ý mở thẳng Create / Hairstyle detail, PRD REQ-74, REQ-71/73 nói khác); bằng chứng Figma thêm vào N15 (Figma 66:1229 không có ô Add Photo), A2, B10, N5 (Profile gom Settings), B8 (nhãn "Keep editing" ở Figma, code là "Keep it"), A5, A18, A20, A21, B20, N1, N7, N10, F1. Panel thêm bộ lọc "Cần chốt (8)" và "Luồng Figma (18)": 18 nút Go chạy luồng chính bằng cú chạm có hẹn giờ (Video hero, card, grid → feed → Create, Save → Collections, Photo, Tools → Hairstyle → Create, Gallery Queue / Video / Image / Uploads, Profile guest → sign in → Pro → Refill → Top-up). Số mục: 84 (a 21, b 61, c 1, chưa kiểm 1).
+- **Không sửa hành vi của Long.** Việc cho Long: F5; F4 (chờ PM chốt); `main.js:10` jump "Refill credits" gọi `go('refill')` không có args nên bấm pack hoặc Continue ném TypeError (đi bằng Get more coins thì đúng).
+- **Kiểm:** bấm thật cả 84 nút Go + 18 nút Go luồng: 102/102 tới đúng màn, 46/46 tag hiện đúng chỗ, 0 lỗi console. Ảnh: `pm-docs/figma-sync-20261201-flow-copy/pm-v3-shots/`.
+
 ## 2026-11-30 (chiều) — PM pm/v2: gộp origin/main và rà theo Figma mới (PM agent theo uỷ quyền của Thiện)
 
 - **Gộp origin/main** (14 commit của Long: Gallery làm lại, tab Tools mới, tour guide và trạng thái lần đầu, feed chạm để hiện lại UI, nút ✕ ở Result, điện thoại full screen): conflict ở CHANGELOG (giữ cả hai), flow.js, gallery.js (lấy phía Long rồi áp lại 2 sửa PM: bỏ giá ở gridCard và colCard, bỏ badge giây và nhãn 0:03/0:08), index.html (build lại bằng `python3 app/build.py`).
