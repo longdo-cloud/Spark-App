@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-01 (chiều) · PM: viền chạy nút Use chậm lại
+- Anh Thiện 01/12/2026: một vòng viền chạy từ 1,5 s lên 2,2 s (flow.css .pmglow::after).
+
 ## 2026-12-01 (chiều) · PM: icon Save / More ở feed bỏ chữ
 - Anh Thiện 01/12/2026: icon bên phải feed chi tiết chỉ còn nút tròn, bỏ nhãn "Save", "More" (giữ aria-label). Cột icon dời xuống để nút More ngang hàng nút Use This Style.
 
