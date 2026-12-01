@@ -59,7 +59,7 @@ SCREENS.feed = ({ id = 'neon' }) => {
     <div class="abs fside" style="left:340px;top:692px;display:flex;flex-direction:column;gap:12px">
       <button class="press" data-act="feedSave" data-v="${t.id}" style="display:flex;flex-direction:column;align-items:center;gap:4px"><span class="circ glass dark">${ic(bm ? 'bookmarkf' : 'bookmark')}</span><span class="c1" style="font-weight:700">Save</span></button>
       <button class="press" data-act="more" data-v="${t.id}" style="display:flex;flex-direction:column;align-items:center;gap:4px"><span class="circ glass dark">${ic('ellipsis')}</span><span class="c1" style="font-weight:700">More</span></button></div>
-    <button class="btn glass prom abs fuse" style="left:16px;top:788px;width:192px;height:50px;font-weight:500;gap:8px" data-act="useStyle" data-v="${t.id}"><span style="font-size:22px;display:flex">${ic('sparkles')}</span>Use This Style</button>
+    <button class="btn glass prom abs fuse pmglow pmcta" style="left:16px;top:799px" data-act="useStyle" data-v="${t.id}"><span style="font-size:16px;display:flex">${ic('sparkles')}</span>Use This Style</button>
     </section>`;
   };
   return {
@@ -68,7 +68,7 @@ SCREENS.feed = ({ id = 'neon' }) => {
     <div class="feedtop">${chipsRow(ttlTxt)}</div>
     <div class="tb">${backBtn()}<button class="feedttl" data-act="cats" style="opacity:0;pointer-events:none;transition:opacity .25s;display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600;letter-spacing:-.43px">${ttlTxt}<span style="display:flex;width:24px;justify-content:center">${FILTER_SVG}</span></button><span class="sp"></span>${joinNow()}</div>
     <div class="compact abs" style="left:16px;right:16px;top:792px;height:50px;display:flex;justify-content:space-between;align-items:center;z-index:32;opacity:0;pointer-events:none;transition:opacity .25s">
-      <button class="btn glass dark usethis" style="height:50px;width:144px;font-size:17px;font-weight:500;gap:8px" data-act="useStyleCur"><span style="font-size:18px;display:flex">${ic('sparkles')}</span>Use this</button>
+      <button class="btn glass dark usethis pmglow pmcta" data-act="useStyleCur"><span style="font-size:16px;display:flex">${ic('sparkles')}</span>Use this</button>
       <button class="circ s glass dark feedbm" data-act="feedSaveCur">${ic('bookmark')}</button></div>`,
     mount(el) {
       const sc = el.querySelector('.feedsc'), top = el.querySelector('.feedtop'), ttl = el.querySelector('.feedttl'), cp = el.querySelector('.compact'); const dots = el.querySelectorAll('.pager i');

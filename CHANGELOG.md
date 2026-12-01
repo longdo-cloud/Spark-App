@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-01 (chiều) · PM: nút Use This Style / Use this nhỏ lại, glow mạnh hơn
+- Anh Thiện 01/12/2026: hai nút cỡ bằng badge JOIN NOW (cao 28, padding 12, chữ 15/600, icon 16). Viền chạy sáng mạnh hơn: 2 vệt sáng trắng + lime quay 1,5 s, viền 2,5 px, drop-shadow; hào quang lime thở 1,8 s. Áp cho cả nút đủ UI và nút compact khi lướt. Tắt chuyển động khi máy bật giảm chuyển động. A29 thành (a) PM đã sửa. Ảnh: pm-docs/figma-sync-20261201-flow-copy/pm-v3-shots/cta-glow*.png.
+
 ## 2026-12-01 (chiều) · PM: tab Photo thêm dữ liệu; lướt feed bỏ tiêu đề category
 - Anh Thiện 01/12/2026: tab Photo ít dữ liệu. Thêm 5 mẫu ảnh từ prototype cũ (legacy PT: Santa Hat Portrait, Snow Angel, Retro Gain, 2000s Flashback, Film Dream; ảnh có sẵn trong img/). Tab Photo có thêm hàng Trending AI Photo, Holiday Glow, 2000s Vibe, Portrait (từ 2 lên 6 hàng). Feed ảnh 12 mẫu (trước 5). Lưới ảnh lọc theo category của tiêu đề (đủ 2 mẫu), không thì hiện mọi mẫu ảnh. Dữ liệu là mẫu.
 - Anh Thiện 01/12/2026: lúc lướt feed (gập) bỏ tiêu đề category và nút lọc trên header, chỉ còn Back + JOIN NOW. Tag A28 chuyển sang thanh gập.

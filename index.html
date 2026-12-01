@@ -290,6 +290,15 @@ html.mobile .status,html.mobile .island{visibility:hidden}
 
 .toast.bottom.out{animation:toastDown .35s ease both}
 @keyframes toastDown{to{transform:translateY(90px);opacity:0}}
+
+/* PM 01/12/2026 (anh Thiện, REQ-74 UX): nút Use This Style / Use this cỡ bằng badge JOIN NOW (cao 28, chữ 15/600),
+   viền chạy sáng mạnh hơn (2 vệt sáng quay nhanh, viền dày hơn) + hào quang thở để bắt mắt hơn */
+.btn.pmcta{height:28px;width:auto;padding:0 12px;gap:4px;font-size:15px;font-weight:600;letter-spacing:-.23px}
+.btn.pmglow{overflow:visible;animation:pmbreath 1.8s ease-in-out infinite}
+.btn.pmglow::after{content:"";position:absolute;inset:-2.5px;border-radius:inherit;padding:2.5px;background:conic-gradient(from var(--a,0deg),transparent 0 18%,#fff 26%,var(--lime) 32%,transparent 40% 68%,#fff 76%,var(--lime) 82%,transparent 90%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:runa 1.5s linear infinite;filter:drop-shadow(0 0 4px rgba(240,254,101,.9));pointer-events:none}
+.btn.usethis.pmglow{box-shadow:none}
+@keyframes pmbreath{0%,100%{box-shadow:0 0 0 0 rgba(240,254,101,.0),0 0 10px rgba(240,254,101,.35)}50%{box-shadow:0 0 0 3px rgba(240,254,101,.25),0 0 22px 4px rgba(240,254,101,.6)}}
+@media (prefers-reduced-motion:reduce){.btn.pmglow,.btn.pmglow::after{animation:none}}
 /* PM layer (pm.js). Everything is prefixed pm / #pm so it cannot touch Long's styles. */
 #pmlayer{position:absolute;inset:0;pointer-events:none;z-index:9990;overflow:hidden;border-radius:inherit}
 .pm-tag{position:absolute;height:16px;padding:0 7px;border-radius:8px;background:#ff9f0a;color:#1a1000;font:700 10px/16px -apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;letter-spacing:0;white-space:nowrap;max-width:300px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 4px rgba(0,0,0,.55);box-sizing:border-box}
@@ -890,7 +899,7 @@ SCREENS.feed = ({ id = 'neon' }) => {
     <div class="abs fside" style="left:340px;top:692px;display:flex;flex-direction:column;gap:12px">
       <button class="press" data-act="feedSave" data-v="${t.id}" style="display:flex;flex-direction:column;align-items:center;gap:4px"><span class="circ glass dark">${ic(bm ? 'bookmarkf' : 'bookmark')}</span><span class="c1" style="font-weight:700">Save</span></button>
       <button class="press" data-act="more" data-v="${t.id}" style="display:flex;flex-direction:column;align-items:center;gap:4px"><span class="circ glass dark">${ic('ellipsis')}</span><span class="c1" style="font-weight:700">More</span></button></div>
-    <button class="btn glass prom abs fuse" style="left:16px;top:788px;width:192px;height:50px;font-weight:500;gap:8px" data-act="useStyle" data-v="${t.id}"><span style="font-size:22px;display:flex">${ic('sparkles')}</span>Use This Style</button>
+    <button class="btn glass prom abs fuse pmglow pmcta" style="left:16px;top:799px" data-act="useStyle" data-v="${t.id}"><span style="font-size:16px;display:flex">${ic('sparkles')}</span>Use This Style</button>
     </section>`;
   };
   return {
@@ -899,7 +908,7 @@ SCREENS.feed = ({ id = 'neon' }) => {
     <div class="feedtop">${chipsRow(ttlTxt)}</div>
     <div class="tb">${backBtn()}<button class="feedttl" data-act="cats" style="opacity:0;pointer-events:none;transition:opacity .25s;display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600;letter-spacing:-.43px">${ttlTxt}<span style="display:flex;width:24px;justify-content:center">${FILTER_SVG}</span></button><span class="sp"></span>${joinNow()}</div>
     <div class="compact abs" style="left:16px;right:16px;top:792px;height:50px;display:flex;justify-content:space-between;align-items:center;z-index:32;opacity:0;pointer-events:none;transition:opacity .25s">
-      <button class="btn glass dark usethis" style="height:50px;width:144px;font-size:17px;font-weight:500;gap:8px" data-act="useStyleCur"><span style="font-size:18px;display:flex">${ic('sparkles')}</span>Use this</button>
+      <button class="btn glass dark usethis pmglow pmcta" data-act="useStyleCur"><span style="font-size:16px;display:flex">${ic('sparkles')}</span>Use this</button>
       <button class="circ s glass dark feedbm" data-act="feedSaveCur">${ic('bookmark')}</button></div>`,
     mount(el) {
       const sc = el.querySelector('.feedsc'), top = el.querySelector('.feedtop'), ttl = el.querySelector('.feedttl'), cp = el.querySelector('.compact'); const dots = el.querySelectorAll('.pager i');
@@ -1890,7 +1899,7 @@ const ITEMS = [
  {id:'A26',v:'b',ev:'Tools: 8 công cụ, không Hair Color; xem A13 và A25.',go:gj('App','Tools tab'),see:'A13'},
  {id:'A27',v:'b',ev:'Lưới category: hàng chip tĩnh, không gập thành nút tròn khi cuộn; xem A16.',go:gj('Generate video','Collection grid'),see:'A16'},
  {id:'A28',v:'b',ev:'Đúng một nửa. Chạm video khi gập thì hiện lại đủ UI (kiểm bằng cú bấm thật). PM 01/12: lúc gập bỏ tiêu đề category và nút lọc ở header (anh Thiện), nên không còn chạm tên category khi gập. Thêm lướt xong thả tay đứng yên 1,5 s thì tự hiện lại đủ UI, và nhún một lần khi vào feed đứng yên 2,5 s (flow.js FEED_DETAIL_MS, FEED_NUDGE_MS). Nhưng chạm tên category / nút lọc ở thanh gập chỉ mở sheet Categories, feed vẫn gập (flow.js ACT.cats, feedttl; kiểm bấm thật); REQ-74: chạm nút tròn thì bung chip và đưa feed về đầy đủ.',go:feedSwiped,a:[{sel:'.compact'}],tag:'A28 · REQ-74'},
- {id:'A29',v:'b',ev:'Viền sáng chạy (.usethis::after, lime) chỉ có trên nút compact "Use this" khi đang lướt; nút "Use This Style" (.fuse) ở trạng thái đủ UI (lúc mở feed, và sau khi chạm hiện lại) không có (getComputedStyle ::after = none).',go:gj('Generate video','Template feed'),a:[{sel:'.fuse'}]},
+ {id:'A29',v:'a',ev:'PM đã sửa 01/12/2026 (anh Thiện): cả "Use This Style" (.fuse) và "Use this" (compact) có viền chạy sáng mạnh hơn (2 vệt sáng, quay 1,5 s, viền 2,5 px) + hào quang thở 1,8 s, cỡ bằng badge JOIN NOW (cao 28, chữ 15/600). flow.css .pmglow, .pmcta. Bản Long: viền mờ chỉ ở nút compact, nút cao 50.',go:gj('Generate video','Template feed'),a:[{sel:'.fuse'}]},
  {id:'A30',v:'a',ev:'Feed: Back + JOIN NOW / số coin; tên mẫu hiện ở tiêu đề khi lướt.',go:gj('Generate video','Template feed'),a:[{sel:'.tb'}]},
  {id:'A31',v:'f',req:'REQ-17, REQ-74',ev:'ĐÃ SỬA trong nhánh này: bỏ badge giây ở card Gallery và nhãn "0:03 / 0:08" ở viewer (gallery.js). Short / Long đã có ở settings.',go:gj('Gallery','Video'),a:[{sel:'.mcard'}]},
  {id:'A32',v:'a',ev:'Đã đúng: lúc lướt tên và giá ẩn; chạm video thì hiện lại đủ thông tin (xem A28).',go:feedSwiped,a:[{sel:'.compact'}]},
