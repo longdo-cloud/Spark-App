@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-01 (chiều) · PM: bỏ nút hạ ở Create, hiện lại ✕
+- Anh Thiện 01/12/2026: bỏ nút hạ (chevron) và vuốt xuống ở màn Create; hiện lại nút ✕ góc trên (closeCreate). Giữ dòng giá dưới nút Create. Đã bấm thật ✕ → về feed, 0 lỗi console.
+
 ## 2026-12-01 (chiều) · PM: đồng bộ coin S ở mọi chỗ
 - Anh Thiện 01/12/2026 "đồng bộ hết". Coin lớn 600×600 img/coin_s_big.png (cùng mẫu A): BIGCOIN (Refill quay 3D, Top-up Spotlight, Receipt), mask glare (profile.css), hình trang trí trên thẻ Credits (thay img/credit_star.webp, cả Guest và Pro). Icon trang và apple-touch-icon (shell.html) dùng img/coin_s.png. Ảnh cũ của Long giữ nguyên trong img/. Đã chụp Guest, Pro, Refill, Top-up, Receipt, Coin history: 0 lỗi console.
 
