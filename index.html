@@ -2102,6 +2102,20 @@ panel.addEventListener('change', e => { const id = e.target.dataset.id; if (!id)
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) panel.hidden = true; });
 renderBar(); burst(1200);
 window.PM = { ITEMS, FLOWS, run, layout, find: (a) => { const pr = phone.getBoundingClientRect(); return find(a, pr, (pr.width / phone.offsetWidth) || 1); }, on: () => on };
+/* PM 03/12/2026: state jumps for the Prototype Explainer (States list). Called as run steps from docs/v3/portal/polish-map.json.
+   Each one sets the app's own state and re-renders; none edits Long's markup. */
+window.PMJ = {
+  /* Create: put a photo in the first slot with the given check state, without the 1.6 s auto check of cropSave. kind: 'checking' | 'ok' | 'bad' */
+  check(kind) {
+    const c = stack[stack.length - 1]; const st = c && c.el && SETUP[c.el.dataset.key]; if (!st || c.name !== 'create') return false;
+    st.slot = 0; st.photos[0] = st.photos[0] || (isTool(st) ? 'selfie1' : SELFIE); st.check[0] = kind; refreshCreate(); return true;
+  },
+  /* Feed: scroll to the last template (the feed just stops there, REQ-98). */
+  feedEnd() {
+    const c = stack[stack.length - 1]; const sc = c && c.el && c.el.querySelector('.feedsc'); if (!sc) return false;
+    sc.scrollTop = sc.scrollHeight; return true;
+  }
+};
 })();
 </script>
 </body></html>
