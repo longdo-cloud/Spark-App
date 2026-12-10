@@ -2,7 +2,7 @@
 const BIGCOIN = 'img/bigcoin.png';
 /* Coin with Figma motion: 'spin' = Refill credits (Coin Spin 3s loop: rotateY 360°, rotateX 0→28°→0, glare sweeps); 'glare' = Gift · Claim offer Option 1 (glare 2.4s loop) */
 const coinFx = (w, mode, style = '') => `<div class="coinfx ${mode}" style="width:${w}px;height:${w}px;${style}"><div class="cf-tilt"><div class="cf-in">${Array.from({ length: 13 }, (_, k) => `<img class="cf-edge" src="${BIGCOIN}" alt="" style="transform:translateZ(${-(k + 1) * w / 282}px)">`).join('')}<img class="cf-back" src="${BIGCOIN}" alt="" style="transform:translateZ(${-14 * w / 282}px) rotateY(180deg)"><img class="cf-face" src="${BIGCOIN}" alt=""><i class="cf-glare"><b></b></i></div></div></div>`;
-const PRO = { used: 3190, total: 4000, weekly: 9, reset: 'Dec 16, 2026' };
+/* PM 10/12/2026 (REQ-135, REQ-134): Pro card = plan name, plan coins used this period, reset date, Get more coins, one pack hint. The only limit is the number of coins. */
 const fmt = n => n.toLocaleString('en-US');
 const chevR = `<span class="r">${ic('chev')}</span>`;
 const valR = v => `<span class="r">${v} ${ic('chev')}</span>`;
@@ -11,7 +11,7 @@ function creditsCard() {
   const bg = `background:radial-gradient(70% 60% at 90% 0%,rgba(190,180,230,.45),transparent 70%),radial-gradient(80% 70% at 10% 100%,rgba(120,80,200,.45),transparent 70%),linear-gradient(160deg,#2b2638,#1c1828 60%,#2a1f45)`;
   const stars = [[300, 30], [250, 70], [60, 110], [330, 120], [190, 20]].map(([x, y]) => `<i style="position:absolute;left:${x}px;top:${y}px;width:2px;height:2px;border-radius:1px;background:rgba(255,255,255,.7)"></i>`).join('');
   if (S.pro) {
-    const pct = 76;
+    const pct = Math.round(S.planUsed / S.planTotal * 100);
     // Figma 1222:117552 · Sheet · Credits (Pro): #1c1c1f 92% + violet radial, pearl glows, star art exported from Figma (img/credit_star.webp)
     const sp = [[301, 30], [251, 70], [61, 110], [331, 120], [191, 20], [105, 167], [61, 202], [9, 158]].map(([x, y]) => `<i style="position:absolute;left:${x}px;top:${y}px;width:2px;height:2px;border-radius:1px;background:rgba(255,255,255,.5)"></i>`).join('');
     return `<div style="position:relative;margin:20px 3px 0;border-radius:28px;padding:25px 21px 25px;background:radial-gradient(85% 75% at 12% 92%,rgba(140,77,242,.35),rgba(140,77,242,0) 100%),rgba(28,28,31,.92);-webkit-backdrop-filter:blur(40px);backdrop-filter:blur(40px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)">
@@ -19,22 +19,24 @@ function creditsCard() {
         <i style="position:absolute;left:-69px;top:-90px;width:240px;height:120px;border-radius:50%;background:rgba(239,203,234,.45);filter:blur(72px)"></i>
         <i style="position:absolute;left:61px;top:-100px;width:200px;height:110px;border-radius:50%;background:rgba(205,239,218,.28);filter:blur(72px)"></i>
         ${sp}<img src="img/credit_star.webp" alt="" class="credstar" style="position:absolute;left:201px;top:-21px;width:185px;height:185px;opacity:.85;mix-blend-mode:lighten;-webkit-mask:linear-gradient(#000 38%,rgba(0,0,0,.35) 62%,transparent 88%);mask:linear-gradient(#000 38%,rgba(0,0,0,.35) 62%,transparent 88%)"></div>
-      <div style="position:relative;font-size:20px;line-height:25px;font-weight:600">Credits</div><div style="position:relative;font-size:13px;line-height:18px;color:rgba(255,255,255,.6);margin-top:4px;white-space:nowrap">You’re on an active <b style="color:#fff;font-weight:600">Spark Pro</b> plan.<br>Credits renew monthly.</div>
-      <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px;line-height:18px"><span>Current session</span><b style="font-weight:600">${pct}% used</b></div>
-      <div style="display:flex;align-items:center;gap:8px;margin-top:12px;height:41px"><img src="img/coin.png" style="width:40px;height:40px" alt=""><span style="font-size:34px;font-weight:700;letter-spacing:-.4px">${fmt(PRO.used)}</span><span style="margin-left:auto;font-size:17px;color:rgba(255,255,255,.6)">${fmt(PRO.total)}</span></div>
-      <div style="height:8px;border-radius:4px;background:rgba(120,120,128,.32);margin-top:12px;overflow:hidden"><i style="display:block;height:100%;width:68%;border-radius:4px;background:linear-gradient(90deg,#efcbea,#cecbf4,#cdefda,#f6f3cb)"></i></div>
-      <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px;line-height:18px;color:rgba(255,255,255,.6)"><span>Weekly limits</span><span>Resets</span></div>
-      <div style="display:flex;justify-content:space-between;font-size:15px;line-height:20px;font-weight:600"><span>${PRO.weekly}% used</span><span>${PRO.reset}</span></div>
+      <div style="position:relative;font-size:20px;line-height:25px;font-weight:600">Coins</div><div style="position:relative;font-size:13px;line-height:18px;color:rgba(255,255,255,.6);margin-top:4px;white-space:nowrap">You’re on the <b style="color:#fff;font-weight:600">${S.plan}</b> plan.<br>Plan coins reset each ${PLANS[S.plan].per}.</div>
+      <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px;line-height:18px"><span>Plan coins used this ${PLANS[S.plan].per}</span><b style="font-weight:600">${pct}% used</b></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:12px;height:41px"><img src="img/coin.png" style="width:40px;height:40px" alt=""><span style="font-size:34px;font-weight:700;letter-spacing:-.4px">${fmt(S.planUsed)}</span><span style="margin-left:auto;font-size:17px;color:rgba(255,255,255,.6)">of ${fmt(S.planTotal)}</span></div>
+      <div style="height:8px;border-radius:4px;background:rgba(120,120,128,.32);margin-top:12px;overflow:hidden"><i style="display:block;height:100%;width:${pct}%;border-radius:4px;background:linear-gradient(90deg,#efcbea,#cecbf4,#cdefda,#f6f3cb)"></i></div>
+      <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px;line-height:18px;color:rgba(255,255,255,.6)"><span>Balance</span><span>Resets</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:15px;line-height:20px;font-weight:600"><span>${fmt(S.coins)} coins</span><span>${S.planReset}</span></div>
       <button class="btn glass pastel" style="height:46px;margin-top:24px;font-weight:600" data-act="coins">${ic('plus')} Get more coins</button>
-      <div style="text-align:center;font-size:13px;line-height:18px;color:rgba(255,255,255,.6);margin-top:12px">8,000 credits for $49.99</div><button style="display:block;margin:4px auto 0;text-decoration:underline;font-size:13px;font-weight:600" data-act="coins">See all options</button></div>`;
+      <div style="text-align:center;font-size:13px;line-height:18px;color:rgba(255,255,255,.6);margin-top:12px">${fmt(PACKS[1][0] + PACKS[1][1])} coins for $${PACKS[1][2]}</div><button style="display:block;margin:4px auto 0;text-decoration:underline;font-size:13px;font-weight:600" data-act="coins">See all options</button></div>`;
   }
-  const c = S.coins; const low = c > 0 && c < 120;
-  const sub = c === 0 ? 'You\'re out of coins. Go Pro with 4,000 coins refill every month.' : low ? 'Running low. Go Pro with 4,000 coins refill every month.' : 'You\'re on the Free plan.<br>Go Pro for 4,000 credits/month';
-  const hint = c === 0 ? 'Go Pro for 4,000 coins a month — about 8 videos or 50 photos.' : low ? 'Only enough for 2 photos. Videos need more coins.' : 'Enough for about 1 video or 6 photos';
+  const c = S.coins; const low = c > 0 && c < LOW_COINS; const wk = PLANS.Weekly.coins;
+  /* REQ-134: the sentence follows the balance (some / running low under 100 / out); the coin count and period come from the plan the Paywall pre-selects (Weekly, 1,000) */
+  const sub = c === 0 ? `You're out of coins. Go Pro for ${fmt(wk)} coins every week.` : low ? `Running low. Go Pro for ${fmt(wk)} coins every week.` : `Go Pro for ${fmt(wk)} coins every week.`;
+  const ph = Math.floor(c / COIN_PRICE.photo), vd = Math.floor(c / COIN_PRICE.short);
+  const hint = c === 0 ? `${fmt(wk)} coins a week is about ${Math.floor(wk / COIN_PRICE.short)} videos or ${Math.floor(wk / COIN_PRICE.photo)} photos.` : low ? (ph ? `Only enough for ${ph} photo${ph > 1 ? 's' : ''}. Videos need more coins.` : 'Not enough for a photo yet.') : `Enough for about ${vd} video${vd > 1 ? 's' : ''} or ${ph} photos`;
   return `<div style="position:relative;margin:24px 1px 0;border-radius:28px;padding:21px 21px 21px;${bg};box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)">
     <div style="position:absolute;inset:0;border-radius:28px;overflow:hidden;pointer-events:none">${stars}</div>
     <img src="${BIGCOIN}" alt="" style="position:absolute;left:217px;top:-24px;width:137px;height:137px">
-    <div style="position:relative;font-size:20px;line-height:25px;font-weight:600">Credits</div><div style="position:relative;font-size:13px;line-height:18px;color:rgba(255,255,255,.6);margin-top:4px;width:194px">${sub}</div>
+    <div style="position:relative;font-size:20px;line-height:25px;font-weight:600">Coins</div><div style="position:relative;font-size:13px;line-height:18px;color:rgba(255,255,255,.6);margin-top:4px;width:194px">${sub}</div>
     <div style="margin-top:12px;display:flex;align-items:baseline;gap:4px;height:41px"><span style="font-size:34px;line-height:41px;font-weight:700">${fmt(c)}</span><span style="font-size:15px;color:rgba(255,255,255,.7)">coins</span></div>
     <div style="font-size:15px;line-height:20px;font-style:italic;color:rgba(255,255,255,.85);margin-top:8px">${hint}</div>
     <button class="btn glass pastel" style="height:46px;margin-top:36px;font-weight:600" data-act="paywall">${ic('sparkles')} Go Pro</button></div>`;
@@ -73,20 +75,21 @@ ACT.signIn = () => sheet({
 ACT.doSignIn = () => { closeSheet(); S.signedIn = true; setTimeout(() => { rerender(); toast(`Signed in as ${S.profile.name}`); }, 300); };
 
 /* Coin history (03 / 03a) */
-const HIST = [['TODAY', [['Neon Corridor', 'Video', '11:42 AM', -120, '3188779628'], ['Coin pack · 2000', 'Purchase', '8:05 PM', 2000, 'cart'], ['Renew · Monthly Plan', 'Renew', '8:05 PM', 500, 'retry'], ['Lavender Birthday', 'Image', '10:15 AM', -40, '0e4cddc53b'], ['Color Change', 'Photo', '9:03 AM', -30, '8495a865f8']]],
-['NOV 24, 2026', [['Neon Corridor', 'Video', '11:42 AM', -120, '3188779628'], ['Refund · Failed render', 'Photo', '8:05 PM', 40, 'refund']]]];
+/* PM 10/12 (REQ-57): sample lines; renew lines only for people with a plan; a guest sees the lines of this device (gift, spend, packs) */
+const HIST = [['TODAY', [['Neon Corridor', 'Video', '11:42 AM', -100, '3188779628'], ['Coin pack · 750 + 50 bonus', 'Purchase', '8:05 PM', 800, 'cart'], ['Renew · Weekly plan', 'Renew', '8:05 PM', 1000, 'retry', 'pro'], ['Lavender Birthday', 'Image', '10:15 AM', -30, '0e4cddc53b'], ['Color Change', 'Photo', '9:03 AM', -30, '8495a865f8']]],
+['NOV 24, 2026', [['Neon Corridor', 'Video', '11:42 AM', -100, '3188779628'], ['Refund · Failed render', 'Photo', '8:05 PM', 30, 'refund']]]];
 SCREENS.coinHistory = ({ filter = 'All' } = {}) => {
-  const empty = !S.signedIn || (!S.pro && S.coins === 480 && !S.spent);
+  const empty = S.histEmpty && !S.pro && !S.spent; /* PM 10/12 (REQ-57): a guest sees the history of this device; only a device with no activity yet is empty */
   const row = ([n, k, t, d, im]) => { const isImg = /^[0-9a-f]{10}$/.test(im);
     return `<div style="height:84px;display:flex;align-items:center;gap:12px;padding:0 16px 0 12px;position:relative">${isImg ? `<span style="width:44px;height:60px;border-radius:8px;overflow:hidden;flex:none"><img src="${IMG(im)}" style="width:100%;height:100%;object-fit:cover" alt=""></span>` : `<span style="width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,.09);flex:none;display:flex;align-items:center;justify-content:center;color:var(--lime);font-size:19px">${ic(im)}</span>`}
     <span style="flex:1;min-width:0"><span style="display:block;font-size:17px;line-height:22px;font-weight:600">${n}</span><span style="font-size:13px;line-height:18px;color:rgba(255,255,255,.6)">${k} | ${t}</span></span><span style="display:flex;align-items:center;gap:4px;font-size:17px;font-weight:600;color:${d > 0 ? 'var(--green)' : '#fff'}">${d > 0 ? '+' + d : '−' + Math.abs(d)}<img src="img/coin.png" style="width:24px;height:24px" alt=""></span></div>`; };
-  const list = HIST.map(([h, items]) => { const f = items.filter(i => filter === 'All' || (filter === 'Spent' ? i[3] < 0 : i[3] > 0)); return f.length ? `<div style="margin-top:20px;font-size:13px;line-height:18px;font-weight:600;color:rgba(255,255,255,.6)">${h}</div><div style="margin-top:12px;border-radius:20px;background:rgba(255,255,255,.09);overflow:hidden">${f.map(row).join('<div style="height:1px;margin:0 16px 0 12px;background:rgba(255,255,255,.08)"></div>')}</div>` : ''; }).join('');
+  const list = HIST.map(([h, items]) => { const f = items.filter(i => (!i[5] || S.pro) && (filter === 'All' || (filter === 'Spent' ? i[3] < 0 : i[3] > 0))); return f.length ? `<div style="margin-top:20px;font-size:13px;line-height:18px;font-weight:600;color:rgba(255,255,255,.6)">${h}</div><div style="margin-top:12px;border-radius:20px;background:rgba(255,255,255,.09);overflow:hidden">${f.map(row).join('<div style="height:1px;margin:0 16px 0 12px;background:rgba(255,255,255,.08)"></div>')}</div>` : ''; }).join('');
   const body = empty ? `<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:96px 24px 0"><img src="img/ee471ee025.jpg" style="width:120px;height:120px;mix-blend-mode:screen" alt=""><div class="t3" style="margin-top:8px">No activity yet</div><div class="sh n5">Coins you use or add will show up here. Start creating and they’ll appear in this list.</div><button class="btn glass prom m" style="width:auto;padding:0 24px;margin-top:16px" data-act="startCreating">Start creating</button></div>`
     : `${S.pro ? `<div style="border-radius:28px;padding:20px;background:radial-gradient(90% 80% at 85% 10%,rgba(120,90,200,.55),transparent 60%),linear-gradient(160deg,#2a2440,#191626 70%)">
-        <div class="fns" style="display:flex;justify-content:space-between"><span style="color:rgba(255,255,255,.7)">Current session</span><b>76% used</b></div>
-        <div style="display:flex;align-items:center;gap:8px;margin-top:8px"><img src="img/coin.png" style="width:32px;height:32px" alt=""><span style="font-size:34px;font-weight:800">3,190</span><span class="sh n5" style="margin-left:auto">4,000</span></div>
-        <div style="height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:10px"><i style="display:block;height:100%;width:76%;border-radius:3px;background:linear-gradient(90deg,#efcbea,#cecbf4,#cdefda,#f6f3cb)"></i></div>
-        <div class="fns" style="display:flex;justify-content:space-between;margin-top:12px;color:rgba(255,255,255,.7)"><span>Weekly limits</span><span>Resets</span></div><div class="shs" style="display:flex;justify-content:space-between"><span>9% used</span><span>Dec 16, 2026</span></div>
+        <div class="fns" style="display:flex;justify-content:space-between"><span style="color:rgba(255,255,255,.7)">${S.plan} plan coins used</span><b>${Math.round(S.planUsed / S.planTotal * 100)}% used</b></div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:8px"><img src="img/coin.png" style="width:32px;height:32px" alt=""><span style="font-size:34px;font-weight:800">${fmt(S.planUsed)}</span><span class="sh n5" style="margin-left:auto">of ${fmt(S.planTotal)}</span></div>
+        <div style="height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:10px"><i style="display:block;height:100%;width:${Math.round(S.planUsed / S.planTotal * 100)}%;border-radius:3px;background:linear-gradient(90deg,#efcbea,#cecbf4,#cdefda,#f6f3cb)"></i></div>
+        <div class="fns" style="display:flex;justify-content:space-between;margin-top:12px;color:rgba(255,255,255,.7)"><span>Resets</span></div><div class="shs" style="display:flex;justify-content:space-between"><span>${S.planReset}</span></div>
         <button class="btn glass pastel" style="height:50px;margin-top:16px" data-act="coins">${ic('plus')} Get more coins</button></div>` : ''}
       <div class="seg" style="margin-top:20px;height:40px;padding:2px;gap:4px">${['All', 'Spent', 'Added'].map(f => `<button style="flex:1;height:36px;${f === filter ? 'background:#fff;color:#000;font-size:15px' : 'font-size:13.3px;color:#fff;font-weight:500'}" class="${f === filter ? 'on' : ''}" data-act="histF" data-v="${f}">${f}</button>`).join('')}</div>${list}`;
   return { html: `<div class="scroll"><div style="padding:124px 16px 48px">${body}</div></div><div class="abs" style="left:0;top:0;width:100%;height:120px;background:linear-gradient(#000 60%,transparent);pointer-events:none;z-index:29"></div><div class="tb">${backBtn()}<div class="ttl">Coin history</div></div>` };
@@ -153,26 +156,25 @@ ACT.switchAcc = () => sheet({
   <button class="btn glass" style="height:50px;margin-bottom:8px" data-act="signIn">${ic('plus')} Add account</button>`
 });
 ACT.otherAcc = () => { closeSheet(); toast('Switched to @linh.tr'); };
-ACT.signOut = () => alertBox({ title: 'Sign out of Spark?', msg: 'Your creations stay safe in your account. Sign in again any time to see them.', acts: [{ t: 'Sign out', cls: 'des', fn: () => { S.signedIn = false; S.pro = false; back(); setTimeout(() => toast('Signed out', { icon: '' }), 450); } }, { t: 'Cancel' }] });
+ACT.signOut = () => alertBox({ title: 'Sign out of Spark?', msg: 'This device goes back to guest mode. You can’t use your plan or your account’s coins until you sign in again. Your creations stay safe in your account.', acts: [{ t: 'Sign out', cls: 'des', fn: () => { S.signedIn = false; S.pro = false; back(); setTimeout(() => toast('Signed out', { icon: '' }), 450); } }, { t: 'Cancel' }] });
 
-/* Refill credits (05) */
-const PACKS = [[250, 25, '5.99', '≈ 10 images or 3 videos'], [500, 50, '11.99', '≈ 20 images or 6 videos'], [1000, 100, '23.99', '≈ 40 images or 12 videos', 1], [2500, 250, '59.99', '≈ 100 images or 31 videos'], [5000, 500, '119.99', '≈ 200 images or 62 videos']];
+/* Refill coins (05) — PACKS and approxOf live in core.js (PM 10/12: $4.99 400, $9.99 750+50 Popular, $19.99 1,500+150) */
 function raysBg() { return `<div class="abs" style="left:0;top:0;width:100%;height:560px;background:radial-gradient(60% 45% at 50% 34%,rgba(126,87,214,.75),transparent 70%),repeating-conic-gradient(from 0deg at 50% 30%,rgba(255,255,255,.05) 0 4deg,transparent 4deg 12deg),linear-gradient(180deg,#5b6b70 0%,#2b2440 40%,#000 100%);-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)"></div>`; }
-SCREENS.refill = ({ sel = 2 } = {}) => ({
+SCREENS.refill = ({ sel = 1 } = {}) => ({
   html: `<div class="scroll">${raysBg()}<div style="position:relative;padding:92px 16px 40px;display:flex;flex-direction:column;align-items:center">
     ${coinFx(282, 'cspin', 'margin:0 auto')}
-    <div class="sh" style="color:rgba(255,255,255,.7);margin-top:24px">My current credits</div><div style="font-size:34px;font-weight:800;margin-top:4px">${fmt(S.coins)}</div>
-    <div style="width:100%;display:flex;flex-direction:column;gap:12px;margin-top:24px">${PACKS.map(([c, b, p, d, pop], i) => `<button class="press" data-act="pack" data-i="${i}" style="height:64px;border-radius:20px;background:rgba(28,28,30,.9);display:flex;align-items:center;gap:12px;padding:0 16px;text-align:left;${i === sel ? 'box-shadow:inset 0 0 0 1.5px #e9f3c6,0 0 0 1px rgba(205,239,218,.35)' : ''}">
-      <span class="cbx ${i === sel ? 'on' : ''}" style="${i === sel ? 'background:#fff' : ''}">${ic('check')}</span><span style="flex:1"><span style="font-size:17px;font-weight:600">${fmt(c)} <span style="color:var(--lime)">+${b}</span>${pop ? ' <span class="pill" style="height:18px;font-size:11px;background:linear-gradient(90deg,#efcbea,#cdefda);color:#000;vertical-align:2px">Popular</span>' : ''}</span><span class="fns n5" style="display:block">${d}</span></span><span style="font-size:17px;font-weight:700">$${p}</span></button>`).join('')}</div>
+    <div class="sh" style="color:rgba(255,255,255,.7);margin-top:24px">My current coins</div><div style="font-size:34px;font-weight:800;margin-top:4px">${fmt(S.coins)}</div>
+    <div style="width:100%;display:flex;flex-direction:column;gap:12px;margin-top:24px">${PACKS.map(([c, b, p, pop], i) => `<button class="press" data-act="pack" data-i="${i}" style="height:64px;border-radius:20px;background:rgba(28,28,30,.9);display:flex;align-items:center;gap:12px;padding:0 16px;text-align:left;${i === sel ? 'box-shadow:inset 0 0 0 1.5px #e9f3c6,0 0 0 1px rgba(205,239,218,.35)' : ''}">
+      <span class="cbx ${i === sel ? 'on' : ''}" style="${i === sel ? 'background:#fff' : ''}">${ic('check')}</span><span style="flex:1"><span style="font-size:17px;font-weight:600">${fmt(c)}${b ? ` <span style="color:var(--lime)">+${b}</span>` : ''}${pop ? ' <span class="pill" style="height:18px;font-size:11px;background:linear-gradient(90deg,#efcbea,#cdefda);color:#000;vertical-align:2px">Popular</span>' : ''}</span><span class="fns n5" style="display:block">${approxOf(c + b)}</span></span><span style="font-size:17px;font-weight:700">$${p}</span></button>`).join('')}</div>
     <button class="btn glass pastel" style="margin-top:24px;height:50px" data-act="buyPack">Continue</button>
-    <div class="fns n5" style="margin-top:12px">Credits valid for 1 year · <u>Privacy Policy</u></div></div></div>
+    <div class="fns n5" style="margin-top:12px">Coin packs never expire · <u>Privacy Policy</u></div></div></div>
     <div class="tb">${backBtn()}</div>`
 });
 ACT.pack = el => { stack[stack.length - 1].args.sel = +el.dataset.i; rerender(); };
-ACT.buyPack = () => { const [c, b] = PACKS[stack[stack.length - 1].args.sel ?? 2]; const add = c + b; S.coins += add; S.spent = true; replace('topup', { add, c, b }, 'fade'); };
+ACT.buyPack = () => { const [c, b, p] = PACKS[stack[stack.length - 1].args.sel ?? 1]; const add = c + b; S.coins += add; S.spent = true; S.histEmpty = false; replace('topup', { add, c, b, paid: '$' + p }, 'fade'); };
 
 /* Top-up success (06b) */
-SCREENS.topup = ({ add = 1100, c = 1000, b = 100 }) => ({ // Figma 1367:18953 · Gift · Claim offer · Option 1 – Spotlight
+SCREENS.topup = ({ add = 800, c = 750, b = 50 }) => ({ // Figma 1367:18953 · Gift · Claim offer · Option 1 – Spotlight
   html: `<div class="abs" style="left:-16px;top:-2px;width:583px;height:576px;border-radius:50%;background:radial-gradient(closest-side,rgba(162,127,224,.9),rgba(74,47,134,.6) 55%,transparent);filter:blur(50px)"></div>
   <div class="abs" style="left:-60px;top:-120px;width:520px;height:420px;border-radius:50%;background:rgba(189,168,250,.28);filter:blur(120px)"></div>
   <div class="abs" style="left:-160px;top:420px;width:360px;height:360px;border-radius:50%;background:rgba(242,184,229,.16);filter:blur(120px)"></div>
@@ -183,15 +185,14 @@ SCREENS.topup = ({ add = 1100, c = 1000, b = 100 }) => ({ // Figma 1367:18953 ·
   <div class="abs ctr" style="left:16px;right:16px;top:442px">
     <div style="font-size:17px;line-height:22px;color:rgba(255,255,255,.62)">Purchase complete</div>
     <div style="font-size:34px;line-height:41px;font-weight:700;margin-top:8px">+${fmt(add)} coins</div>
-    <div style="font-size:17px;line-height:22px;font-weight:600;color:rgba(255,255,255,.9);margin-top:8px">${fmt(c)} coins + ${b} coins bonus</div>
-    <div style="font-size:17px;line-height:22px;color:#999;margin-top:24px">Balance: ${S.coins} credits</div>
-    <div style="font-size:17px;line-height:22px;color:#999;margin-top:4px">Valid until 26 Nov, 2027</div></div>
+    <div style="font-size:17px;line-height:22px;font-weight:600;color:rgba(255,255,255,.9);margin-top:8px">${b ? `${fmt(c)} coins + ${b} coins bonus` : `${fmt(c)} coins`}</div>
+    <div style="font-size:17px;line-height:22px;color:#999;margin-top:24px">Balance: ${fmt(S.coins)} coins</div></div>
   <div class="abs" style="left:16px;right:16px;top:720px;display:flex;flex-direction:column;gap:12px"><button class="btn glass pastel" style="height:54px;font-weight:600" data-act="continueCreating">Continue creating</button>
-  <button class="btn glass" style="height:54px;font-weight:600" data-act="histFromTopup">View credit history</button></div>`,
+  <button class="btn glass" style="height:54px;font-weight:600" data-act="histFromTopup">View coin history</button></div>`,
   mount() { burst(); }
 });
 /* Gift · Claim offer · Option 2 – Receipt — Figma 1402:19364 */
-SCREENS.topup2 = ({ add = 1100, c = 1000, b = 100, paid = '$23.99' }) => ({
+SCREENS.topup2 = ({ add = 800, c = 750, b = 50, paid = '$9.99' }) => ({
   html: `<div class="abs" style="left:-80px;top:-100px;width:560px;height:460px;border-radius:50%;background:rgba(189,168,250,.3);filter:blur(120px)"></div>
   <div class="abs" style="left:220px;top:300px;width:300px;height:300px;border-radius:50%;background:rgba(184,242,214,.12);filter:blur(120px)"></div>
   <div class="abs" style="left:-140px;top:260px;width:300px;height:300px;border-radius:50%;background:rgba(242,184,229,.14);filter:blur(120px)"></div>
@@ -202,12 +203,11 @@ SCREENS.topup2 = ({ add = 1100, c = 1000, b = 100, paid = '$23.99' }) => ({
   <div class="abs ctr" style="left:16px;right:16px;top:344px"><div style="font-size:15px;line-height:20px;font-weight:600;color:rgba(235,235,245,.7)">Purchase complete</div>
     <div style="font-size:56px;line-height:62px;font-weight:700;margin-top:4px">+${fmt(add)}</div><div style="font-size:17px;line-height:22px;font-weight:600;margin-top:4px">coins added to your wallet</div></div>
   <div class="abs" style="left:16px;right:16px;top:476px;border-radius:20px;background:#1c1c1e;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);padding:7px 17px">
-    ${[['Coin pack', `${fmt(c)} coins`], ['Bonus', `<span style="color:var(--lime)">+${b} coins</span>`], ['Paid', paid]].map(([l, v]) => `<div style="height:42px;display:flex;align-items:center;justify-content:space-between;font-size:15px"><span style="color:rgba(235,235,245,.7)">${l}</span><span>${v}</span></div>`).join('')}
+    ${[['Coin pack', `${fmt(c)} coins`], ...(b ? [['Bonus', `<span style="color:var(--lime)">+${b} coins</span>`]] : []), ['Paid', paid]].map(([l, v]) => `<div style="height:42px;display:flex;align-items:center;justify-content:space-between;font-size:15px"><span style="color:rgba(235,235,245,.7)">${l}</span><span>${v}</span></div>`).join('')}
     <div style="height:1px;background:rgba(255,255,255,.09)"></div>
-    <div style="height:42px;display:flex;align-items:center;justify-content:space-between;font-size:15px"><span style="color:rgba(235,235,245,.7)">New balance</span><span style="display:flex;align-items:center;gap:6px;font-size:17px;font-weight:600">${fmt(S.coins)}<img src="img/coin.png" style="width:18px;height:18px" alt=""></span></div>
-    <div style="height:42px;display:flex;align-items:center;justify-content:space-between;font-size:15px"><span style="color:rgba(235,235,245,.7)">Valid until</span><span>Nov 26, 2027</span></div></div>
+    <div style="height:42px;display:flex;align-items:center;justify-content:space-between;font-size:15px"><span style="color:rgba(235,235,245,.7)">New balance</span><span style="display:flex;align-items:center;gap:6px;font-size:17px;font-weight:600">${fmt(S.coins)}<img src="img/coin.png" style="width:18px;height:18px" alt=""></span></div></div>
   <div class="abs" style="left:16px;right:16px;top:720px;display:flex;flex-direction:column;gap:12px"><button class="btn glass pastel" style="height:54px;font-weight:600" data-act="continueCreating">Continue creating</button>
-  <button class="btn glass" style="height:54px;font-weight:600" data-act="histFromTopup">View credit history</button></div>`,
+  <button class="btn glass" style="height:54px;font-weight:600" data-act="histFromTopup">View coin history</button></div>`,
   mount() { burst(); }
 });
 /* Reward / Gift received — Figma 1222:115339 (over the Tools tab) */
@@ -216,38 +216,52 @@ function giftReceived() {
   d.innerHTML = `<div style="position:relative;width:338px;height:501px;border-radius:32px;background:#131417;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);overflow:hidden;animation:pop .35s var(--ease) both">
     <div class="abs" style="left:-51px;top:-57px;width:440px;height:440px;border-radius:50%;background:radial-gradient(closest-side,rgba(237,237,237,.22),transparent);"></div>
     <div class="abs" style="left:24px;right:24px;top:196px;text-align:center"><div style="font-size:22px;line-height:28px;font-weight:700">Your gift has arrived!</div>
-      <div style="font-size:13px;line-height:18px;color:#c4c6cb;margin-top:8px">Thanks for joining Spark. Try any AI tool — Hairstyle, Hair Color, Face Slim and more.</div>
-      <div style="height:78px;border-radius:20px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12);margin-top:24px;display:flex;align-items:center;justify-content:center;gap:10px"><img src="img/coin.png" style="width:40px;height:40px" alt=""><span style="font-size:34px;line-height:41px;font-weight:700">+480</span><span style="font-size:17px;color:rgba(235,235,245,.7);margin-top:8px">coins</span></div>
-      <button class="btn" style="margin-top:24px;height:52px;background:linear-gradient(90deg,#efcbea,#cecbf4 38%,#cdefda 72%,#f6f3cb);color:#0b0e0e;font-weight:600" data-x="claim">Claim 480 credits</button>
-      <div style="font-size:13px;color:#979aa2;margin-top:12px">Credits never expire</div></div></div>`;
-  d.querySelector('[data-x=claim]').onclick = () => { d.remove(); S.coins += 480; toast('480 credits added'); };
+      <div style="font-size:13px;line-height:18px;color:#c4c6cb;margin-top:8px">Thanks for joining Spark. Try Hairstyle and other AI tools, or make your first video or photo.</div>
+      <div style="height:78px;border-radius:20px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12);margin-top:24px;display:flex;align-items:center;justify-content:center;gap:10px"><img src="img/coin.png" style="width:40px;height:40px" alt=""><span style="font-size:34px;line-height:41px;font-weight:700">+${NEW_GIFT}</span><span style="font-size:17px;color:rgba(235,235,245,.7);margin-top:8px">coins</span></div>
+      <button class="btn" style="margin-top:24px;height:52px;background:linear-gradient(90deg,#efcbea,#cecbf4 38%,#cdefda 72%,#f6f3cb);color:#0b0e0e;font-weight:600" data-x="claim">Claim ${NEW_GIFT} coins</button>
+      <div style="font-size:13px;color:#979aa2;margin-top:12px">Coins never expire</div></div></div>`;
+  d.querySelector('[data-x=claim]').onclick = () => { d.remove(); S.coins += NEW_GIFT; toast(`${NEW_GIFT} coins added`); };
   p.appendChild(d);
 }
 function burst() { const p = $phone(); for (let i = 0; i < 26; i++) { const s = document.createElement('i'); s.className = 'confetti'; s.style.cssText = `left:${50 + (Math.random() - .5) * 20}%;top:30%;--dx:${(Math.random() - .5) * 360}px;--dy:${-80 - Math.random() * 260}px;background:${['#efcbea', '#cecbf4', '#cdefda', '#f6f3cb', '#f0fe65'][i % 5]};animation-delay:${Math.random() * .2}s`; p.appendChild(s); setTimeout(() => s.remove(), 1800); } }
 ACT.continueCreating = () => { const i = stack.findIndex(s => s.name === 'create'); if (i >= 0) back(stack.length - 1 - i); else back(); };
 ACT.histFromTopup = () => { S.signedIn = true; replace('coinHistory', {}); };
 
-/* Paywall */
-SCREENS.paywall = ({ sel = 1 } = {}) => ({
-  html: `<div class="abs ba" style="left:0;top:0;width:402px;height:520px;overflow:hidden">
+/* Paywall — PM 10/12/2026 (REQ-49, REQ-59, REQ-58, REQ-50): Weekly (first week $2.99, pre-selected) and Monthly; price line right above Claim offer (first week, renewal, how to cancel); footer with Terms of use. No Yearly, no monthly bonus coins, no discount badge. */
+SCREENS.paywall = ({ sel = 0 } = {}) => {
+  const W = PLANS.Weekly, M = PLANS.Monthly;
+  const plans = [['Weekly', `${fmt(W.coins)} coins per week`, W.price, `(${W.perWeek}/week)`, 'First week ' + W.firstPrice], ['Monthly', `${fmt(M.coins)} coins per month`, M.price, `($${(19.99 * 12 / 52).toFixed(2)}/week)`, '']];
+  const offer = sel === 0 ? `First week ${W.firstPrice} (${W.firstCoins} coins), then ${W.price} per week. Cancel anytime in App Store or Google Play settings.` : `${M.price} per month. Cancel anytime in App Store or Google Play settings.`;
+  return {
+  html: `<div class="abs ba" style="left:0;top:0;width:402px;height:500px;overflow:hidden">
     <img src="${IMG('4acd41b598')}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(1.4px) saturate(.7) contrast(.9)" alt="">
     <div class="baR" style="position:absolute;inset:0;clip-path:inset(0 0 0 50%)"><img src="${IMG('789eeedb44')}" style="width:100%;height:100%;object-fit:cover" alt=""></div>
     <div class="baL" style="position:absolute;top:0;bottom:0;left:50%;width:1px;background:rgba(255,255,255,.7)"><span class="circ xs glass" style="position:absolute;left:-18px;top:220px">${ic('lr')}</span></div>
     <span class="twk" style="left:300px;top:120px">✦</span><span class="twk" style="left:330px;top:170px;font-size:16px;animation-delay:.6s">✦</span><span class="twk" style="left:80px;top:300px;font-size:14px;animation-delay:1.1s">✦</span>
     <div class="abs" style="left:0;bottom:0;width:100%;height:220px;background:linear-gradient(transparent,#000)"></div></div>
   <div class="tb">${closeBtn()}</div>
-  <div class="abs" style="left:16px;right:16px;top:430px"><div class="t2">Smart Enhance</div><div class="shs" style="margin-top:4px">Restore Any Photo Instantly!</div><div class="fn n5" style="margin-top:2px">Blur, noise, bad lighting — fixed to 4K</div>
-    <div class="dots" style="margin-top:12px;gap:4px;display:flex"><i class="on" style="width:16px"></i><i></i><i></i><i></i><i></i></div></div>
-  <div class="abs" style="left:16px;right:16px;top:556px;display:flex;flex-direction:column;gap:12px">${[['Weekly', '4,000 coins per week', '$39.99', '($0.77/week)', ''], ['Weekly', '4,000 coins per week', '$39.99', '($0.77/week)', 'First Week 80% OFF']].map(([a, b, p, q, tag], i) => `<button class="press" data-act="plan" data-i="${i}" style="position:relative;height:64px;border-radius:20px;background:rgba(28,28,30,.95);display:flex;align-items:center;gap:12px;padding:0 16px;text-align:left;${i === sel ? 'box-shadow:inset 0 0 0 1.5px #fff' : ''}">
+  <div class="abs" style="left:16px;right:16px;top:394px"><div class="t2">Go Pro with Spark</div><div class="shs" style="margin-top:4px">Coins for videos, photos and tools</div>
+    <div class="dots" style="margin-top:10px;gap:4px;display:flex"><i class="on" style="width:16px"></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="abs" style="left:16px;right:16px;top:496px;display:flex;flex-direction:column;gap:12px">${plans.map(([a, b, p, q, tag], i) => `<button class="press" data-act="plan" data-i="${i}" style="position:relative;height:64px;border-radius:20px;background:rgba(28,28,30,.95);display:flex;align-items:center;gap:12px;padding:0 16px;text-align:left;${i === sel ? 'box-shadow:inset 0 0 0 1.5px #fff' : ''}">
     <span class="cbx ${i === sel ? 'on' : ''}" style="${i === sel ? 'background:#fff' : ''}">${ic('check')}</span><span style="flex:1"><span class="shs" style="display:block">${a}</span><span class="fns n5">${b}</span></span><span style="text-align:right"><span class="shs" style="display:block">${p}</span><span class="fns n5">${q}</span></span>
     ${tag ? `<span class="pill" style="position:absolute;right:12px;top:-10px;height:20px;font-size:11px;background:#fff;color:#000;font-weight:700">${tag}</span>` : ''}</button>`).join('')}</div>
-  <div class="abs" style="left:16px;right:16px;top:716px"><button class="btn glass pastel" style="height:50px" data-act="claim">Claim offer</button>
-    <div class="fns ctr" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:4px"><img src="img/coin.png" style="width:16px;height:16px" alt="">Get 100 bonus Credits/month · Valid up to 31 days while VIP is active</div>
-    <div class="ctr n6" style="font-size:10px;margin-top:6px">Contact Us · Privacy Policy · Restore Purchases</div></div>`,
+  <div class="abs" style="left:16px;right:16px;top:672px"><div class="fns ctr n5 payoffer" style="line-height:16px;height:32px;padding:0 4px">${offer}</div>
+    <button class="btn glass pastel" style="height:50px;margin-top:10px" data-act="claim">Claim offer</button>
+    <div class="fns ctr n5" style="margin-top:8px;line-height:16px">Plan coins reset each billing period; coin packs never expire.</div>
+    <div class="ctr n6" style="font-size:11px;margin-top:8px">${['Terms of use', 'Contact Us', 'Privacy Policy', 'Restore Purchases'].map(l => `<button data-act="payLink" data-v="${l}" style="font-size:11px;text-decoration:underline;color:inherit">${l}</button>`).join(' · ')}</div></div>`,
   mount(el) { const R = el.querySelector('.baR'), L = el.querySelector('.baL'); let t = 0, drag = false; const set = x => { R.style.clipPath = `inset(0 0 0 ${x}%)`; L.style.left = x + '%'; };
     const box = el.querySelector('.ba'); const mv = e => { if (!drag) return; const r = box.getBoundingClientRect(); set(Math.max(5, Math.min(95, ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) / r.width * 100))); };
     box.addEventListener('pointerdown', e => { drag = true; mv(e); }); addEventListener('pointermove', mv); addEventListener('pointerup', () => drag = false);
-    el._iv = setInterval(() => { if (drag || !el.isConnected) return; t += .03; set(50 + Math.sin(t) * 22); }, 30); }
-});
+    el._iv = setInterval(() => { if (drag || !el.isConnected || matchMedia('(prefers-reduced-motion: reduce)').matches) return; t += .03; set(50 + Math.sin(t) * 22); }, 30); }
+  };
+};
+ACT.payLink = el => toast(el.dataset.v === 'Contact Us' ? 'Opening email…' : el.dataset.v === 'Restore Purchases' ? 'Restore Purchases is not simulated in this build' : 'Opens in your browser', { icon: '' });
 ACT.plan = el => { stack[stack.length - 1].args.sel = +el.dataset.i; rerender(); };
-ACT.claim = () => { S.pro = true; S.signedIn = S.signedIn; S.coins += 4000; back(); setTimeout(() => toast('Welcome to Spark Pro', { icon: `<img src="img/crown.png" alt="" style="width:20px;height:20px">` }), 450); };
+/* PM 10/12 (REQ-132): after a purchase every screen that shows the plan (Coins card, Pro label, header badge) is rebuilt at once */
+function refreshStack() {
+  stack.forEach((s, i) => { if (i === stack.length - 1) return; if (s.name === 'create') s.args.fresh = false; const sc = s.el.querySelector('.scroll'); const top = sc ? sc.scrollTop : 0; const disp = s.el.style.display; const el = build(s.name, s.args); s.el.replaceWith(el); s.el = el; el.style.display = disp; mountEl(el); const sc2 = el.querySelector('.scroll'); if (sc2) sc2.scrollTop = top; });
+  rerender({ instant: true }); pauseOthers(stack[stack.length - 1].el);
+}
+ACT.claim = () => { const sel = stack[stack.length - 1].args.sel ?? 0; const name = sel === 0 ? 'Weekly' : 'Monthly'; const P = PLANS[name]; const add = sel === 0 ? P.firstCoins : P.coins;
+  S.pro = true; S.plan = name; S.planTotal = add; S.planUsed = 0; S.planReset = name === 'Weekly' ? 'Dec 17, 2026' : 'Jan 10, 2027'; S.coins += add; S.histEmpty = false;
+  back(); setTimeout(() => { refreshStack(); toast('Welcome to Spark Pro', { icon: `<img src="img/crown.png" alt="" style="width:20px;height:20px">` }); }, 450); };

@@ -53,6 +53,25 @@ const T = { // templates (video + photo)
   flash: { id: 'flash', name: '2000s Flashback', kind: 'photo', img: 'y2k_2', price: 100, cat: '2000s Vibe' },
   film: { id: 'film', name: 'Film Dream', kind: 'photo', img: 'y2k_3', price: 100, cat: '2000s Vibe' },
 };
+/* PM 10/12/2026 (PRD REQ-17, bảng giá pm-docs/prd/2026-12-07-confluence-mobile-v1/de-xuat-gia-coin.md): giá chỉ nhận 5/15/30/100/200.
+   Ảnh 30, công cụ 30, video Short 100, Long 200. Số mẫu: Dashboard đặt giá từng tổ hợp độ dài + âm thanh theo template; ở đây cosmic và pool
+   đắt hơn khi bật âm thanh (Short 100 → 200), các template còn lại giữ giá dù bật hay tắt âm thanh. */
+const COIN_PRICE = { photo: 30, tool: 30, short: 100, long: 200 };
+const NEW_GIFT = 60, LOW_COINS = 100;
+const SOUND_PRICED = new Set(['cosmic', 'pool']);
+function priceFor(t, dur = 'Short', sound = true) {
+  if (t.kind !== 'video') return t.tool ? COIN_PRICE.tool : COIN_PRICE.photo;
+  if (dur === 'Long') return COIN_PRICE.long;
+  return SOUND_PRICED.has(t.id) && sound ? COIN_PRICE.long : COIN_PRICE.short;
+}
+Object.values(T).forEach(t => { t.price = priceFor(t); });
+/* PM 10/12/2026 (PRD REQ-49, REQ-51; PM chốt 10/12): hai gói và ba coin pack */
+const PLANS = {
+  Weekly: { per: 'week', price: '$7.99', coins: 1000, perWeek: '$7.99', firstPrice: '$2.99', firstCoins: 370 },
+  Monthly: { per: 'month', price: '$19.99', coins: 2500, perWeek: '$4.61' },
+};
+const PACKS = [[400, 0, '4.99'], [750, 50, '9.99', 1], [1500, 150, '19.99']]; // [coin, thưởng, giá, Popular]
+const approxOf = n => `≈ ${Math.floor(n / COIN_PRICE.photo)} photos or ${Math.floor(n / COIN_PRICE.short)} videos`;
 const SELFIE = '93c32947a2';           // full-body selfie used in flows
 const SELFIE2 = '9f43c6d6b2';          // second photo
 const AVATAR = '2a4f3e6bef';
@@ -60,6 +79,7 @@ const AVATAR = '2a4f3e6bef';
 /* ---------- state ---------- */
 const S = {
   tab: 'video', galleryTab: 'video', signedIn: false, pro: false, coins: 480,
+  plan: 'Weekly', planUsed: 690, planTotal: 1000, planReset: 'Dec 17, 2026', checked: {}, histEmpty: true, feedSound: false,
   bookmarks: new Set(), collections: [
     { id: 'default', name: 'Default collection', items: ['neon', 'cosmic', 'lavender'], def: true },
     { id: 'bday', name: 'Birthday ideas', items: ['cake', 'thirty'] },
@@ -293,6 +313,6 @@ function setFirstUse(on) {
   if (!DEMO.saved) { DEMO.saved = true; DEMO.col = JSON.stringify(S.collections); DEMO.q = JSON.stringify(QUEUE); DEMO.img = [...GAL_IMAGE]; }
   S.firstUse = on; S.toured = {}; S.galSelect = null; S.bookmarks = new Set();
   if (on) { QUEUE = { waiting: [], making: [], failed: [] }; S.galEmpty = true; GAL_IMAGE = []; GAL_UPLOADS = []; S.collections = [{ id: 'default', name: 'Default collection', items: [], def: true }];
-    hasCreations = false; hasRecent = false; S.guideAgreed = false; S.signedIn = false; S.pro = false; S.spent = false; S.coins = 480; }
-  else { QUEUE = JSON.parse(DEMO.q); S.galEmpty = false; GAL_IMAGE = [...DEMO.img]; GAL_UPLOADS = ['beauty_1', '1b0f2344af', 'beauty_3', '06ccfcec0c', '412b08d966', '6bf99536b9', '84470c5150', 'beauty_2']; S.collections = JSON.parse(DEMO.col); hasCreations = true; hasRecent = true; S.guideAgreed = true; }
+    hasCreations = false; hasRecent = false; S.guideAgreed = false; S.signedIn = false; S.pro = false; S.spent = false; S.coins = NEW_GIFT; S.histEmpty = true; S.checked = {}; }
+  else { QUEUE = JSON.parse(DEMO.q); S.galEmpty = false; GAL_IMAGE = [...DEMO.img]; GAL_UPLOADS = ['beauty_1', '1b0f2344af', 'beauty_3', '06ccfcec0c', '412b08d966', '6bf99536b9', '84470c5150', 'beauty_2']; S.collections = JSON.parse(DEMO.col); hasCreations = true; hasRecent = true; S.guideAgreed = true; S.histEmpty = false; S.checked = {}; }
 }

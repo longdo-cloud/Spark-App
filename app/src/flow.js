@@ -2,7 +2,10 @@
 const FEED_VIDEO = ['granny', 'giant', 'whale', 'gameday', 'rain', 'pool', 'storm', 'space', 'moon', 'nurse', 'moss', 'melon', 'snack', 'chefs', 'neon', 'cosmic', 'billionaire', 'street', 'skyhero'];
 /* PM 01/12/2026: feed ảnh có đủ mẫu ảnh (thêm mẫu từ prototype cũ) */
 const FEED_PHOTO = ['lavender', 'cake', 'thirty', 'candle', 'santa', 'snowp', 'flash', 'retro', 'film', 'midnight', 'noir', 'felt'];
-const CATS = [['🔥', 'Trending AI Video'], ['📸', 'Trending AI Photo'], ['✨', 'Trending AI Tools'], ['⚡', 'Action Video'], ['🎀', 'AI Hair Studio'], ['🎄', 'Holiday Glow'], ['💖', 'Valentine'], ['🎃', 'Halloween Night'], ['💿', 'Y2K Vibes']];
+const CATS = [['🔥', 'Trending AI Video'], ['📸', 'Trending AI Photo'], ['✨', 'Trending AI Tools'], ['⚡', 'Action Video'], ['🧚', 'Fantasy Video'], ['🎀', 'AI Hair Studio'], ['🎂', 'Birthday Glow'], ['🎄', 'Holiday Glow'], ['🪩', '2000s Vibe'], ['🖼', 'Portrait'], ['💖', 'Valentine'], ['🎃', 'Halloween Night'], ['💿', 'Y2K Vibes']];
+/* PM 10/12/2026 (REQ-99, REQ-97): the lit chip and the ticked row in Categories are the category the user opened the feed from */
+const catName = s => String(s || '').replace(/^[^A-Za-z0-9]+/, '').trim();
+function curCat() { const c = stack[stack.length - 1]; if (!c) return ''; if (c.name === 'grid') return catName(c.args.title); if (c.name === 'feed') return c.args.cat || (isVid(T[c.args.id || 'neon']) ? 'Trending AI Video' : 'Trending AI Photo'); return ''; }
 const isVid = t => t.kind === 'video';
 /* play only the videos that are on screen */
 const vidIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting && v.closest('.scr') === (stack[stack.length - 1] || {}).el) v.play().catch(() => { }); else v.pause(); }), { threshold: .6 }) : null;
@@ -13,7 +16,7 @@ const media = (t, style = '', cls = '') => t.v ? `<video class="${cls}" src="v/$
 const FILTER_SVG = '<svg width="21" height="13" viewBox="0 0 21 13" fill="#fff"><path d="M5.05 12.49h10.4c.64 0 1.14-.55 1.14-1.18 0-.64-.5-1.17-1.14-1.17H5.05c-.64 0-1.15.54-1.15 1.17 0 .62.51 1.18 1.15 1.18ZM3.1 7.42h14.28c.64 0 1.14-.55 1.14-1.17 0-.65-.5-1.18-1.14-1.18H3.1c-.64 0-1.14.54-1.14 1.18 0 .61.51 1.17 1.14 1.17ZM1.15 2.35H19.3c.65 0 1.15-.55 1.15-1.17C20.46.53 19.97 0 19.32 0H1.15C.5 0 0 .54 0 1.18c0 .61.51 1.17 1.15 1.17Z"/></svg>';
 const BM_BTN = 'position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;font-size:15px';
 function chipsRow(active, filterAct = 'cats') {
-  const cats = /Photo|Birthday|Portrait|Art|Cute|Couple/.test(active) ? [CATS[1], CATS[0], ...CATS.slice(2)] : CATS;
+  const ai = CATS.findIndex(c => c[1] === active); const cats = ai > 0 ? [CATS[ai], ...CATS.filter((_, k) => k !== ai)] : ai === 0 ? CATS : [['✨', active], ...CATS];
   return `<div class="abs" style="left:0;top:124px;width:100%;height:36px;z-index:31"><div class="hscroll" style="gap:8px;padding:0 60px 0 16px">${cats.slice(0, 5).map(([e, l]) => `<button class="chip ${l === active ? 'on' : 'a1'}" style="height:36px" data-act="pickCat" data-v="${l}">${e} ${l}</button>`).join('')}</div>
   <div class="abs" style="right:0;top:0;width:105px;height:36px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask:linear-gradient(90deg,transparent,#000 55%);mask:linear-gradient(90deg,transparent,#000 55%);pointer-events:none"></div>
   <button class="abs" style="right:16px;top:0;width:36px;height:36px;display:flex;align-items:center;justify-content:center" data-act="${filterAct}" aria-label="Filter">${FILTER_SVG}</button></div>`;
@@ -38,15 +41,15 @@ SCREENS.grid = ({ title = '🔥 Trending AI Video' }) => {
   };
 };
 ACT.pickCat = el => { const cur = stack[stack.length - 1]; if (cur.name === 'grid') { cur.args.title = el.dataset.v; rerender(); } else go('grid', { title: el.dataset.v }); };
-ACT.cats = () => sheet({ title: 'Categories', html: `<div class="grp">${CATS.map(([e, l], i) => `<button class="row" data-act="catRow" data-v="${l}"><span style="width:24px;text-align:center;font-size:18px">${e}</span>${l}${i === 0 ? `<span class="r" style="color:var(--lime)">${ic('check')}</span>` : ''}</button>`).join('')}</div>` });
+ACT.cats = () => { const cur = curCat(); return sheet({ title: 'Categories', html: `<div class="grp">${CATS.map(([e, l], i) => `<button class="row" data-act="catRow" data-v="${l}"><span style="width:24px;text-align:center;font-size:18px">${e}</span>${l}${l === cur ? `<span class="r" style="color:var(--lime)">${ic('check')}</span>` : ''}</button>`).join('')}</div>` }); };
 ACT.catRow = el => { closeSheet(); setTimeout(() => ACT.pickCat(el), 200); };
 ACT.toggleBm = (el, e) => { e.stopPropagation(); const id = el.dataset.v; if (S.bookmarks.has(id)) { S.bookmarks.delete(id); rerender(); toast('Removed from Saved', { icon: BMO, pos: 'bottom' }); } else { S.bookmarks.add(id); addToDefault(id); rerender(); toast('Saved', { icon: BMI, pos: 'bottom', act: 'Collections', fn: () => saveToCollection(id) }); } };
 function addToDefault(id) { const d = S.collections.find(c => c.def); if (!d.items.includes(id)) d.items.unshift(id); }
 
 /* ---------- 02 · Template detail (full-screen feed) ---------- */
-SCREENS.feed = ({ id = 'neon' }) => {
+SCREENS.feed = ({ id = 'neon', cat }) => {
   const list = isVid(T[id]) ? FEED_VIDEO : FEED_PHOTO; const order = [id, ...list.filter(x => x !== id)];
-  const ttlTxt = isVid(T[id]) ? 'Trending AI Video' : 'Trending AI Photo';
+  const ttlTxt = cat || (isVid(T[id]) ? 'Trending AI Video' : 'Trending AI Photo');
   const page = t => {
     const bm = S.bookmarks.has(t.id);
     return `<section class="fpage" data-id="${t.id}" style="position:relative;height:874px;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden">
@@ -56,9 +59,10 @@ SCREENS.feed = ({ id = 'neon' }) => {
     <div class="abs fmeta" style="left:16px;top:700px;width:300px">
       <div style="font-size:36px;line-height:43px;font-weight:800;font-style:italic;letter-spacing:-.5px">${t.name}</div>
       <div class="fns" style="display:flex;align-items:center;gap:4px;margin-top:4px;color:rgba(255,255,255,.85)"><img src="img/coin.png" style="width:20px;height:20px" alt="">${t.price} coins</div></div>
-    <div class="abs fside" style="left:340px;top:732px;display:flex;flex-direction:column;gap:12px"><!-- PM 01/12/2026 (anh Thiện): icon bên phải feed bỏ chữ Save / More, giữ aria-label -->
+    <div class="abs fside" style="left:340px;top:${t.v ? 681 : 732}px;display:flex;flex-direction:column;gap:12px"><!-- PM 01/12/2026 (anh Thiện): icon bên phải feed bỏ chữ Save / More, giữ aria-label -->
       <button class="press" data-act="feedSave" data-v="${t.id}" aria-label="Save" style="display:flex;flex-direction:column;align-items:center"><span class="circ glass dark">${ic(bm ? 'bookmarkf' : 'bookmark')}</span></button>
-      <button class="press" data-act="more" data-v="${t.id}" aria-label="More" style="display:flex;flex-direction:column;align-items:center"><span class="circ glass dark">${ic('ellipsis')}</span></button></div>
+      <button class="press" data-act="more" data-v="${t.id}" aria-label="More" style="display:flex;flex-direction:column;align-items:center"><span class="circ glass dark">${ic('ellipsis')}</span></button>
+      ${t.v ? `<button class="press feedsnd" data-act="feedMute" aria-label="${S.feedSound ? 'Mute' : 'Unmute'}" style="display:flex;flex-direction:column;align-items:center"><span class="circ glass dark">${ic(S.feedSound ? 'sound' : 'mute')}</span></button>` : ''}</div>
     <button class="btn glass prom abs fuse pmglow pmcta" style="left:16px;top:799px" data-act="useStyle" data-v="${t.id}"><span style="font-size:16px;display:flex">${ic('sparkles')}</span>Use This Style</button>
     </section>`;
   };
@@ -108,7 +112,7 @@ SCREENS.feed = ({ id = 'neon' }) => {
         cp.querySelector('.feedbm').innerHTML = ic(S.bookmarks.has(order[i]) ? 'bookmarkf' : 'bookmark');
         el.querySelectorAll('.fpage video').forEach((v, k) => k === i ? v.play().catch(() => { }) : v.pause());
       }, { passive: true });
-      top.style.transition = 'opacity .25s'; el.dataset.cur = order[0]; autoVideos(el);
+      top.style.transition = 'opacity .25s'; el.dataset.cur = order[0]; el.querySelectorAll('.fpage video').forEach(v => { v.muted = !S.feedSound; }); autoVideos(el);
       if (!PM_NO_TOUR && S.firstUse && !S.toured[3]) setTimeout(() => { if (stack[stack.length - 1].el !== el) return; const d = tour(3, () => tour(4));
         const swipe = e => { if (e.type === 'wheel' && e.deltaY < 6) return; e.preventDefault(); d._close(); smoothScroll(sc, 'scrollTop', sc.clientHeight, 620, null, easeOutQuint); };
         d.addEventListener('wheel', swipe, { passive: false }); let y0 = null; d.addEventListener('pointerdown', e => { y0 = e.clientY; }); d.addEventListener('pointermove', e => { if (y0 !== null && y0 - e.clientY > 40) { y0 = null; swipe(e); } });
@@ -116,10 +120,13 @@ SCREENS.feed = ({ id = 'neon' }) => {
     }
   };
 };
-ACT.openTpl = el => go('feed', { id: el.dataset.v });
+/* PM 10/12/2026 (REQ-99): remember the category the feed was opened from (row title, grid title, or Top 10 header) */
+ACT.openTpl = el => { let cat = ''; const h = el.closest('section') && el.closest('section').querySelector('.sech'); if (h) cat = catName(h.dataset.v); else { const c = stack[stack.length - 1]; if (c && c.name === 'grid') cat = catName(c.args.title); } go('feed', { id: el.dataset.v, cat: cat || undefined }); };
 ACT.feedSave = el => { const id = el.dataset.v; if (S.bookmarks.has(id)) { S.bookmarks.delete(id); toast('Removed from Saved', { icon: BMO, pos: 'bottom' }); } else { S.bookmarks.add(id); addToDefault(id); toast('Saved', { icon: BMI, pos: 'bottom', act: 'Collections', fn: () => saveToCollection(id) }); }
   const c = el.querySelector('.circ'); c.innerHTML = ic(S.bookmarks.has(id) ? 'bookmarkf' : 'bookmark'); };
 ACT.feedSaveCur = el => { const cur = stack[stack.length - 1].el.dataset.cur; const b = stack[stack.length - 1].el.querySelector(`.fpage[data-id="${cur}"] [data-act="feedSave"]`); if (b) ACT.feedSave(b); el.innerHTML = ic(S.bookmarks.has(cur) ? 'bookmarkf' : 'bookmark'); };
+/* PM 10/12/2026 (REQ-8): the big feed video plays with its own sound in the real app. The web blocks autoplay with sound, so it starts muted here; this button turns the sound on (PM note: real app plays sound) */
+ACT.feedMute = el => { S.feedSound = !S.feedSound; const scr = stack[stack.length - 1].el; scr.querySelectorAll('.fpage video').forEach(v => { v.muted = !S.feedSound; }); scr.querySelectorAll('.feedsnd').forEach(b => { b.querySelector('.circ').innerHTML = ic(S.feedSound ? 'sound' : 'mute'); b.setAttribute('aria-label', S.feedSound ? 'Mute' : 'Unmute'); }); };
 ACT.useStyle = el => startCreate(el.dataset.v);
 ACT.useStyleCur = () => startCreate(stack[stack.length - 1].el.dataset.cur);
 /* Figma: first time → 04 Guidelines sheet over the feed, Continue → 03 Create */
@@ -144,7 +151,7 @@ ACT.reportDone = () => { closeSheet(); toast('Thanks — we’ll review it'); };
 ACT.contact = () => { closeSheet(); toast('Opening email…', { icon: '' }); };
 
 /* ---------- 03 · Create ---------- */
-function priceOf(st) { const t = T[st.id]; return isVid(t) ? (st.dur === 'Long' ? 160 : 120) : 100; }
+const priceOf = st => priceFor(T[st.id], st.dur, st.sound); // PM 10/12 (REQ-17): price by length x sound
 function newCreate(id, people) { const t = T[id]; return { id, people, photos: people === 2 ? [null, null] : [null], check: people === 2 ? ['', ''] : [''], sound: true, dur: 'Short', res: '480p', quality: 'Standard', ratio: isVid(t) ? '9:16' : '4:5' }; }
 const SETUP = {}; // per create session
 function settingsBar(st) {
@@ -182,7 +189,7 @@ function photoCard(st) {
   return `<div style="height:152px;border-radius:24px;background:rgba(255,255,255,.08);padding:0 16px;display:flex;align-items:center;gap:16px;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)">${left}<div style="flex:1;min-width:0">${text}</div>${right}</div>`;
 }
 /* PM 01/12/2026 (anh Thiện): giá coin luôn nằm một chỗ, dòng ngay dưới nút chính (Create, Save trong cài đặt), kể cả Tools; nút không ghi giá */
-const priceLine = (t, price) => `<div class="fn ctr pmprice" style="color:rgba(255,255,255,.5);margin-top:12px;display:flex;align-items:center;justify-content:center;gap:4px"><img src="img/coin.png" style="width:16px;height:16px" alt="">${price} · ${isVid(t) ? 'Price changes with the length only.' : 'Same price for every setting.'}</div>`;
+const priceLine = (t, price) => `<div class="fn ctr pmprice" style="color:rgba(255,255,255,.5);margin-top:12px;display:flex;align-items:center;justify-content:center;gap:4px"><img src="img/coin.png" style="width:16px;height:16px" alt="">${price} · ${isVid(t) ? (SOUND_PRICED.has(t.id) ? 'Price depends on length and sound.' : 'Price depends on length.') : 'Same price for every setting.'}</div>`;
 SCREENS.create = ({ id = 'neon', people = 1, fresh = true }) => {
   const key = id + people; if (fresh || !SETUP[key]) SETUP[key] = SETUP[key] && !fresh ? SETUP[key] : newCreate(id, people);
   const st = SETUP[key]; const t = T[id]; const price = priceOf(st);
@@ -209,30 +216,23 @@ ACT.addPhoto = el => { const st = curSetup(); st.slot = +(el.dataset.i || 0); if
 let guideNext = null;
 function guidelinesSheet(next) {
   guideNext = next || null;
-  if (isTool(curSetupSafe())) {
-    const ex = ['selfie1', 'selfie2', 'selfie3', 'selfie4'];
-    return sheet({ title: 'Before you add a photo', html: `<div style="display:flex;flex-direction:column;gap:16px;padding-bottom:4px">
-    <div><div class="hl" style="display:flex;align-items:center;gap:4px"><img src="img/lg_check.png" style="width:24px;height:24px" alt="">Works great</div>
-      <div style="display:flex;gap:8px;margin:8px 0">${ex.map(h => `<img src="${IMG(h)}" style="width:84px;height:104px;border-radius:16px;object-fit:cover" alt="">`).join('')}</div>
-      <div class="fn n5">Your own selfie · face the camera · one person</div></div>
-    <div><button class="btn glass prom" style="height:50px" data-act="agreeUnderstand">I understand</button><div class="fn n5 ctr" style="padding:7px">Read full guidelines</div></div></div>` });
-  }
-  const ex = [SELFIE, '726146ff99', '2a841c84a2', '9f43c6d6b2'];
+  /* PM 10/12/2026 (REQ-102, REQ-20, REQ-151): one box for video, photo and tools; the same "Permission required" part with one tick, one Continue and the 18+ line, and one shared flag */
+  const tool = isTool(curSetupSafe());
+  const ex = tool ? ['selfie1', 'selfie2', 'selfie3', 'selfie4'] : [SELFIE, '726146ff99', '2a841c84a2', '9f43c6d6b2'];
   const s = sheet({
     title: 'Before you add a photo', html: `<div style="display:flex;flex-direction:column;gap:24px;padding-bottom:4px">
     <div><div class="hl" style="display:flex;align-items:center;gap:8px"><span style="width:20px;height:20px;border-radius:5px;background:#0a84ff;display:flex;align-items:center;justify-content:center;font-size:12px">${ic('face')}</span>Works great</div>
       <div style="display:flex;gap:8px;margin:12px 0 8px">${ex.map(h => `<img src="${IMG(h)}" style="width:84px;height:104px;border-radius:16px;object-fit:cover" alt="">`).join('')}</div>
-      <div class="fn n5">Your own selfie · face the camera · one person</div></div>
+      <div class="fn n5">${tool ? 'Your own photo · head to toe works best · one person' : 'Your own selfie · face the camera · one person'}</div></div>
     <div><div class="hl" style="display:flex;align-items:center;gap:8px"><span style="font-size:17px">⚠️</span>Permission required</div>
       <ul style="margin:16px 0 0 22px;padding:0;display:flex;flex-direction:column;gap:8px;color:rgba(255,255,255,.85);font-size:15px;line-height:20px">
-      <li>Your photo is sent to third-party AI providers to make your result.</li><li>They use it only for that — nothing else.</li><li>Your original photo is deleted within 24 hours.</li><li>I'm in this photo, or everyone in it allowed me to use it.</li></ul>
+      <li>Your photo is sent to third-party AI providers to make your result.</li><li>They use it only for that — nothing else.</li><li>Your original photo is deleted within 24 hours.</li><li>I'm in this photo, or everyone in it allowed me to use it.</li><li>I'm 18 or older, or of legal age where I live.</li></ul>
       <button class="press" data-act="agreeTick" style="display:flex;align-items:center;gap:12px;margin-top:16px;text-align:left"><span class="cbx">${ic('check')}</span><span class="shs">I've read and agree with the above</span></button></div>
     <div><button class="btn glass dis agreebtn" style="height:50px" data-act="agreeGo">Continue</button><div class="fn n5 ctr" style="padding:8px">Read full guidelines</div></div></div>`
   });
   return s;
 }
 ACT.agreeTick = el => { const c = el.querySelector('.cbx'); c.classList.toggle('on'); const b = el.closest('.sheet').querySelector('.agreebtn'); const on = c.classList.contains('on'); b.classList.toggle('dis', !on); b.classList.toggle('prom', on); };
-ACT.agreeUnderstand = () => { S.guideAgreed = true; closeSheet(); const n = guideNext; guideNext = null; if (n) setTimeout(n, 320); };
 ACT.agreeGo = el => { if (el.classList.contains('dis')) return; S.guideAgreed = true; closeSheet(); const n = guideNext; guideNext = null; if (n) setTimeout(n, 320); };
 
 /* 05 · Choose a photo */
@@ -259,13 +259,21 @@ function chooseSheet() {
 }
 ACT.pickRecent = el => {
   el.style.boxShadow = 'inset 0 0 0 2px var(--green)'; el.insertAdjacentHTML('beforeend', `<span style="position:absolute;right:8px;top:8px;width:20px;height:20px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:10px;box-shadow:inset 0 0 0 2px #fff;z-index:1;color:#fff">${ic('check')}</span><span style="position:absolute;inset:0;border-radius:16px;box-shadow:inset 0 0 0 2px var(--green)"></span>`);
-  const img = el.dataset.v; setTimeout(() => { closeSheet(); setPhoto(img); }, 350);
+  /* PM 10/12/2026 (REQ-18, REQ-103, REQ-104): a re-picked photo with a different ratio goes through Crop first; the same ratio goes straight into the photo card */
+  const img = el.dataset.v; const st = curSetup(); const need = st.ratio; setTimeout(() => { closeSheet(); if ((PHOTO_RATIO[img] || need) !== need) setTimeout(() => go('crop', { img, ratio: need }), 250); else setPhoto(img); }, 350);
 };
-function setPhoto(img) {
-  const st = curSetup(); const i = st.slot || 0; st.photos[i] = img; st.check[i] = 'checking'; refreshCreate();
-  setTimeout(() => { st.check[i] = (img === '30b2d83d18' || img === 'a0c009bf83' || img === '3188779628') ? 'bad' : 'ok'; refreshCreate(); }, 1600);
+/* PM 10/12/2026 (REQ-78, REQ-80): the check result is kept per cropped photo + photo requirements, and reused: same photo, same requirements shows the old result at once (no "Checking photo..."). Sample ratios stand in for real image sizes (REQ-103). */
+const BAD_IMGS = ['30b2d83d18', 'a0c009bf83', '3188779628'];
+const PHOTO_RATIO = { [SELFIE]: '9:16', '726146ff99': '4:5', '2a841c84a2': '1:1', '9f43c6d6b2': '9:16', selfie1: '4:5', selfie2: '1:1', selfie3: '4:5', selfie4: '9:16', selfie5: '4:5' };
+function runCheck(st, i, img) {
+  const key = [img, st.ratio, isTool(st) ? 'tool' : 'tpl', T[st.id].people || 1].join('|');
+  st.photos[i] = img;
+  if (S.checked[key]) { st.check[i] = S.checked[key]; return; }
+  st.check[i] = 'checking';
+  setTimeout(() => { const r = BAD_IMGS.includes(img) ? 'bad' : 'ok'; S.checked[key] = r; st.check[i] = r; refreshCreate(); }, 1600);
 }
-ACT.selfie = () => { const tool = isTool(curSetupSafe()); closeSheet(); setTimeout(() => go('crop', { img: tool ? 'selfie1' : SELFIE }), 250); };
+function setPhoto(img) { const st = curSetup(); runCheck(st, st.slot || 0, img); refreshCreate(); }
+ACT.selfie = () => { const st = curSetup(); const tool = isTool(st); const ratio = st.ratio; closeSheet(); setTimeout(() => go('crop', { img: tool ? 'selfie1' : SELFIE, ratio }), 250); };
 ACT.library = () => {
   const imgs = [SELFIE, 'ffec858615', '30b2d83d18', '726146ff99', '3188779628', 'a0c009bf83', '2a841c84a2', 'cc8862499f', '3b449190bc', '9f43c6d6b2', '15cd66e195', '23e1943ea1', '5e89bb2630', 'd4bd65a314', '0e4cddc53b', '4378f76bb3', '5a2e1764e8', '8fa2b1b0eb'];
   closeSheet(); setTimeout(() => {
@@ -274,22 +282,22 @@ ACT.library = () => {
     s.querySelector('.stb .ttl').innerHTML = `<div class="seg"><button class="on">Photos</button><button>Collections</button></div>`;
   }, 250);
 };
-ACT.pickLib = el => { closeSheet(); setTimeout(() => go('crop', { img: el.dataset.v }), 250); };
+ACT.pickLib = el => { const ratio = curSetup().ratio; closeSheet(); setTimeout(() => go('crop', { img: el.dataset.v, ratio }), 250); };
 
 /* 05b · Crop */
-SCREENS.crop = ({ img }) => ({
+/* PM 10/12/2026 (REQ-104): the crop frame is locked to the ratio chosen for this creation (9:16 for video, 4:5 / 1:1 / 9:16 for photo) */
+SCREENS.crop = ({ img, ratio = '4:5' }) => { const [rw, rh] = ratio.split(':').map(Number); let w = 354, h = Math.round(w * rh / rw); if (h > 480) { h = 480; w = Math.round(h * rw / rh); } const L = Math.round((402 - w) / 2), Tp = Math.round((603 - h) / 2); return ({
   html: `<div class="tb">${backBtn()}<div class="ttl">Crop photo</div></div>
   <div class="abs" style="left:0;top:117px;width:402px;height:603px;overflow:hidden"><img src="${IMG(img)}" alt="" style="width:100%;height:100%;object-fit:cover">
-    <div class="abs cropf" style="left:24px;top:64px;width:354px;height:451px;box-shadow:0 0 0 999px rgba(0,0,0,.5)">
+    <div class="abs cropf" style="left:${L}px;top:${Tp}px;width:${w}px;height:${h}px;box-shadow:0 0 0 999px rgba(0,0,0,.5)">
       ${[['33.3%', 0, 1, '100%'], ['66.6%', 0, 1, '100%']].map(([l]) => `<i class="abs" style="left:${l};top:0;width:1px;height:100%;background:rgba(255,255,255,.36)"></i><i class="abs" style="top:${l};left:0;height:1px;width:100%;background:rgba(255,255,255,.36)"></i>`).join('')}
       ${[['-2px', '-2px', ''], ['-2px', 'auto', 'right:-2px'], ['auto', '-2px', 'bottom:-2px'], ['auto', 'auto', 'right:-2px;bottom:-2px']].map(([t, l, x]) => `<i class="abs" style="top:${t};left:${l};${x};width:23px;height:23px;border:4px solid #fff;border-radius:2px;${t === 'auto' ? 'border-top:0' : 'border-bottom:0'};${l === 'auto' ? 'border-left:0' : 'border-right:0'}"></i>`).join('')}</div></div>
   <div class="fn n5 ctr abs" style="left:0;right:0;top:728px">Drag the corners to crop · Pinch to zoom</div>
   <button class="btn glass prom abs" style="left:16px;width:370px;top:762px;height:50px" data-act="cropSave" data-v="${img}">Save</button>`
-});
+}); };
 ACT.cropSave = el => {
   const img = el.dataset.v; back(); const st = curSetupAfter(); const i = st.slot || 0;
-  st.photos[i] = img; st.check[i] = 'checking'; refreshSoon();
-  setTimeout(() => { st.check[i] = (img === '30b2d83d18' || img === 'a0c009bf83' || img === '3188779628') ? 'bad' : 'ok'; refreshCreate(); }, 1600);
+  runCheck(st, i, img); refreshSoon();
 };
 function curSetupAfter() { const c = stack[stack.length - 1]; return SETUP[c.el.dataset.key]; }
 function refreshSoon() { setTimeout(refreshCreate, 430); }
@@ -298,7 +306,7 @@ function refreshSoon() { setTimeout(refreshCreate, 430); }
 ACT.openSettings = () => { const st = curSetup(); go('settings', { key: Object.keys(SETUP).find(k => SETUP[k] === st) }); };
 SCREENS.settings = ({ key }) => {
   const st = SETUP[key]; const t = T[st.id]; const d = (st.draft = st.draft || { sound: st.sound, dur: st.dur, res: st.res, ratio: st.ratio, quality: st.quality });
-  const price = isVid(t) ? (d.dur === 'Long' ? 160 : 120) : 100;
+  const price = priceFor(t, d.dur, d.sound);
   const seg = (k, opts) => `<div class="seg">${opts.map(o => `<button class="${d[k] === o ? 'on' : ''}" data-act="setOpt" data-k="${k}" data-v="${o}">${o}</button>`).join('')}</div>`;
   const row = (icon, label, ctl) => `<div class="row" style="min-height:56px;padding:0 16px"><span class="icbox n5" style="width:32px;height:32px;font-size:18px">${ic(icon)}</span><span style="flex:1">${label}</span>${ctl}</div>`;
   const rows = t.tool ? [row('ratio', 'Ratio', seg('ratio', ['4:5', '1:1', '9:16'])), row('sparkles', 'Quality', seg('quality', ['Standard', 'HD']))] : isVid(t) ? [row('sound', 'Sound', `<button class="tog ${d.sound ? 'on' : ''}" data-act="setOpt" data-k="sound" data-v="${!d.sound}"></button>`), row('clock', 'Duration', seg('dur', ['Short', 'Long'])), row('film', 'Resolution', seg('res', ['480p', '720p']))]
@@ -342,7 +350,7 @@ function notEnoughCoins(need) {
 }
 
 /* 08 · Making */
-SCREENS.making = ({ id = 'neon', photo = SELFIE }) => {
+SCREENS.making = ({ id = 'neon', photo = SELFIE, price }) => {
   const t = T[id]; const vid = isVid(t); const mimg = t.res || t.img; if (t.tool && photo === SELFIE) photo = 'selfie1';
   const sp = [[48, 74, 1], [82, 118, 0], [133, 140, 0], [64, 214, 1], [252, 212, 0], [198, 230, 0], [38, 358, 0], [178, 324, 1], [251, 351, 1], [129, 408, 0], [223, 454, 0], [96, 30, 1]];
   return {
@@ -366,7 +374,7 @@ SCREENS.making = ({ id = 'neon', photo = SELFIE }) => {
       const msgs = ['Dreaming up your scene...', 'Adding final touches...'];
       let k = 0; const tt = el.querySelector('.mk-chipt');
       el._iv = setInterval(() => { k = (k + 1) % 2; tt.textContent = msgs[k]; }, 2600);
-      el._to = setTimeout(() => { clearInterval(el._iv); if (!el.isConnected) return; if ((stack[stack.length - 1] || {}).el === el) replace('result', { id }, 'fade'); else toast(`Your ${vid ? 'video' : 'photo'} is ready`, { act: 'View', fn: () => go('result', { id }) }); }, 7000);
+      el._to = setTimeout(() => { clearInterval(el._iv); if (!el.isConnected) return; if ((stack[stack.length - 1] || {}).el === el) replace('result', { id, price }, 'fade'); else toast(`Your ${vid ? 'video' : 'photo'} is ready`, { act: 'View', fn: () => go('result', { id, price }) }); }, 7000);
     }
   };
 };
@@ -376,14 +384,14 @@ ACT.keepBrowsing = () => { const vid = stack[stack.length - 1].args && T[stack[s
 ACT.goQueue = () => { S.galleryTab = 'queue'; reset('tab_gallery'); };
 
 /* 09 · Result */
-const RETRY_PRICE = { video: 160, photo: 100 }; // Figma 09-A / 09-E
-SCREENS.result = ({ id = 'neon', img, failed = false, kind }) => {
-  const t = T[id] || T.neon; const vid = kind ? kind === 'video' : isVid(t); const price = RETRY_PRICE[vid ? 'video' : 'photo']; const src = img || t.res || t.img;
+/* PM 10/12 (REQ-30): Try again costs what the last run cost (same template, same settings), so the price on the button equals the price charged */
+SCREENS.result = ({ id = 'neon', img, failed = false, kind, price: paid }) => {
+  const t = T[id] || T.neon; const vid = kind ? kind === 'video' : isVid(t); const price = paid || priceFor(t); const src = img || t.res || t.img;
   if (t.tool) return toolResult(t, src, failed, price);
   const w = vid ? (failed ? 304 : 266) : 320, h = vid ? (failed ? 540 : 472) : 400;
   const actsTop = 720; const y = vid ? (failed ? 144 : 132) : (failed ? 216 : 168);
   const soc = [['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['facebook', 'Facebook'], ['whatsapp', 'WhatsApp'], ['more', 'Other']];
-  const coinBtn = (cls, label) => `<button class="btn glass ${cls}" data-act="tryAgain" data-v="${id}" style="height:54px;font-weight:500">${label} · ${COIN} ${price}</button>`;
+  const coinBtn = (cls, label) => `<button class="btn glass ${cls}" data-act="tryAgain" data-v="${id}" data-price="${price}" style="height:54px;font-weight:500">${label} · ${COIN} ${price}</button>`;
   const mediaBox = failed
     ? `<div class="abs" style="left:${(402 - w) / 2}px;top:${y}px;width:${w}px;height:${h}px;border-radius:24px;overflow:hidden"><img src="${IMG(src)}" style="position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(32px)" alt=""><div class="abs" style="inset:0;background:rgba(0,0,0,.55)"></div>
        <div class="abs" style="left:24px;right:24px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center"><img src="img/lg_error.png" style="width:64px;height:64px" alt="">
@@ -410,12 +418,14 @@ function toolResult(t, src, failed, price) {
       <span class="pill" style="background:var(--yellow20);color:var(--yellow);height:28px;padding:0 12px">${ic('shield')} ${price} <img src="img/coin.png" style="width:16px;height:16px" alt=""> refunded</span></div>` : ''}</div>
     ${failed ? '' : `<div class="abs" style="left:16px;right:16px;top:628px;display:flex;justify-content:center;gap:4px">${soc.map(([k, l]) => `<button class="press" data-act="shareTo" style="width:70px;display:flex;flex-direction:column;align-items:center;gap:4px"><img src="img/soc_${k}.png" style="width:48px;height:48px" alt=""><span class="c1" style="font-weight:700">${l}</span></button>`).join('')}</div>`}
     <div class="abs" style="left:16px;right:16px;top:720px;display:flex;flex-direction:column;gap:12px">
-      ${failed ? `<button class="btn glass prom" data-act="tryAgain" data-v="${t.id}" style="height:54px;font-weight:600">Try again · ${COIN} ${price}</button><button class="btn glass" style="height:54px;font-weight:600" data-act="anotherPhoto" data-v="${t.id}">Use another photo</button>`
-      : `<button class="btn glass prom" style="height:54px" data-act="saveAlbum">${ic('save')} Save to Album</button><button class="btn glass" data-act="tryAgain" data-v="${t.id}" style="height:54px;font-weight:600">Try again · ${COIN} ${price}</button>`}</div>`
+      ${failed ? `<button class="btn glass prom" data-act="tryAgain" data-v="${t.id}" data-price="${price}" style="height:54px;font-weight:600">Try again · ${COIN} ${price}</button><button class="btn glass" style="height:54px;font-weight:600" data-act="anotherPhoto" data-v="${t.id}">Use another photo</button>`
+      : `<button class="btn glass prom" style="height:54px" data-act="saveAlbum">${ic('save')} Save to Album</button><button class="btn glass" data-act="tryAgain" data-v="${t.id}" data-price="${price}" style="height:54px;font-weight:600">Try again · ${COIN} ${price}</button>`}</div>`
   };
 }
 ACT.resultBack = () => { const prev = stack[stack.length - 2]; if (prev && (prev.name === 'create' || prev.name === 'making')) { const tt = T[stack[stack.length - 1].args.id] || T.neon; reset(tt.tool ? 'tab_tools' : isVid(tt) ? 'tab_video' : 'tab_photo'); } else back(); };
-ACT.saveAlbum = () => toast('Saved to Album', { act: 'Share', fn: () => ACT.more() });
-ACT.tryAgain = el => { const id = el.dataset.v; const price = isVid(T[id]) ? 120 : 100; if (S.coins < price) { notEnoughCoins(price - S.coins); return; } S.coins -= price; replace('making', { id }, 'fade'); };
+/* PM 10/12 (REQ-29): Share after Save sends the creation itself, not the template link (that sheet, with Copy link and Report, stays in the feed) */
+function shareWorkSheet() { const soc = [['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['facebook', 'Facebook'], ['whatsapp', 'WhatsApp'], ['more', 'Other']]; sheet({ title: 'Share', html: `<div style="display:flex;gap:2px;padding-bottom:16px;justify-content:center">${soc.map(([k, l]) => `<button class="press" data-act="shareTo" style="width:70px;display:flex;flex-direction:column;align-items:center;gap:4px"><img src="img/soc_${k}.png" style="width:48px;height:48px" alt=""><span class="c1" style="font-weight:700">${l}</span></button>`).join('')}</div>` }); }
+ACT.saveAlbum = () => toast('Saved to Album', { act: 'Share', fn: shareWorkSheet });
+ACT.tryAgain = el => { const id = el.dataset.v; const price = +el.dataset.price || priceFor(T[id]); if (S.coins < price) { notEnoughCoins(price - S.coins); return; } S.coins -= price; replace('making', { id, price }, 'fade'); };
 ACT.anotherPhoto = el => { const id = el.dataset.v; reset(T[id].tool ? 'tab_tools' : isVid(T[id]) ? 'tab_video' : 'tab_photo'); go('create', { id }, 'none'); };
 ACT.playToggle = el => { const v = el.querySelector('video'), b = el.querySelector('.playbtn'); if (!v) { b.style.opacity = b.style.opacity === '0' ? 1 : 0; return; } if (v.paused) { v.play(); b.style.opacity = 0; } else { v.pause(); b.style.opacity = 1; } };
