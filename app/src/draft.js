@@ -252,7 +252,7 @@ SCREENS.result = a => { const r = _result(a); if (a.failed && a.rejected) r.html
 
 /* ---------- 18 · Deep links and push (REQ-70, REQ-42) ---------- */
 const linkOff = () => { S.tab = 'video'; reset('tab_video'); setTimeout(() => toast('That template isn’t available anymore.', { icon: '', tall: true, ms: 5000 }), 500); };
-const pushBanner = () => toast('<b>Spark</b><br>Neon Corridor is ready. Tap to watch.', { icon: 'bell', act: 'Open', fn: () => go('result', { id: 'neon' }), tall: true, ms: 12000 });
+const pushBanner = () => toast('<b>Spark</b><br>Neon Run is ready. Tap to watch.', { icon: 'bell', act: 'Open', fn: () => go('result', { id: 'neon' }), tall: true, ms: 12000 });
 
 /* ---------- 19 · Bookmarks: turned-off template, bookmarked tool (REQ-11, REQ-114) ---------- */
 ACT.colOff = () => toast('This template is turned off right now. You can remove it or keep it.', { icon: '', tall: true, ms: 4500 });
@@ -341,7 +341,6 @@ ACT.langPick = el => { S.lang = el.dataset.v; closeSheet(); setTimeout(() => { r
 new MutationObserver(m => { if (S.lang === 'English') return; m.forEach(x => x.addedNodes.forEach(n => { if (n.nodeType === 1 && n.id !== 'pmlayer' && !n.closest('#pmlayer')) trText(n); })); }).observe($phone(), { childList: true, subtree: true });
 
 /* ---------- 26 · Gallery viewer: Remake shows its price and opens that creation's own template (REQ-111, N13) ---------- */
-function remakeId() { const a = stack[stack.length - 1].args || {}; const vid = a.kind === 'video'; return Object.keys(T).find(k => T[k].name === a.title && !T[k].tool && isVid(T[k]) === vid) || (vid ? 'neon' : 'lavender'); }
-const _galMore = ACT.galMore;
-ACT.galMore = () => { _galMore(); const b = stack[stack.length - 1].el.querySelector('[data-act=galRemake]'); if (b) b.insertAdjacentHTML('beforeend', '<span style="margin-left:auto;display:flex;align-items:center;gap:4px;font-size:15px;color:rgba(255,255,255,.7)"><img src="img/coin.png" style="width:16px;height:16px" alt="">' + priceFor(T[remakeId()]) + '</span>'); };
+const REMAKE_ID = { 'Neon Corridor': 'neon' }; /* gallery sample titles that are not template names: map to the template id (REQ-111) */
+function remakeId() { const a = stack[stack.length - 1].args || {}; const vid = a.kind === 'video'; if (REMAKE_ID[a.title]) return REMAKE_ID[a.title]; return Object.keys(T).find(k => T[k].name === a.title && !T[k].tool && isVid(T[k]) === vid) || (vid ? 'neon' : 'lavender'); }
 ACT.galRemake = () => go('create', { id: remakeId() });
