@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-10 (tối) · PM draft: P2 và P3 (DR12–DR26)
+- Mười lăm nhóm bản nháp cho mục 11–25 của "màn cần vẽ cho designer", mỗi nhóm có Go trong PM checklist, tag xanh "PM draft · REQ-xx" (mã mới ở app/src/draft.js, draft.css; móc vào flow.js, gallery.js, profile.js, bookmarks.js, hair.js, tabs.js, main.js, pm.js, có chú thích "PM 10/12"). DR12 onboarding ba slide, hộp quà sau Get started, hộp ATT; DR13 Force update, Maintenance; DR14 lý do kiểm ảnh lỗi (trẻ em, người nổi tiếng, nhiều người, khung hình, mờ, lỗi kỹ thuật có Try again); DR15 đổi tỉ lệ sau khi ảnh đã đạt thì cắt lại và kiểm lại (C5); DR16 từ chối quyền ảnh, camera; DR17 Create bị chặn (quá 3 video hoặc 6 ảnh, giá đổi, template tắt, yêu cầu ảnh đổi) và lượt chờ quá 1 giờ tự huỷ; DR18 nội dung bị từ chối; DR19 deep link và push; DR20 Bookmarks (template tắt, công cụ đã lưu); DR21 Notification; DR22 Help Center, Trust Center, Terms; DR23 skeleton, lỗi màn, offline; DR24 Coin history (Expired, Bonus, Gift, Adjustment); DR25 đổi ngôn ngữ thật, Photo hero nhiều slide; DR26 Remake hiện giá coin và mở đúng template (N13 chuyển sang đã sửa). Hộp quà trong onboarding (C1) đã đóng.
+- Onboarding và các trạng thái chỉ vào bằng Go hoặc nhóm "PM draft P2/P3" ở cột trái, không tự chạy khi mở trang. Chữ, số, ngày là bản mẫu.
+
+## 2026-12-10 · PM: đã deploy commit 5062e70
+- Bản live gồm PRD 2.0: gỡ menu ⋯ Result (DR11 không dùng lại), nhắc thanh toán chỉ khi lỗi, hạ gói không huỷ lịch, Delete account không lý do, Renew plan khi gói hết hạn.
+
 ## 2026-12-10 · PM draft: màn P1 còn thiếu cho designer
 - Nhóm Draft trong PM checklist (tag xanh "PM draft · REQ-xx", mở bằng Go): mua đang chờ duyệt, mua lỗi, thiết bị bị chặn mua; Restore Purchases ba kết quả; Manage plan (đổi Weekly và Monthly có hộp xác nhận, huỷ mở store) và khối nhắc thanh toán ở Profile; Delete account; sheet Birthday chặn dưới 18 tuổi; AI photo sharing (trạng thái, Withdraw consent, Agree again); form Contact us; dòng Spark ID hoặc User ID; menu ⋯ ở màn Result (Remake, Delete, Report). Mã mới: app/src/draft.js. Kết quả của store chọn bằng S.nextBuy (ok, pending, failed), S.purchaseBlocked, S.restoreResult. Chữ và số là bản mẫu. D8 gắn ghi chú "Không thuộc bản đầu (PM chốt 10/12)".
 - Sửa kèm: go() luôn lưu args là {} (jump Refill không còn lỗi khi bấm mua); toast có kiểu hai dòng (tall).

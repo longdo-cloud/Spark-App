@@ -36,8 +36,10 @@ SCREENS.collection = ({ id }) => {
 };
 /* PM 2026-11-30 (REQ-73, REQ-74): no coin price on grid cards */
 function colCard(t, c) {
-  return `<div class="mcard press" style="width:179px;height:262px;border-radius:20px" data-act="colFeed" data-v="${t.id}"><img src="${IMG(t.img)}" alt="" loading="lazy">
-  <div class="scrim" style="padding:40px 12px 12px;display:flex;flex-direction:column;gap:2px"><span class="shs">${t.name}</span></div>
+  /* PM 10/12 (REQ-11, REQ-114): a template that was turned off stays here, dimmed, with "Not available right now"; a bookmarked tool shows a Tool label and opens its preset screen */
+  const off = S.offTpl && S.offTpl.has(t.id), tool = !!t.tool;
+  return `<div class="mcard press" style="width:179px;height:262px;border-radius:20px" data-act="${off ? 'colOff' : tool ? 'colTool' : 'colFeed'}" data-v="${t.id}"><img src="${IMG(t.img)}" alt="" loading="lazy">${off ? '<span class="abs" style="inset:0;background:rgba(0,0,0,.62)"></span>' : ''}
+  <div class="scrim" style="padding:40px 12px 12px;display:flex;flex-direction:column;gap:2px"><span class="shs">${t.name}</span>${off ? '<span class="fns" style="color:var(--orange)">Not available right now</span>' : tool ? '<span class="fns n5">Tool</span>' : ''}</div>
   <button class="abs circ xs glass" style="right:8px;top:8px;color:var(--lime)" data-act="unsave" data-v="${t.id}" data-c="${c.id}" aria-label="Remove">${ic('bookmarkf')}</button></div>`;
 }
 ACT.colFeed = el => go('feed', { id: el.dataset.v });

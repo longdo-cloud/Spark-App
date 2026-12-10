@@ -62,21 +62,29 @@ SCREENS.tab_video = () => ({
   resume(el) { el.querySelectorAll('video[data-auto]').forEach(v => { const r = v.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) v.play().catch(() => { }); }); }
 });
 /* PM 01/12/2026 (anh Thiện: tab Photo ít dữ liệu): thêm hàng Trending AI Photo, Holiday Glow, 2000s Vibe, Portrait (dữ liệu mẫu) */
-SCREENS.tab_photo = () => ({
-  html: `<div class="scroll"><div style="padding-bottom:140px">
-   <div id="ba" style="position:relative;height:536px;overflow:hidden;touch-action:pan-y;user-select:none;--x:50%;cursor:ew-resize">
-     <img src="img/photo_before.jpg" alt="Your selfie" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none">
-     <img src="img/photo_after.jpg" alt="AI result" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;clip-path:inset(0 0 0 var(--x))">
+/* PM 10/12 (REQ-92): the Photo hero takes several before/after slides (sample: 3). Drag the divider to compare (grab it within 44 px); swipe elsewhere, or tap a dot, for the next slide. The mobile team separates the two gestures. */
+const PHERO = [
+  { b: 'img/photo_before.jpg', a: 'img/photo_after.jpg', t: 'Candlelight Wish', s: 'Birthday edit', id: 'candle' },
+  { b: IMG(SELFIE), a: IMG(T.lavender.img), t: T.lavender.name, s: 'Soft light edit', id: 'lavender' },
+  { b: IMG(SELFIE), a: IMG(T.santa.img), t: T.santa.name, s: 'Holiday edit', id: 'santa' },
+];
+function photoHeroInner(i) {
+  const h = PHERO[i];
+  return `<img src="${h.b}" alt="Your selfie" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none">
+     <img src="${h.a}" alt="AI result" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;clip-path:inset(0 0 0 var(--x))">
      <div class="abs" style="left:0;top:0;width:100%;height:160px;background:linear-gradient(rgba(0,0,0,.6),transparent);pointer-events:none"></div>
      <div class="abs" style="left:0;right:0;bottom:0;height:200px;background:linear-gradient(rgba(10,10,12,0),#000);pointer-events:none;z-index:1"></div>
      <span class="abs" style="top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:rgba(255,255,255,.75);z-index:2;pointer-events:none"></span>
      <span class="abs circ glass" style="top:50%;left:var(--x);width:40px;height:40px;margin:-20px 0 0 -20px;font-size:18px;z-index:3;pointer-events:none">${ic('lr')}</span>
      <span class="abs" style="left:16px;top:252px;z-index:3;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.35)">Your selfie</span>
      <span class="abs" style="right:16px;top:252px;z-index:3;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.35)">AI result</span>
-     <div class="abs" style="left:16px;right:16px;bottom:44px;z-index:4;display:flex;align-items:flex-end;justify-content:space-between"><div><div style="font-size:22px;line-height:28px;font-weight:700">Candlelight Wish</div><div style="font-size:15px;line-height:20px;color:rgba(255,255,255,.6);margin-top:2px">Birthday edit</div></div>
-       <button class="btn glass prom" style="height:50px;width:auto;padding:0 20px" data-act="createTpl" data-v="candle">Try it!</button></div>
-     <div class="dots abs" style="left:0;right:0;bottom:14px;z-index:4"><i class="on"></i><i></i><i></i><i></i><i class="s"></i><i class="xs"></i></div>
-   </div>
+     <div class="abs" style="left:16px;right:16px;bottom:44px;z-index:4;display:flex;align-items:flex-end;justify-content:space-between"><div><div style="font-size:22px;line-height:28px;font-weight:700">${h.t}</div><div style="font-size:15px;line-height:20px;color:rgba(255,255,255,.6);margin-top:2px">${h.s}</div></div>
+       <button class="btn glass prom" style="height:50px;width:auto;padding:0 20px" data-act="createTpl" data-v="${h.id}">Try it!</button></div>
+     <div class="dots abs pmhd" style="left:0;right:0;bottom:14px;z-index:4">${PHERO.map((_, k) => `<i class="${k === i ? 'on' : ''}" data-i="${k}" style="cursor:pointer"></i>`).join('')}</div>`;
+}
+SCREENS.tab_photo = () => ({
+  html: `<div class="scroll"><div style="padding-bottom:140px">
+   <div id="ba" style="position:relative;height:536px;overflow:hidden;touch-action:pan-y;user-select:none;--x:50%;cursor:ew-resize">${photoHeroInner(0)}</div>
    <div style="padding:28px 16px 0"><div class="sech">✨ Styles</div>
     <div style="display:flex;justify-content:space-between;margin-top:16px">${[['gift', 'Birthday'], ['camera', 'Portrait'], ['brush', 'Art'], ['heart', 'Cute'], ['couple', 'Couple']].map(([i, l]) => `<button class="press" data-act="grid" data-v="${l}" style="display:flex;flex-direction:column;align-items:center;gap:8px;width:61px"><span class="circ l glass" style="font-size:16px">${ic(i)}</span><span class="shs n5">${l}</span></button>`).join('')}</div></div>
    <div style="margin-top:36px">${rowSection('📸 Trending AI Photo', ['candle', 'santa', 'flash', 'lavender', 'snowp', 'midnight'])}</div>
@@ -90,8 +98,12 @@ SCREENS.tab_photo = () => ({
   mount(el) { // before/after: drag anywhere, gentle wobble until touched (same as pm-audit)
     const ba = el.querySelector('#ba'); let drag = false;
     const setX = e => { const r = ba.getBoundingClientRect(); ba.style.setProperty('--x', Math.min(96, Math.max(4, (e.clientX - r.left) / r.width * 100)) + '%'); };
-    ba.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; drag = true; ba.dataset.touched = 1; ba.setPointerCapture(e.pointerId); setX(e); });
-    ba.addEventListener('pointermove', e => drag && setX(e)); ba.addEventListener('pointerup', () => drag = false);
+    let slide = 0, sx = null; ba._pmSlide = i => { slide = (i + PHERO.length) % PHERO.length; ba.innerHTML = photoHeroInner(slide); ba.style.setProperty('--x', '50%'); ba.dataset.touched = ''; };
+    ba.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; const r = ba.getBoundingClientRect(), k = r.width / ba.offsetWidth || 1; const dx = Math.abs((e.clientX - r.left) / k - parseFloat(getComputedStyle(ba).getPropertyValue('--x')) / 100 * ba.offsetWidth);
+      if (e.target.closest('.dots')) return; if (dx < 44) { drag = true; ba.dataset.touched = 1; ba.setPointerCapture(e.pointerId); setX(e); } else sx = e.clientX; });
+    ba.addEventListener('pointermove', e => drag && setX(e));
+    ba.addEventListener('pointerup', e => { drag = false; if (sx !== null && Math.abs(e.clientX - sx) > 40) ba._pmSlide(slide + (e.clientX < sx ? 1 : -1)); sx = null; });
+    ba.addEventListener('click', e => { const d = e.target.closest('.dots i'); if (d) ba._pmSlide(+d.dataset.i); });
     const t0 = performance.now(); (function wob(t) { if (!ba.isConnected) return; if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; /* PM 10/12 (REQ-92, NFR-5): reduce motion → the divider stays still */ if (!drag && !ba.dataset.touched) ba.style.setProperty('--x', (50 + Math.sin((t - t0) / 1400) * 14) + '%'); requestAnimationFrame(wob); })(t0);
   }
 });

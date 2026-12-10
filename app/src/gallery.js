@@ -57,7 +57,7 @@ function queueBody() {
   const grp = (h, cards) => cards ? `<section style="display:flex;flex-direction:column;gap:16px">${galHead(h)}<div class="hscroll" style="gap:12px;padding:0 16px">${cards}</div></section>` : '';
   return grp('Waiting', q.waiting.map((it, i) => qCard(it, qBtn('Cancel', 'qCancel', i, 70), qInfo(it.name, 'Waiting to start'))).join(''))
     + grp('Making now', q.making.map((it, i) => `<button class="press" data-act="qOpen" data-i="${i}" style="flex:none">${qCard(it, `<span class="abs" style="left:50px;top:96px;width:48px;height:48px">${ring(it.p)}<span class="abs" style="inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">${it.p}%</span></span>`, qInfo(it.name, 'Making · ' + it.eta))}</button>`).join(''))
-    + grp('Didn’t work', q.failed.map((it, i) => qCard(it, qBtn('Try again', 'qRetry', i, 87), qInfo(it.name, 'Didn’t work · refunded', '#ff453a'))).join(''));
+    + grp('Didn’t work', q.failed.map((it, i) => qCard(it, qBtn('Try again', 'qRetry', i, 87), qInfo(it.name, it.note || 'Didn’t work · refunded', '#ff453a') /* PM 10/12 (REQ-46): it.note = e.g. waited over 1 hour */)).join(''));
 }
 SCREENS.tab_gallery = () => {
   const g = S.galleryTab; let body = '';
