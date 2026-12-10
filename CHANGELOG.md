@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-10 · PM draft: màn P1 còn thiếu cho designer
+- Nhóm Draft trong PM checklist (tag xanh "PM draft · REQ-xx", mở bằng Go): mua đang chờ duyệt, mua lỗi, thiết bị bị chặn mua; Restore Purchases ba kết quả; Manage plan (đổi Weekly và Monthly có hộp xác nhận, huỷ mở store) và khối nhắc thanh toán ở Profile; Delete account; sheet Birthday chặn dưới 18 tuổi; AI photo sharing (trạng thái, Withdraw consent, Agree again); form Contact us; dòng Spark ID hoặc User ID; menu ⋯ ở màn Result (Remake, Delete, Report). Mã mới: app/src/draft.js. Kết quả của store chọn bằng S.nextBuy (ok, pending, failed), S.purchaseBlocked, S.restoreResult. Chữ và số là bản mẫu. D8 gắn ghi chú "Không thuộc bản đầu (PM chốt 10/12)".
+- Sửa kèm: go() luôn lưu args là {} (jump Refill không còn lỗi khi bấm mua); toast có kiểu hai dòng (tall).
+
 ## 2026-12-01 (chiều) · PM: PM marks mặc định tắt
 - Anh Thiện 01/12/2026: mỗi lần mở trang, "Show PM marks" luôn tắt (không nhớ lần trước); bật bằng công tắc hoặc ?pm=on. Bấm Go trong panel thì tự bật marks cho lần xem đó để thấy chỗ khoanh. Panel checklist vẫn đóng khi mở trang.
 

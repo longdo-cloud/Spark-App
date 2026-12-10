@@ -148,7 +148,7 @@ ACT.shareTo = () => { closeSheet(); toast('Opening share…', { icon: '' }); };
 ACT.copyLink = () => { closeSheet(); toast('Link copied'); };
 ACT.report = () => { closeSheet(); setTimeout(() => sheet({ title: 'Report this template', html: `<div class="grp noic">${['Inappropriate content', 'Misleading preview', 'Copyright issue', 'Something else'].map(r => `<button class="row" data-act="reportDone">${r}<span class="r">${ic('chev')}</span></button>`).join('')}</div>` }), 250); };
 ACT.reportDone = () => { closeSheet(); toast('Thanks — we’ll review it'); };
-ACT.contact = () => { closeSheet(); toast('Opening email…', { icon: '' }); };
+ACT.contact = () => { closeSheet(); setTimeout(() => go('contact', {}), 250); }; /* PM draft 10/12 (REQ-63): one in-app Contact us form (draft.js) */
 
 /* ---------- 03 · Create ---------- */
 const priceOf = st => priceFor(T[st.id], st.dur, st.sound); // PM 10/12 (REQ-17): price by length x sound
@@ -346,7 +346,7 @@ ACT.doCreate = () => {
   S.coins -= price; S.histEmpty = false; go('making', { id: st.id, photo: st.photos[0], price });
 };
 function notEnoughCoins(need) {
-  alertBox({ icon: `<img src="img/coin.png" style="width:56px;height:56px;margin:4px auto 12px" alt="">`, title: `You need ${need} more coins`, msg: 'Get more coins to make this.', h: true, acts: [{ t: 'Cancel' }, { t: 'Get coins', cls: 'def', fn: () => go('refill', { returnTo: true }) }] });
+  alertBox({ icon: `<img src="img/coin.png" style="width:56px;height:56px;margin:4px auto 12px" alt="">`, title: `You need ${need} more coins`, msg: 'Get more coins to make this.', h: true, acts: [{ t: 'Cancel' }, { t: 'Get coins', cls: 'def', fn: () => openRefill(true) }] });
 }
 
 /* 08 · Making */
@@ -400,7 +400,7 @@ SCREENS.result = ({ id = 'neon', img, failed = false, kind, price: paid }) => {
     : `<button class="abs" style="left:${(402 - w) / 2}px;top:${y}px;width:${w}px;height:${h}px;border-radius:24px;overflow:hidden" data-act="${vid ? 'playToggle' : ''}">${t.v && vid ? `<video src="v/${t.v}.mp4" poster="${IMG(src)}" playsinline loop style="width:100%;height:100%;object-fit:cover"></video>` : `<img src="${IMG(src)}" style="width:100%;height:100%;object-fit:cover" alt="">`}
        ${vid ? `<span class="abs playbtn glass dark circ" style="width:64px;height:64px;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px">${ic('play')}</span>` : ''}</button>`;
   return {
-    html: `<div class="tb">${closeBtn('resultBack')}<div class="ttl" style="font-size:20px;font-weight:600">${t.name}</div></div>${mediaBox}
+    html: `<div class="tb">${closeBtn('resultBack')}<div class="ttl" style="font-size:20px;font-weight:600">${t.name}</div>${failed ? '' : `<span class="sp"></span><button class="circ s glass" data-act="resultMore" aria-label="More">${ic('ellipsis')}</button>`}</div>${mediaBox}
     ${failed ? '' : `<div class="abs" style="left:16px;right:16px;top:628px;display:flex;justify-content:center;gap:4px">${soc.map(([k, l]) => `<button class="press" data-act="shareTo" style="width:70px;display:flex;flex-direction:column;align-items:center;gap:4px"><img src="img/soc_${k}.png" style="width:48px;height:48px" alt=""><span class="c1" style="font-weight:700">${l}</span></button>`).join('')}</div>`}
     <div class="abs" style="left:16px;right:16px;top:${actsTop}px;display:flex;flex-direction:column;gap:12px">
     ${failed ? coinBtn('prom', 'Try again') + `<button class="btn glass" style="height:54px" data-act="anotherPhoto" data-v="${id}">Use another photo</button>`
@@ -411,7 +411,7 @@ SCREENS.result = ({ id = 'neon', img, failed = false, kind, price: paid }) => {
 function toolResult(t, src, failed, price) {
   const soc = [['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['facebook', 'Facebook'], ['whatsapp', 'WhatsApp'], ['more', 'Other']];
   return {
-    html: `<div class="tb">${closeBtn('resultBack')}<div class="ttl" style="font-size:20px;font-weight:600">${t.name}</div></div>
+    html: `<div class="tb">${closeBtn('resultBack')}<div class="ttl" style="font-size:20px;font-weight:600">${t.name}</div>${failed ? '' : `<span class="sp"></span><button class="circ s glass" data-act="resultMore" aria-label="More">${ic('ellipsis')}</button>`}</div>
     <div class="abs" style="left:77px;top:144px;width:248px;height:440px;border-radius:17.5px;overflow:hidden"><img src="${IMG(src)}" style="width:100%;height:100%;object-fit:cover${failed ? ';filter:blur(24px);transform:scale(1.15)' : ''}" alt="">${failed ? `<div class="abs" style="inset:0;background:rgba(0,0,0,.55)"></div>
       <div class="abs" style="left:-12px;right:-12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:0 12px"><img src="img/lg_error.png" style="width:56px;height:56px" alt="">
       <div><div class="t3">Couldn't make your photo</div><div class="fn" style="color:rgba(255,255,255,.7);margin-top:6px">Something went wrong on our side. Please try again.</div></div>

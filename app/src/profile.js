@@ -50,10 +50,11 @@ SCREENS.profile = () => {
        <span style="font-size:20px;font-weight:700;margin-top:20px">Tap to sign in</span><span style="font-size:15px;color:rgba(255,255,255,.6);margin-top:4px">to save your creations and templates</span></button>`;
   const sec = (t, rows) => `<div style="display:flex;flex-direction:column;gap:12px"><div style="font-size:17px;line-height:22px;font-weight:600">${t}</div><div class="grp noic" style="border-radius:20px">${rows}</div></div>`;
   return {
-    html: `<div class="scroll"><div style="padding:122px 16px 100px">${head}${creditsCard()}
+    html: `<div class="scroll"><div style="padding:122px 16px 100px">${head}${payReminder()}${creditsCard()}
       <div style="display:flex;flex-direction:column;gap:24px;margin-top:${S.pro ? 20 : 24}px">
-      ${sec('Preferences', `<button class="row" data-act="lang">App language${valR('English')}</button><button class="row" data-act="notif">Notification${chevR}</button><button class="row" data-act="coinHistory">Coin history${chevR}</button><button class="row" data-act="shareApp">Share the app${chevR}</button><button class="row" data-act="deleteData">Delete my data${chevR}</button>`)}
-      ${sec('Feedback & about', `<button class="row" data-act="soon">Help Center${chevR}</button><button class="row" data-act="soon">Trust Center${chevR}</button><button class="row" data-act="soon">Terms and Policies${chevR}</button><button class="row" data-act="clearCache">Clear cache<span class="r cache">2 MB</span></button><div class="row">Version<span class="r">1.0.0</span></div>`)}
+      ${sec('Preferences', `<button class="row" data-act="lang">App language${valR('English')}</button><button class="row" data-act="notif">Notification${chevR}</button><button class="row" data-act="coinHistory">Coin history${chevR}</button><button class="row" data-act="shareApp">Share the app${chevR}</button><button class="row" data-act="deleteData">Delete my data${chevR}</button>${S.signedIn ? `<button class="row" data-act="deleteAccount" style="color:var(--red)">Delete account${chevR}</button>` : ''}`)}
+      ${sec('Plan & privacy', `${S.pro ? `<button class="row" data-act="managePlan">Manage plan${valR(S.plan)}</button>` : ''}<button class="row" data-act="restore">Restore purchases${chevR}</button><button class="row" data-act="consent">AI photo sharing${valR(S.guideAgreed ? 'Agreed' : 'Not agreed')}</button>`)}
+      ${sec('Feedback & about', `<button class="row" data-act="contact">Contact us${chevR}</button><button class="row" data-act="soon">Help Center${chevR}</button><button class="row" data-act="soon">Trust Center${chevR}</button><button class="row" data-act="soon">Terms and Policies${chevR}</button><button class="row" data-act="clearCache">Clear cache<span class="r cache">2 MB</span></button><div class="row">Version<span class="r">1.0.0</span></div><button class="row" data-act="copySupportId">${S.signedIn ? 'Spark ID' : 'User ID'}<span class="r">${S.signedIn ? SPARK_ID : USER_ID} ${ic('doc')}</span></button>`)}
     </div></div></div><div class="abs" style="left:0;top:0;width:100%;height:120px;background:linear-gradient(#000 60%,transparent);pointer-events:none;z-index:29"></div>
     <div class="tb">${backBtn()}<span class="sp"></span>${S.signedIn && S.pro ? `<button class="circ s glass" data-act="editProfile" aria-label="Settings">${ic('gearo')}</button>` : ''}</div>`
   };
@@ -132,17 +133,34 @@ ACT.editField = el => {
 ACT.saveField = el => { const v = document.getElementById('fld').value.trim(); const k = el.dataset.k; if (el.closest('.sheet').querySelector('.tf.err') || (!v && k !== 'bio')) return; S.profile[k] = v; closeSheet(); setTimeout(() => { rerender(); toast('Profile updated'); }, 300); };
 ACT.gender = () => sheet({ title: 'Gender', html: `<div class="grp noic">${['Female', 'Male', 'Non-binary', "Don't display"].map(g => `<button class="row" data-act="setGender" data-v="${g}">${g}${S.profile.gender === g ? `<span class="r" style="color:var(--lime)">${ic('check')}</span>` : ''}</button>`).join('')}</div>` });
 ACT.setGender = el => { S.profile.gender = el.dataset.v; closeSheet(); setTimeout(rerender, 300); };
-ACT.birthday = () => {
-  const M = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  const col = (arr, sel, k) => `<div class="wheel" data-k="${k}" style="flex:1;height:200px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;padding:80px 0;text-align:center">${arr.map(v => `<div style="height:40px;line-height:40px;scroll-snap-align:center;font-size:20px" data-v="${v}">${v}</div>`).join('')}</div>`;
+/* PM draft 10/12 (REQ-140): the Birthday sheet checks the full date; under 18 or an impossible date shows the reason and does not save */
+const BDAY_M = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function bdayCheck(s) {
+  const pick = k => { const w = s.querySelector(`.wheel[data-k=${k}]`); return w.children[Math.min(w.children.length - 1, Math.max(0, Math.round(w.scrollTop / 40)))].dataset.v; };
+  const m = BDAY_M.indexOf(pick('m')), d = +pick('d'), y = +pick('y'); const dt = new Date(y, m, d); const now = new Date();
+  let msg = '';
+  if (dt.getMonth() !== m) msg = 'That date doesn’t exist. Check the day.';
+  else if (dt > now) msg = 'That date is in the future. Check the year.';
+  else { let age = now.getFullYear() - y; if (now.getMonth() < m || (now.getMonth() === m && now.getDate() < d)) age--; if (age < 18) msg = 'You must be 18 or older to use Spark. Check the year you entered.'; }
+  const e = s.querySelector('.bdayerr'), ok = s.querySelector('[data-act=saveBday]');
+  e.textContent = msg; e.hidden = !msg; s.querySelectorAll('.wheel').forEach(w => w.classList.toggle('bad', !!msg));
+  ok.classList.toggle('dis', !!msg); ok.style.opacity = msg ? .4 : ''; ok.style.pointerEvents = msg ? 'none' : ''; ok.setAttribute('aria-disabled', msg ? 'true' : 'false');
+  return !msg;
+}
+function openBirthday(preset = { m: 'August', d: '14', y: '2000' }) {
+  const col = (arr, k) => `<div class="wheel" data-k="${k}" style="flex:1;height:200px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;padding:80px 0;text-align:center">${arr.map(v => `<div style="height:40px;line-height:40px;scroll-snap-align:center;font-size:20px" data-v="${v}">${v}</div>`).join('')}</div>`;
+  const thisYear = new Date().getFullYear();
   const s = sheet({
-    title: 'Birthday', left: `<button class="circ s glass" data-act="closeSheet">${ic('close')}</button>`, right: `<button class="circ s glass prom" data-act="saveBday">${ic('check')}</button>`, html: `<div style="position:relative;display:flex;gap:8px;padding:0 8px 16px;-webkit-mask:linear-gradient(transparent,#000 35%,#000 65%,transparent);mask:linear-gradient(transparent,#000 35%,#000 65%,transparent)">
-    <div class="abs" style="left:0;right:0;top:80px;height:40px;border-radius:10px;background:var(--a100);pointer-events:none"></div>${col(M, 'August', 'm')}${col(Array.from({ length: 31 }, (_, i) => i + 1), 14, 'd')}${col(Array.from({ length: 60 }, (_, i) => 1960 + i), 2000, 'y')}</div>
-    <div class="fns n5 ctr" style="padding-bottom:8px">Only you can see your birthday.</div>`
+    title: 'Birthday', left: `<button class="circ s glass" data-act="closeSheet">${ic('close')}</button>`, right: `<button class="circ s glass prom" data-act="saveBday" aria-label="Save birthday">${ic('check')}</button>`, html: `<div style="position:relative;display:flex;gap:8px;padding:0 8px 8px;-webkit-mask:linear-gradient(transparent,#000 35%,#000 65%,transparent);mask:linear-gradient(transparent,#000 35%,#000 65%,transparent)">
+    <div class="abs" style="left:0;right:0;top:80px;height:40px;border-radius:10px;background:var(--a100);pointer-events:none"></div>${col(BDAY_M, 'm')}${col(Array.from({ length: 31 }, (_, i) => i + 1), 'd')}${col(Array.from({ length: thisYear - 1960 + 1 }, (_, i) => 1960 + i), 'y')}</div>
+    <div class="bdayerr fn" role="alert" hidden style="margin:0 8px 8px;padding:10px 12px;border-radius:12px;background:var(--red20);color:var(--red);font-weight:600"></div>
+    <div class="fns n5 ctr" style="padding-bottom:8px;font-weight:400">Only you can see your birthday. Spark is for people 18 and older.</div>`
   });
-  setTimeout(() => s.querySelectorAll('.wheel').forEach(w => { const k = w.dataset.k; const v = { m: 'August', d: '14', y: '2000' }[k]; const it = [...w.children].find(c => c.dataset.v == v); w.scrollTop = it.offsetTop - 80; }), 30);
-};
-ACT.saveBday = el => { const s = el.closest('.sheet'); const pick = k => { const w = s.querySelector(`.wheel[data-k=${k}]`); return w.children[Math.round(w.scrollTop / 40)].dataset.v; }; S.profile.bday = `${pick('m').slice(0, 3)} ${pick('d')}, ${pick('y')}`; closeSheet(); setTimeout(rerender, 300); };
+  setTimeout(() => { s.querySelectorAll('.wheel').forEach(w => { const it = [...w.children].find(c => c.dataset.v == preset[w.dataset.k]); w.scrollTop = it.offsetTop - 80; let t = 0; w.addEventListener('scroll', () => { cancelAnimationFrame(t); t = requestAnimationFrame(() => bdayCheck(s)); }); }); bdayCheck(s); }, 30);
+  return s;
+}
+ACT.birthday = () => openBirthday();
+ACT.saveBday = el => { const s = el.closest('.sheet'); if (!bdayCheck(s)) return; const pick = k => { const w = s.querySelector(`.wheel[data-k=${k}]`); return w.children[Math.round(w.scrollTop / 40)].dataset.v; }; S.profile.bday = `${pick('m').slice(0, 3)} ${pick('d')}, ${pick('y')}`; closeSheet(); setTimeout(rerender, 300); };
 ACT.setPic = () => sheet({
   title: 'Profile picture', html: `<div style="display:flex;flex-direction:column;gap:16px;padding-bottom:12px">
   <div style="display:flex;gap:12px">${[['camera', 'Take a photo'], ['library', 'Choose photo']].map(([i, l]) => `<button class="press" data-act="pickPic" data-v="${SELFIE2}" style="flex:1;height:56px;border-radius:20px;background:var(--a100);display:flex;align-items:center;gap:12px;padding:0 16px"><span class="icbox" style="width:24px;height:24px;font-size:20px">${ic(i)}</span><span class="shs">${l}</span></button>`).join('')}</div>
@@ -171,7 +189,7 @@ SCREENS.refill = ({ sel = 1 } = {}) => ({
     <div class="tb">${backBtn()}</div>`
 });
 ACT.pack = el => { stack[stack.length - 1].args.sel = +el.dataset.i; rerender(); };
-ACT.buyPack = () => { const [c, b, p] = PACKS[stack[stack.length - 1].args.sel ?? 1]; const add = c + b; S.coins += add; S.spent = true; S.histEmpty = false; replace('topup', { add, c, b, paid: '$' + p }, 'fade'); };
+ACT.buyPack = () => storeOutcome(ACT.buyPack, () => { const [c, b, p] = PACKS[stack[stack.length - 1].args.sel ?? 1]; const add = c + b; S.coins += add; S.spent = true; S.histEmpty = false; replace('topup', { add, c, b, paid: '$' + p }, 'fade'); });
 
 /* Top-up success (06b) */
 SCREENS.topup = ({ add = 800, c = 750, b = 50 }) => ({ // Figma 1367:18953 · Gift · Claim offer · Option 1 – Spotlight
@@ -255,13 +273,14 @@ SCREENS.paywall = ({ sel = 0 } = {}) => {
     el._iv = setInterval(() => { if (drag || !el.isConnected || matchMedia('(prefers-reduced-motion: reduce)').matches) return; t += .03; set(50 + Math.sin(t) * 22); }, 30); }
   };
 };
-ACT.payLink = el => toast(el.dataset.v === 'Contact Us' ? 'Opening email…' : el.dataset.v === 'Restore Purchases' ? 'Restore Purchases is not simulated in this build' : 'Opens in your browser', { icon: '' });
+/* PM draft 10/12 (REQ-49, REQ-55, REQ-63): Contact Us opens the in-app form; Restore Purchases runs the restore (draft.js) */
+ACT.payLink = el => el.dataset.v === 'Contact Us' ? go('contact', {}) : el.dataset.v === 'Restore Purchases' ? ACT.restore() : toast('Opens in your browser', { icon: '' });
 ACT.plan = el => { stack[stack.length - 1].args.sel = +el.dataset.i; rerender(); };
 /* PM 10/12 (REQ-132): after a purchase every screen that shows the plan (Coins card, Pro label, header badge) is rebuilt at once */
 function refreshStack() {
   stack.forEach((s, i) => { if (i === stack.length - 1) return; if (s.name === 'create') s.args.fresh = false; const sc = s.el.querySelector('.scroll'); const top = sc ? sc.scrollTop : 0; const disp = s.el.style.display; const el = build(s.name, s.args); s.el.replaceWith(el); s.el = el; el.style.display = disp; mountEl(el); const sc2 = el.querySelector('.scroll'); if (sc2) sc2.scrollTop = top; });
   rerender({ instant: true }); pauseOthers(stack[stack.length - 1].el);
 }
-ACT.claim = () => { const sel = stack[stack.length - 1].args.sel ?? 0; const name = sel === 0 ? 'Weekly' : 'Monthly'; const P = PLANS[name]; const add = sel === 0 ? P.firstCoins : P.coins;
+ACT.claim = () => storeOutcome(ACT.claim, () => { const sel = stack[stack.length - 1].args.sel ?? 0; const name = sel === 0 ? 'Weekly' : 'Monthly'; const P = PLANS[name]; const add = sel === 0 ? P.firstCoins : P.coins;
   S.pro = true; S.plan = name; S.planTotal = add; S.planUsed = 0; S.planReset = name === 'Weekly' ? 'Dec 17, 2026' : 'Jan 10, 2027'; S.coins += add; S.histEmpty = false;
-  back(); setTimeout(() => { refreshStack(); toast('Welcome to Spark Pro', { icon: `<img src="img/crown.png" alt="" style="width:20px;height:20px">` }); }, 450); };
+  back(); setTimeout(() => { refreshStack(); toast('Welcome to Spark Pro', { icon: `<img src="img/crown.png" alt="" style="width:20px;height:20px">` }); }, 450); });

@@ -79,7 +79,7 @@ const AVATAR = '2a4f3e6bef';
 /* ---------- state ---------- */
 const S = {
   tab: 'video', galleryTab: 'video', signedIn: false, pro: false, coins: 480,
-  plan: 'Weekly', planUsed: 690, planTotal: 1000, planReset: 'Dec 17, 2026', checked: {}, histEmpty: true, feedSound: false,
+  purchaseBlocked: false, nextBuy: 'ok', payIssue: false, restoreResult: '', planNext: '', plan: 'Weekly', planUsed: 690, planTotal: 1000, planReset: 'Dec 17, 2026', checked: {}, histEmpty: true, feedSound: false,
   bookmarks: new Set(), collections: [
     { id: 'default', name: 'Default collection', items: ['neon', 'cosmic', 'lavender'], def: true },
     { id: 'bday', name: 'Birthday ideas', items: ['cake', 'thirty'] },
@@ -106,7 +106,7 @@ let pendingGo = null;
 function go(name, args, anim = 'push') {
   if (busy) { pendingGo = [name, args, anim]; return; } const el = build(name, args); if (!el) return;
   const prev = stack[stack.length - 1];
-  stack.push({ name, args, el });
+  stack.push({ name, args: args || {}, el });
   $phone().appendChild(el); mountEl(el); el.classList.add('fresh'); setTimeout(() => el.classList.remove('fresh'), 700);
   if (prev && anim !== 'none') { busy = true; el.classList.add('enter-' + anim); if (anim === 'push') prev.el.classList.add('leave-push');
     setTimeout(() => { el.classList.remove('enter-' + anim); prev.el.classList.remove('leave-push'); prev.el.style.display = 'none'; busy = false; if (pendingGo) { const p = pendingGo; pendingGo = null; go(...p); } }, anim === 'push' ? 420 : 450); }
@@ -158,9 +158,9 @@ function alertBox({ icon = '', title, msg = '', acts, h = false }) {
   p.appendChild(d);
 }
 let toastT;
-function toast(text, { act = '', fn = null, icon = 'check', ms = 3200, pos = 'top' } = {}) {
+function toast(text, { act = '', fn = null, icon = 'check', ms = 3200, pos = 'top', tall = false } = {}) {
   const p = $phone(); p.querySelectorAll('.toast').forEach(n => n.remove()); clearTimeout(toastT);
-  const t = document.createElement('div'); t.className = 'toast glass dark' + (pos === 'bottom' ? ' bottom' : '');
+  const t = document.createElement('div'); t.className = 'toast glass dark' + (pos === 'bottom' ? ' bottom' : '') + (tall ? ' tall' : '');
   const iconHtml = icon === 'check' ? `<img src="img/lg_check.png" alt="">` : icon === 'bell' ? `<span class="icbox bellring" style="width:20px;height:20px">${ic('bell')}</span>` : icon;
   t.innerHTML = `${iconHtml}<span>${text}</span>${act ? `<button class="act">${act} ${ic('chev')}</button>` : ''}`;
   if (fn) t.querySelector('.act').onclick = () => { t.remove(); fn(); };
@@ -194,7 +194,7 @@ const ACT = {
   tab: el => { if (S.tab === el.dataset.v && stack.length === 1) { const sc = stack[0].el.querySelector('.scroll'); if (sc) smoothScroll(sc, 'scrollTop', 0, 500, null, easeOutQuint); return; } S.tab = el.dataset.v; withTransition(() => reset('tab_' + S.tab)); },
   search: () => toast('Search is coming soon', { icon: '' }),
   paywall: () => go('paywall', {}, 'up'),
-  coins: () => go('refill', {}),
+  coins: () => openRefill(),
 };
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el || !document.getElementById('phone').contains(el)) return;

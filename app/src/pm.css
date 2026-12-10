@@ -2,6 +2,7 @@
 #pmlayer{position:absolute;inset:0;pointer-events:none;z-index:9990;overflow:hidden;border-radius:inherit}
 .pm-tag{position:absolute;height:16px;padding:0 7px;border-radius:8px;background:#ff9f0a;color:#1a1000;font:700 10px/16px -apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;letter-spacing:0;white-space:nowrap;max-width:300px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 4px rgba(0,0,0,.55);box-sizing:border-box}
 .pm-tag.pm-new{background:#ffd60a}
+.pm-tag.pm-draft{background:#64d2ff;color:#001a24}
 .pm-ring{position:absolute;border:2px solid #ff9f0a;border-radius:12px;box-sizing:border-box;animation:pmring .9s ease-in-out 3}
 .pm-ring.ok{border-color:#30d158}
 @keyframes pmring{50%{opacity:.35}}
@@ -29,6 +30,7 @@
 #pmck .pmck-t b{display:inline-block;min-width:34px;margin-right:6px;color:#ffb340}
 #pmck li.v-a .pmck-t b,#pmck li.v-f .pmck-t b{color:#30d158}
 #pmck li.v-c .pmck-t b{color:#8e8e93}
+#pmck li.v-d .pmck-t b{color:#64d2ff}
 #pmck small{color:#8e8e93;font-size:11px}
 #pmck small em{font-style:normal;color:#c7c7cc}
 #pmck p{margin:3px 0 0;color:#a1a1a6;font-size:12px}
