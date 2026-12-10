@@ -10,8 +10,7 @@
    | Delete account            | Signed-in user leaving                                 | What is lost                               | Cancel                           |
    | Birthday under 18         | Person entering a birthday                             | Why it can't be saved                      | The wheels                       |
    | AI photo sharing          | User checking or withdrawing consent                   | Agreed or not                              | Policy text                      |
-   | Contact us                | Anyone with a problem, from More, Paywall or Profile   | The message box                            | The attached IDs                 |
-   | Result ⋯ menu             | Maker who just got a result                            | Save / Try again stay primary              | Remake, Delete, Report           | */
+   | Contact us                | Anyone with a problem, from More, Paywall or Profile   | The message box                            | The attached IDs                 | */
 const SPARK_ID = '7634100170', USER_ID = '5H2K-9QX3';
 const ERR_IMG = '<img src="img/lg_error.png" style="width:56px;height:56px;margin:4px auto 12px" alt="">';
 const kvDraft = (l, v) => '<div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="c1 n5">' + l + '</span><span style="font-size:14px;line-height:20px;font-weight:500">' + v + '</span></div>';
@@ -45,9 +44,15 @@ ACT.restore = () => {
 };
 
 /* ---------- Manage plan (REQ-54) + payment reminder (REQ-60, REQ-149; copy is a sample, trigger to be decided) ---------- */
-function payReminder() {
+function payReminder() { /* PM 10/12 (REQ-60, REQ-149): only while the store reports a payment problem (grace period / billing retry); one line + one button to the store's payment page */
   if (!S.pro || !S.payIssue) return '';
-  return '<div role="alert" style="margin:12px 1px 0;border-radius:20px;padding:14px 16px;background:var(--orange20);box-shadow:inset 0 0 0 1px rgba(255,159,10,.4);display:flex;gap:12px;align-items:flex-start"><span style="color:var(--orange);font-size:20px;margin-top:1px">' + ic('warn') + '</span><span style="flex:1"><span class="shs" style="display:block">We couldn’t renew your ' + S.plan + ' plan</span><span class="fn" style="display:block;margin-top:2px;color:rgba(255,255,255,.75)">Update your payment method in App Store or Google Play. You can keep using your plan coins while we retry.</span><button data-act="storePage" data-v="payment" style="margin-top:8px;font-size:15px;font-weight:600;color:#fff;text-decoration:underline">Update payment</button></span></div>';
+  return '<div role="alert" style="margin:12px 1px 0;border-radius:20px;padding:14px 16px;background:var(--orange20);box-shadow:inset 0 0 0 1px rgba(255,159,10,.4);display:flex;gap:12px;align-items:flex-start"><span style="color:var(--orange);font-size:20px;margin-top:1px">' + ic('warn') + '</span><span style="flex:1"><span class="shs" style="display:block">Payment issue. Update your payment method to keep your plan.</span><button data-act="storePage" data-v="payment" style="margin-top:8px;font-size:15px;font-weight:600;color:#fff;text-decoration:underline">Update payment</button></span></div>';
+}
+/* PM 10/12 (REQ-54, DR5): expired plan = signed in, no plan, S.planExpired; "Renew plan" opens the Paywall. */
+S.planExpired = false;
+function renewBlock() {
+  if (S.pro || !S.signedIn || !S.planExpired) return '';
+  return '<div style="margin:12px 1px 0;border-radius:20px;padding:14px 16px;background:var(--a100);display:flex;gap:12px;align-items:center"><span style="flex:1"><span class="shs" style="display:block">Your plan has ended</span><span class="fn n5" style="display:block;margin-top:2px">Renew to get plan coins again.</span></span><button class="btn glass prom" style="height:40px;padding:0 18px;font-weight:600" data-act="paywall">Renew plan</button></div>';
 }
 ACT.storePage = el => toast(el.dataset.v === 'cancel' ? 'Opens your store’s subscription page' : 'Opens your store’s payment settings', { icon: '', ms: 3500 });
 ACT.managePlan = () => go('managePlan', {});
@@ -58,11 +63,11 @@ SCREENS.managePlan = () => {
     html: '<div class="scroll"><div style="padding:124px 16px 48px;display:flex;flex-direction:column;gap:24px">' +
       '<div style="display:flex;flex-direction:column;gap:12px"><div class="hl">Current plan</div>' + card('<div class="t2">' + cur + '</div><div style="display:flex;gap:20px;margin-top:12px;white-space:nowrap">' + kvDraft('Price', P.price + ' per ' + P.per) + kvDraft('Plan coins used', fmt(S.planUsed) + ' of ' + fmt(S.planTotal)) + kvDraft(cx ? 'Ends' : 'Renews', S.planReset) + '</div>' +
         (cx ? '<div class="fn" style="margin-top:12px;color:rgba(255,255,255,.75)">You cancelled this plan. You keep it and its plan coins until ' + S.planReset + '.</div>' : '') +
-        (sched && !cx ? '<div class="fn" style="margin-top:12px;color:rgba(255,255,255,.75)">Switches to ' + sched + ' on ' + S.planReset + '. You keep ' + cur + ' until then.</div>' : '')) + '</div>' +
+        (sched && !cx ? '<div class="fn" style="margin-top:12px;color:rgba(255,255,255,.75)">Changes to ' + sched + ' on ' + S.planReset + '</div>' : '')) + '</div>' +
       '<div style="display:flex;flex-direction:column;gap:12px"><div class="hl">Change plan</div>' + card('<div style="display:flex;align-items:baseline;justify-content:space-between"><span class="shs">' + oth + '</span><span class="shs">' + O.price + ' per ' + O.per + '</span></div><div class="fn n5" style="margin-top:2px">' + fmt(O.coins) + ' coins per ' + O.per + '</div>' +
         '<button class="btn glass m ' + (sched || cx ? 'dis' : '') + '" style="margin-top:14px" data-act="switchPlan" data-v="' + oth + '">' + (cx ? 'Plan is cancelled' : sched ? 'Scheduled for ' + S.planReset : 'Switch to ' + oth) + '</button>') +
         '<div class="fn n5" style="padding:0 4px">' + (cx ? '' : cur === 'Weekly' ? 'Starts now. Your plan coins become 2,500, minus the coins you used this week.' : 'Starts when your current period ends. No coins are taken away.') + '</div></div>' +
-      (S.payIssue ? '<div role="alert" class="fn" style="padding:10px 12px;border-radius:12px;background:var(--orange20);font-weight:600">We couldn’t renew your plan. <button data-act="storePage" data-v="payment" style="font:inherit;text-decoration:underline">Update payment</button></div>' : '') + '<div style="display:flex;flex-direction:column;gap:12px">' + (cx ? '' : '<div class="grp noic" style="border-radius:20px"><button class="row" data-act="storePage" data-v="cancel">Cancel plan<span class="r">Opens your store ' + ic('chev') + '</span></button></div>') +
+      (S.payIssue ? '<div role="alert" class="fn" style="padding:10px 12px;border-radius:12px;background:var(--orange20);font-weight:600">Payment issue. Update your payment method to keep your plan. <button data-act="storePage" data-v="payment" style="font:inherit;text-decoration:underline">Update payment</button></div>' : '') + '<div style="display:flex;flex-direction:column;gap:12px">' + (cx ? '' : '<div class="grp noic" style="border-radius:20px"><button class="row" data-act="storePage" data-v="cancel">Cancel plan<span class="r">Opens your store ' + ic('chev') + '</span></button></div>') +
       '<div class="fn n5" style="padding:0 4px">Plan coins reset each billing period; coin packs never expire.</div></div>' +
       '</div></div><div class="abs" style="left:0;top:0;width:100%;height:120px;background:linear-gradient(#000 60%,transparent);pointer-events:none;z-index:29"></div><div class="tb">' + backBtn() + '<div class="ttl">Manage plan</div></div>'
   };
@@ -77,7 +82,7 @@ ACT.switchPlan = el => {
 ACT.deleteAccount = () => alertBox({
   title: 'Delete your account?',
   msg: 'Your account, creations and saved templates are deleted within 24 hours. Your ' + fmt(S.coins) + ' coins are lost.' + (S.pro ? ' Your ' + S.plan + ' plan is not cancelled: cancel it in App Store or Google Play, or you keep being charged.' : '') + ' This can’t be undone.',
-  acts: [{ t: 'Delete account', cls: 'des', fn: () => { setFirstUse(true); S.coins = 0; S.payIssue = false; S.planNext = ''; S.planCancelled = false; reset('tab_gallery'); setTimeout(() => { go('profile'); toast('Account deletion requested. It finishes within 24 hours.', { icon: '', tall: true, ms: 5000 }); }, 150); /* the device goes back to a guest with no creations, saved templates or profile */ } }, { t: 'Cancel' }]
+  acts: [{ t: 'Delete account', cls: 'des', fn: () => { setFirstUse(true); S.coins = 0; S.payIssue = false; S.planExpired = false; S.planNext = ''; S.planCancelled = false; reset('tab_gallery'); setTimeout(() => { go('profile'); toast('Account deletion requested. It finishes within 24 hours.', { icon: '', tall: true, ms: 5000 }); }, 150); /* the device goes back to a guest with no creations, saved templates or profile */ } }, { t: 'Cancel' }]
 });
 
 /* ---------- AI photo sharing: status + Withdraw consent (REQ-61) ---------- */
@@ -124,14 +129,3 @@ ACT.contactSend = el => {
     if (stack[stack.length - 1].name === 'contact') back(); setTimeout(() => toast('Message sent. We’ll reply by email.', { tall: true, ms: 4500 }), 450);
   }, 900);
 };
-
-/* ---------- Result ⋯ menu (draft asked by the PM 10/12; REQ-28 lists no ⋯, REQ-31 puts Report in the Gallery viewer): Remake, Delete, Report ---------- */
-ACT.resultMore = () => {
-  const el = stack[stack.length - 1].el; const old = el.querySelector('.gmenu'); if (old) { old.remove(); return; }
-  const m = document.createElement('div'); m.className = 'gmenu glass dark abs';
-  m.style.cssText = 'left:148px;top:120px;width:238px;border-radius:24px;padding:10px 0;z-index:60;animation:pop .2s var(--ease) both;transform-origin:top right';
-  m.innerHTML = [['retry', 'Remake', 'resultRemake'], ['trash', 'Delete', 'resultDelete'], ['flag', 'Report', 'galReport']].map(([i, l, a]) => '<button data-act="' + a + '" style="width:100%;height:40px;display:flex;align-items:center;gap:8px;padding:0 22px;font-size:17px;' + (a === 'resultDelete' ? 'color:#ff4245' : '') + '"><span style="width:28px;display:flex;justify-content:center;font-size:16px">' + ic(i) + '</span>' + l + '</button>').join('');
-  el.appendChild(m); setTimeout(() => el.addEventListener('click', function off(e) { if (!m.contains(e.target) || e.target.closest('button')) { setTimeout(() => m.remove(), 0); el.removeEventListener('click', off); } }), 0);
-};
-ACT.resultRemake = () => { const id = stack[stack.length - 1].args.id || 'neon'; go('create', { id, people: (T[id] || {}).people || 1 }); }; /* Remake = Create of the same template with an empty photo slot; Try again re-runs with the same photo */
-ACT.resultDelete = () => galAlert('Delete this creation?', 'It’ll be removed from your Gallery on all your devices. This can’t be undone.', 'Delete', 'Cancel', () => { const id = stack[stack.length - 1].args.id || 'neon'; if (isVid(T[id] || T.neon)) { if (GAL_VIDEO[0]) GAL_VIDEO[0][1].shift(); } else GAL_IMAGE.shift(); /* sample data: the latest creation leaves the Gallery */ ACT.resultBack(); setTimeout(() => toast('Deleted 1 item'), 500); });

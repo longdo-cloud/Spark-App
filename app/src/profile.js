@@ -50,7 +50,7 @@ SCREENS.profile = () => {
        <span style="font-size:20px;font-weight:700;margin-top:20px">Tap to sign in</span><span style="font-size:15px;color:rgba(255,255,255,.6);margin-top:4px">to save your creations and templates</span></button>`;
   const sec = (t, rows) => `<div style="display:flex;flex-direction:column;gap:12px"><div style="font-size:17px;line-height:22px;font-weight:600">${t}</div><div class="grp noic" style="border-radius:20px">${rows}</div></div>`;
   return {
-    html: `<div class="scroll"><div style="padding:122px 16px 100px">${head}${payReminder()}${creditsCard()}
+    html: `<div class="scroll"><div style="padding:122px 16px 100px">${head}${payReminder()}${renewBlock()}${creditsCard()}
       <div style="display:flex;flex-direction:column;gap:24px;margin-top:${S.pro ? 20 : 24}px">
       ${sec('Preferences', `<button class="row" data-act="lang">App language${valR('English')}</button><button class="row" data-act="notif">Notification${chevR}</button><button class="row" data-act="coinHistory">Coin history${chevR}</button><button class="row" data-act="shareApp">Share the app${chevR}</button><button class="row" data-act="deleteData">Delete my data${chevR}</button>${S.signedIn ? `<button class="row" data-act="deleteAccount" style="color:var(--red)">Delete account${chevR}</button>` : ''}`)}
       ${sec('Plan & privacy', `${S.pro ? `<button class="row" data-act="managePlan">Manage plan${valR(S.plan)}</button>` : ''}<button class="row" data-act="restore">Restore purchases${chevR}</button><button class="row" data-act="consent">AI photo sharing${valR(S.guideAgreed ? 'Agreed' : 'Not agreed')}</button>`)}
@@ -282,5 +282,5 @@ function refreshStack() {
   rerender({ instant: true }); pauseOthers(stack[stack.length - 1].el);
 }
 ACT.claim = () => storeOutcome(ACT.claim, () => { const sel = stack[stack.length - 1].args.sel ?? 0; const name = sel === 0 ? 'Weekly' : 'Monthly'; const P = PLANS[name]; const add = sel === 0 ? P.firstCoins : P.coins;
-  S.pro = true; S.plan = name; S.planTotal = add; S.planUsed = 0; S.planReset = name === 'Weekly' ? 'Dec 17, 2026' : 'Jan 10, 2027'; S.coins += add; S.histEmpty = false;
+  S.pro = true; S.planExpired = false; S.plan = name; S.planTotal = add; S.planUsed = 0; S.planReset = name === 'Weekly' ? 'Dec 17, 2026' : 'Jan 10, 2027'; S.coins += add; S.histEmpty = false;
   back(); setTimeout(() => { refreshStack(); toast('Welcome to Spark Pro', { icon: `<img src="img/crown.png" alt="" style="width:20px;height:20px">` }); }, 450); });
