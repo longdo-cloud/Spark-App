@@ -29,7 +29,7 @@ function gridCard(t) {
    <button style="${BM_BTN}" data-act="toggleBm" data-v="${t.id}" aria-label="Save">${ic(bm ? 'bookmarkf' : 'bookmark')}</button></div>`;
 }
 SCREENS.grid = ({ title = '🔥 Trending AI Video' }) => {
-  const clean = title.replace(/^[^A-Za-z]+/, '').trim() || 'Trending AI Video';
+  const clean = title.replace(/^[^A-Za-z0-9]+/, '').trim() || 'Trending AI Video'; /* keep digits: "2000s Vibe" */
   /* PM 01/12/2026: lưới ảnh lọc theo category của tiêu đề (đủ 2 mẫu trở lên), không thì hiện mọi mẫu ảnh */
   const isPhoto = /Photo|Birthday|Portrait|Art|Cute|Couple|Holiday|2000s/.test(clean); const byCat = FEED_PHOTO.concat('papercut').filter(id => clean.includes(T[id].cat));
   const ids = isPhoto ? (byCat.length >= 2 ? byCat : FEED_PHOTO.concat('papercut')) : ['granny', 'giant', 'whale', 'gameday', 'rain', 'pool', 'storm', 'space', 'moon', 'nurse', 'moss', 'melon', 'snack', 'chefs', 'billionaire', 'neon', 'cosmic', 'street', 'skyhero', 'pinkhair'];
@@ -223,7 +223,7 @@ function guidelinesSheet(next) {
     title: 'Before you add a photo', html: `<div style="display:flex;flex-direction:column;gap:24px;padding-bottom:4px">
     <div><div class="hl" style="display:flex;align-items:center;gap:8px"><span style="width:20px;height:20px;border-radius:5px;background:#0a84ff;display:flex;align-items:center;justify-content:center;font-size:12px">${ic('face')}</span>Works great</div>
       <div style="display:flex;gap:8px;margin:12px 0 8px">${ex.map(h => `<img src="${IMG(h)}" style="width:84px;height:104px;border-radius:16px;object-fit:cover" alt="">`).join('')}</div>
-      <div class="fn n5">${tool ? 'Your own photo · head to toe works best · one person' : 'Your own selfie · face the camera · one person'}</div></div>
+      <div class="fn n5">${tool ? 'Your own photo · clear and well lit · one person' : 'Your own selfie · face the camera · one person'}</div></div>
     <div><div class="hl" style="display:flex;align-items:center;gap:8px"><span style="font-size:17px">⚠️</span>Permission required</div>
       <ul style="margin:16px 0 0 22px;padding:0;display:flex;flex-direction:column;gap:8px;color:rgba(255,255,255,.85);font-size:15px;line-height:20px">
       <li>Your photo is sent to third-party AI providers to make your result.</li><li>They use it only for that — nothing else.</li><li>Your original photo is deleted within 24 hours.</li><li>I'm in this photo, or everyone in it allowed me to use it.</li><li>I'm 18 or older, or of legal age where I live.</li></ul>
@@ -343,7 +343,7 @@ function discardDialog(onDiscard) {
 ACT.doCreate = () => {
   const st = curSetup(); const price = priceOf(st);
   if (S.coins < price) { notEnoughCoins(price - S.coins); return; }
-  S.coins -= price; go('making', { id: st.id, photo: st.photos[0], price });
+  S.coins -= price; S.histEmpty = false; go('making', { id: st.id, photo: st.photos[0], price });
 };
 function notEnoughCoins(need) {
   alertBox({ icon: `<img src="img/coin.png" style="width:56px;height:56px;margin:4px auto 12px" alt="">`, title: `You need ${need} more coins`, msg: 'Get more coins to make this.', h: true, acts: [{ t: 'Cancel' }, { t: 'Get coins', cls: 'def', fn: () => go('refill', { returnTo: true }) }] });
@@ -426,6 +426,6 @@ ACT.resultBack = () => { const prev = stack[stack.length - 2]; if (prev && (prev
 /* PM 10/12 (REQ-29): Share after Save sends the creation itself, not the template link (that sheet, with Copy link and Report, stays in the feed) */
 function shareWorkSheet() { const soc = [['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['facebook', 'Facebook'], ['whatsapp', 'WhatsApp'], ['more', 'Other']]; sheet({ title: 'Share', html: `<div style="display:flex;gap:2px;padding-bottom:16px;justify-content:center">${soc.map(([k, l]) => `<button class="press" data-act="shareTo" style="width:70px;display:flex;flex-direction:column;align-items:center;gap:4px"><img src="img/soc_${k}.png" style="width:48px;height:48px" alt=""><span class="c1" style="font-weight:700">${l}</span></button>`).join('')}</div>` }); }
 ACT.saveAlbum = () => toast('Saved to Album', { act: 'Share', fn: shareWorkSheet });
-ACT.tryAgain = el => { const id = el.dataset.v; const price = +el.dataset.price || priceFor(T[id]); if (S.coins < price) { notEnoughCoins(price - S.coins); return; } S.coins -= price; replace('making', { id, price }, 'fade'); };
+ACT.tryAgain = el => { const id = el.dataset.v; const price = +el.dataset.price || priceFor(T[id]); if (S.coins < price) { notEnoughCoins(price - S.coins); return; } S.coins -= price; S.histEmpty = false; replace('making', { id, price }, 'fade'); };
 ACT.anotherPhoto = el => { const id = el.dataset.v; reset(T[id].tool ? 'tab_tools' : isVid(T[id]) ? 'tab_video' : 'tab_photo'); go('create', { id }, 'none'); };
 ACT.playToggle = el => { const v = el.querySelector('video'), b = el.querySelector('.playbtn'); if (!v) { b.style.opacity = b.style.opacity === '0' ? 1 : 0; return; } if (v.paused) { v.play(); b.style.opacity = 0; } else { v.pause(); b.style.opacity = 1; } };

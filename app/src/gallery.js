@@ -150,11 +150,12 @@ ACT.galRemake = () => { const v = stack[stack.length - 1].args.kind === 'video';
 /* PM 10/12 (REQ-32): a real delete from the viewer; the box says "from this device" for an upload and "on all your devices" for a creation */
 ACT.galDel = () => { const a = stack[stack.length - 1].args; const up = a.src === 'uploads';
   galAlert('Delete this item?', up ? 'It\'ll be removed from this device. This can\'t be undone.' : 'It\'ll be removed from your Gallery on all your devices. This can\'t be undone.', 'Delete', 'Cancel', () => {
-    if (a.kind === 'video') { if (GAL_VIDEO[a.g]) GAL_VIDEO[a.g][1].splice(a.i, 1); } else if (up) GAL_UPLOADS.splice(a.i, 1); else GAL_IMAGE.splice(a.i, 1);
+    const rm = (arr, i) => { const k = i != null ? i : arr.indexOf(a.img); if (k >= 0) arr.splice(k, 1); };
+    if (a.kind === 'video') { if (GAL_VIDEO[a.g]) rm(GAL_VIDEO[a.g][1], a.i); } else if (up) rm(GAL_UPLOADS, a.i); else rm(GAL_IMAGE, a.i);
     back(); setTimeout(() => { const c = stack[stack.length - 1]; if (c && c.name === 'tab_gallery') rerender(); toast('Deleted 1 item'); }, 450); }); };
 /* PM 10/12 (REQ-31): Report a creation from the ⋯ menu; pick a reason, add a note if you want */
 ACT.galReport = () => { const m = stack[stack.length - 1].el.querySelector('.gmenu'); if (m) m.remove(); const rs = ['Inappropriate content', 'Looks wrong or broken', 'Copyright issue', 'Something else'];
-  const s = sheet({ title: 'Report this creation', html: `<div class="grp noic">${rs.map(r => `<button class="row" data-act="galRepPick">${r}<span class="r tick" style="color:var(--lime);visibility:hidden">${ic('check')}</span></button>`).join('')}</div>
+  const s = sheet({ title: stack[stack.length - 1].args.src === 'uploads' ? 'Report this photo' : 'Report this creation', html: `<div class="grp noic">${rs.map(r => `<button class="row" data-act="galRepPick">${r}<span class="r tick" style="color:var(--lime);visibility:hidden">${ic('check')}</span></button>`).join('')}</div>
     <input id="repnote" placeholder="Add a note (optional)" maxlength="200" style="width:100%;height:50px;margin-top:12px;padding:0 16px;border-radius:16px;background:var(--a100);border:0;outline:0;color:#fff;font:inherit">
     <button class="btn glass dis repsend" style="height:50px;margin:12px 0 8px" data-act="galRepSend">Send report</button>` }); };
 ACT.galRepPick = el => { const s = el.closest('.sheet'); s.querySelectorAll('.row .tick').forEach(t => { t.style.visibility = 'hidden'; }); el.querySelector('.tick').style.visibility = 'visible'; s.dataset.picked = 1; const b = s.querySelector('.repsend'); b.classList.remove('dis'); b.classList.add('prom'); };
