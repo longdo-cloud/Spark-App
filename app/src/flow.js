@@ -21,7 +21,7 @@ function chipsRow(active, filterAct = 'cats') {
   <div class="abs" style="right:0;top:0;width:105px;height:36px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask:linear-gradient(90deg,transparent,#000 55%);mask:linear-gradient(90deg,transparent,#000 55%);pointer-events:none"></div>
   <button class="abs" style="right:16px;top:0;width:36px;height:36px;display:flex;align-items:center;justify-content:center" data-act="${filterAct}" aria-label="Filter">${FILTER_SVG}</button></div>`;
 }
-/* PM 2026-11-30 (REQ-73, REQ-74): no coin price on grid cards; price lives on the feed detail and the Create button */
+/* PM 2026-11-30 (REQ-73, REQ-74): no coin price on grid cards; price lives only under the Create button (PM 10/12: not on the feed, REQ-9) */
 function gridCard(t) {
   const bm = S.bookmarks.has(t.id);
   return `<div class="mcard press" style="width:179px;height:318px;border-radius:20px" data-act="openTpl" data-v="${t.id}">${t.v ? `<video src="v/${t.v}.mp4" poster="${IMG(t.img)}" muted loop playsinline preload="metadata" data-auto></video>` : `<img src="${IMG(t.img)}" alt="" loading="lazy">`}
@@ -58,7 +58,8 @@ SCREENS.feed = ({ id = 'neon', cat }) => {
     <div class="abs" style="left:0;bottom:0;width:100%;height:325px;background:linear-gradient(transparent,rgba(0,0,0,.8))"></div>
     <div class="abs fmeta" style="left:16px;top:700px;width:300px">
       <div style="font-size:36px;line-height:43px;font-weight:800;font-style:italic;letter-spacing:-.5px">${t.name}</div>
-      <div class="fns" style="display:flex;align-items:center;gap:4px;margin-top:4px;color:rgba(255,255,255,.85)"><img src="img/coin.png" style="width:20px;height:20px" alt="">${t.price} coins</div></div>
+      <!-- PM 10/12/2026 (REQ-9, PRD VI 2.2): feed bỏ hẳn giá coin ở mọi trạng thái; giá chỉ ở dòng dưới Create -->
+    </div>
     <div class="abs fside" style="left:340px;top:${t.v ? 681 : 732}px;display:flex;flex-direction:column;gap:12px"><!-- PM 01/12/2026 (anh Thiện): icon bên phải feed bỏ chữ Save / More, giữ aria-label -->
       <button class="press" data-act="feedSave" data-v="${t.id}" aria-label="Save" style="display:flex;flex-direction:column;align-items:center"><span class="circ glass dark">${ic(bm ? 'bookmarkf' : 'bookmark')}</span></button>
       <button class="press" data-act="more" data-v="${t.id}" aria-label="More" style="display:flex;flex-direction:column;align-items:center"><span class="circ glass dark">${ic('ellipsis')}</span></button>
