@@ -79,7 +79,7 @@ const AVATAR = '2a4f3e6bef';
 /* ---------- state ---------- */
 const S = {
   tab: 'video', galleryTab: 'video', signedIn: false, pro: false, coins: 480,
-  purchaseBlocked: false, nextBuy: 'ok', payIssue: false, restoreResult: '', planNext: '', plan: 'Weekly', planUsed: 690, planTotal: 1000, planReset: 'Dec 17, 2026', checked: {}, histEmpty: true, feedSound: false,
+  purchaseBlocked: false, planCancelled: false, sendFail: false, nextBuy: 'ok', payIssue: false, restoreResult: '', planNext: '', plan: 'Weekly', planUsed: 690, planTotal: 1000, planReset: 'Dec 17, 2026', checked: {}, histEmpty: true, feedSound: false,
   bookmarks: new Set(), collections: [
     { id: 'default', name: 'Default collection', items: ['neon', 'cosmic', 'lavender'], def: true },
     { id: 'bday', name: 'Birthday ideas', items: ['cake', 'thirty'] },

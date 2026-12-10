@@ -233,7 +233,7 @@ function guidelinesSheet(next) {
   return s;
 }
 ACT.agreeTick = el => { const c = el.querySelector('.cbx'); c.classList.toggle('on'); const b = el.closest('.sheet').querySelector('.agreebtn'); const on = c.classList.contains('on'); b.classList.toggle('dis', !on); b.classList.toggle('prom', on); };
-ACT.agreeGo = el => { if (el.classList.contains('dis')) return; S.guideAgreed = true; closeSheet(); const n = guideNext; guideNext = null; if (n) setTimeout(n, 320); };
+ACT.agreeGo = el => { if (el.classList.contains('dis')) return; S.guideAgreed = true; S.consentDate = todayStr(); closeSheet(); const n = guideNext; guideNext = null; if (n) setTimeout(n, 320); };
 
 /* 05 · Choose a photo */
 let hasCreations = true;
