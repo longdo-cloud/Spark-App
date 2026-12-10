@@ -88,8 +88,8 @@ const selToggle = el => { if (el.dataset.lp) { delete el.dataset.lp; return true
   /* PM 01/12/2026: bỏ chọn hết vẫn ở Select mode (thoát bằng ✕), nút Save/Delete mờ khi 0 mục */
   if (S.galSelect.size <= 1) { rerender(); return true; }
   const scr = stack[stack.length - 1].el; const t = scr.querySelector('.selcount'); if (t) t.textContent = S.galSelect.size + ' selected'; return true; };
-ACT.galPlay = el => { if (selToggle(el)) return; const it = GAL_VIDEO[+el.dataset.g][1][+el.dataset.i]; go('galView', { img: it[3] || it[0], title: it[2], dur: it[1], kind: 'video' }); };
-ACT.galImg = el => { if (selToggle(el)) return; const list = el.dataset.k === 'uploads' ? GAL_UPLOADS : GAL_IMAGE; go('galView', { img: list[+el.dataset.v], title: 'Neon Corridor', kind: 'photo' }); };
+ACT.galPlay = el => { if (selToggle(el)) return; const it = GAL_VIDEO[+el.dataset.g][1][+el.dataset.i]; go('galView', { img: it[3] || it[0], title: it[2], dur: it[1], kind: 'video', g: +el.dataset.g, i: +el.dataset.i }); };
+ACT.galImg = el => { if (selToggle(el)) return; const list = el.dataset.k === 'uploads' ? GAL_UPLOADS : GAL_IMAGE; const up = el.dataset.k === 'uploads'; go('galView', { img: list[+el.dataset.v], title: up ? 'Uploaded photo' : 'Neon Corridor', kind: 'photo', src: up ? 'uploads' : 'image', i: +el.dataset.v }); };
 ACT.galSelAll = () => { const k0 = S.galSelKind; const el0 = stack[stack.length - 1].el;  const k = S.galSelKind; S.galSelect = new Set(k === 'video' ? GAL_VIDEO.flatMap(([, it], gi) => it.map((_, i) => gi + '-' + i)) : (k === 'uploads' ? GAL_UPLOADS : GAL_IMAGE).map((_, i) => String(i))); el0.querySelectorAll('.glp').forEach((b, i) => setTimeout(() => b.classList.add('issel'), i * 25)); const t = el0.querySelector('.selcount'); if (t) t.textContent = S.galSelect.size + ' selected'; };
 ACT.galSelCancel = () => { S.galSelect = null; rerender(); };
 /* PM 01/12/2026: nút Select mở Select mode với 0 mục đã chọn */
@@ -103,7 +103,7 @@ function galAlert(title, msg, danger, keep, onDanger) { // Figma 03f / 04f
   d.querySelector('[data-x=k]').onclick = () => d.remove(); d.querySelector('[data-x=d]').onclick = () => { d.remove(); onDanger(); };
   p.appendChild(d);
 }
-ACT.galSelDelete = () => { const n = S.galSelect.size, k = S.galSelKind; galAlert(`Delete ${n} item${n > 1 ? 's' : ''}?`, 'They\'ll be removed from your Gallery on all your devices. This can\'t be undone.', 'Delete', 'Cancel', () => { const s = S.galSelect;
+ACT.galSelDelete = () => { const n = S.galSelect.size, k = S.galSelKind; galAlert(`Delete ${n} item${n > 1 ? 's' : ''}?`, k === 'uploads' ? 'They\'ll be removed from this device. This can\'t be undone.' : 'They\'ll be removed from your Gallery on all your devices. This can\'t be undone.', 'Delete', 'Cancel', () => { const s = S.galSelect;
   if (k === 'video') GAL_VIDEO.forEach((g, gi) => { g[1] = g[1].filter((_, i) => !s.has(gi + '-' + i)); }); else if (k === 'uploads') GAL_UPLOADS = GAL_UPLOADS.filter((_, i) => !s.has(String(i))); else GAL_IMAGE = GAL_IMAGE.filter((_, i) => !s.has(String(i)));
   S.galSelect = null; rerender(); toast(`Deleted ${n} item${n > 1 ? 's' : ''}`); }); };
 /* Uploads: iOS 27 photo picker (Figma 05a) → Uploads grid (05b) */
@@ -140,9 +140,22 @@ ACT.galMore = () => {
   const el = stack[stack.length - 1].el; const old = el.querySelector('.gmenu'); if (old) { old.remove(); return; }
   const m = document.createElement('div'); m.className = 'gmenu glass dark abs';
   m.style.cssText = 'left:148px;top:120px;width:238px;border-radius:24px;padding:10px 0;z-index:60;animation:pop .2s var(--ease) both;transform-origin:top right';
-  m.innerHTML = [['save', 'Save to Photos', 'galSave'], ['share', 'Share', 'shareTo'], ['retry', 'Remake', 'galRemake'], ['trash', 'Delete', 'galDel']].map(([i, l, a]) => `<button data-act="${a}" style="width:100%;height:40px;display:flex;align-items:center;gap:8px;padding:0 22px;font-size:17px;${a === 'galDel' ? 'color:#ff4245' : ''}"><span style="width:28px;display:flex;justify-content:center;font-size:16px">${ic(i)}</span>${l}</button>`).join('');
-  el.appendChild(m); setTimeout(() => el.addEventListener('click', function off(e) { if (!m.contains(e.target) || e.target.closest('button')) { m.remove(); el.removeEventListener('click', off); } }), 0);
+  /* PM 10/12 (REQ-111): Remake only on creations, not on uploaded photos; Report on both (REQ-31) */
+  const up = stack[stack.length - 1].args.src === 'uploads';
+  m.innerHTML = [['save', 'Save to Photos', 'galSave'], ['share', 'Share', 'shareTo'], ...(up ? [] : [['retry', 'Remake', 'galRemake']]), ['trash', 'Delete', 'galDel'], ['flag', 'Report', 'galReport']].map(([i, l, a]) => `<button data-act="${a}" style="width:100%;height:40px;display:flex;align-items:center;gap:8px;padding:0 22px;font-size:17px;${a === 'galDel' ? 'color:#ff4245' : ''}"><span style="width:28px;display:flex;justify-content:center;font-size:16px">${ic(i)}</span>${l}</button>`).join('');
+  el.appendChild(m); setTimeout(() => el.addEventListener('click', function off(e) { if (!m.contains(e.target) || e.target.closest('button')) { setTimeout(() => m.remove(), 0); /* PM 10/12: removing the menu at once made the document click handler skip its own button (detached node), so Delete/Remake/Report did nothing on a real click */ el.removeEventListener('click', off); } }), 0);
 };
 ACT.galSave = () => toast('Saved to Photos');
 ACT.galRemake = () => { const v = stack[stack.length - 1].args.kind === 'video'; go('create', { id: v ? 'neon' : 'lavender' }); };
-ACT.galDel = () => galAlert('Delete this item?', 'It\'ll be removed from your Gallery on all your devices. This can\'t be undone.', 'Delete', 'Cancel', () => { back(); toast('Deleted 1 item'); });
+/* PM 10/12 (REQ-32): a real delete from the viewer; the box says "from this device" for an upload and "on all your devices" for a creation */
+ACT.galDel = () => { const a = stack[stack.length - 1].args; const up = a.src === 'uploads';
+  galAlert('Delete this item?', up ? 'It\'ll be removed from this device. This can\'t be undone.' : 'It\'ll be removed from your Gallery on all your devices. This can\'t be undone.', 'Delete', 'Cancel', () => {
+    if (a.kind === 'video') { if (GAL_VIDEO[a.g]) GAL_VIDEO[a.g][1].splice(a.i, 1); } else if (up) GAL_UPLOADS.splice(a.i, 1); else GAL_IMAGE.splice(a.i, 1);
+    back(); setTimeout(() => { const c = stack[stack.length - 1]; if (c && c.name === 'tab_gallery') rerender(); toast('Deleted 1 item'); }, 450); }); };
+/* PM 10/12 (REQ-31): Report a creation from the ⋯ menu; pick a reason, add a note if you want */
+ACT.galReport = () => { const m = stack[stack.length - 1].el.querySelector('.gmenu'); if (m) m.remove(); const rs = ['Inappropriate content', 'Looks wrong or broken', 'Copyright issue', 'Something else'];
+  const s = sheet({ title: 'Report this creation', html: `<div class="grp noic">${rs.map(r => `<button class="row" data-act="galRepPick">${r}<span class="r tick" style="color:var(--lime);visibility:hidden">${ic('check')}</span></button>`).join('')}</div>
+    <input id="repnote" placeholder="Add a note (optional)" maxlength="200" style="width:100%;height:50px;margin-top:12px;padding:0 16px;border-radius:16px;background:var(--a100);border:0;outline:0;color:#fff;font:inherit">
+    <button class="btn glass dis repsend" style="height:50px;margin:12px 0 8px" data-act="galRepSend">Send report</button>` }); };
+ACT.galRepPick = el => { const s = el.closest('.sheet'); s.querySelectorAll('.row .tick').forEach(t => { t.style.visibility = 'hidden'; }); el.querySelector('.tick').style.visibility = 'visible'; s.dataset.picked = 1; const b = s.querySelector('.repsend'); b.classList.remove('dis'); b.classList.add('prom'); };
+ACT.galRepSend = el => { if (el.classList.contains('dis')) return; closeSheet(); toast('Thanks. We\'ll review it.'); };
