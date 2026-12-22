@@ -43,7 +43,7 @@ SCREENS.grid = ({ title = '🔥 Trending AI Video' }) => {
 ACT.pickCat = el => { const cur = stack[stack.length - 1]; if (cur.name === 'grid') { cur.args.title = el.dataset.v; rerender(); } else go('grid', { title: el.dataset.v }); };
 ACT.cats = () => { const cur = curCat(); return sheet({ title: 'Categories', html: `<div class="grp">${CATS.map(([e, l], i) => `<button class="row" data-act="catRow" data-v="${l}"><span style="width:24px;text-align:center;font-size:18px">${e}</span>${l}${l === cur ? `<span class="r" style="color:var(--lime)">${ic('check')}</span>` : ''}</button>`).join('')}</div>` }); };
 ACT.catRow = el => { closeSheet(); setTimeout(() => ACT.pickCat(el), 200); };
-ACT.toggleBm = (el, e) => { e.stopPropagation(); const id = el.dataset.v; if (S.bookmarks.has(id)) { S.bookmarks.delete(id); rerender(); toast('Removed from Saved', { icon: BMO, pos: 'bottom' }); } else { S.bookmarks.add(id); addToDefault(id); rerender(); toast('Saved', { icon: BMI, pos: 'bottom', act: 'Collections', fn: () => saveToCollection(id) }); } };
+ACT.toggleBm = (el, e) => { e.stopPropagation(); const id = el.dataset.v; if (S.bookmarks.has(id)) { S.bookmarks.delete(id); presetSaved(id, false); rerender(); toast('Removed from Saved', { icon: BMO, pos: 'bottom' }); } else { S.bookmarks.add(id); addToDefault(id); rerender(); toast('Saved', { icon: BMI, pos: 'bottom', act: 'Collections', fn: () => saveToCollection(id) }); } };
 function addToDefault(id) { const d = S.collections.find(c => c.def); if (!d.items.includes(id)) d.items.unshift(id); }
 
 /* ---------- 02 · Template detail (full-screen feed) ---------- */
@@ -123,7 +123,7 @@ SCREENS.feed = ({ id = 'neon', cat }) => {
 };
 /* PM 10/12/2026 (REQ-99): remember the category the feed was opened from (row title, grid title, or Top 10 header) */
 ACT.openTpl = el => { let cat = ''; const h = el.closest('section') && el.closest('section').querySelector('.sech'); if (h) cat = catName(h.dataset.v); else { const c = stack[stack.length - 1]; if (c && c.name === 'grid') cat = catName(c.args.title); } go('feed', { id: el.dataset.v, cat: cat || undefined }); };
-ACT.feedSave = el => { const id = el.dataset.v; if (S.bookmarks.has(id)) { S.bookmarks.delete(id); toast('Removed from Saved', { icon: BMO, pos: 'bottom' }); } else { S.bookmarks.add(id); addToDefault(id); toast('Saved', { icon: BMI, pos: 'bottom', act: 'Collections', fn: () => saveToCollection(id) }); }
+ACT.feedSave = el => { const id = el.dataset.v; if (S.bookmarks.has(id)) { S.bookmarks.delete(id); presetSaved(id, false); toast('Removed from Saved', { icon: BMO, pos: 'bottom' }); } else { S.bookmarks.add(id); addToDefault(id); toast('Saved', { icon: BMI, pos: 'bottom', act: 'Collections', fn: () => saveToCollection(id) }); }
   const c = el.querySelector('.circ'); c.innerHTML = ic(S.bookmarks.has(id) ? 'bookmarkf' : 'bookmark'); };
 ACT.feedSaveCur = el => { const cur = stack[stack.length - 1].el.dataset.cur; const b = stack[stack.length - 1].el.querySelector(`.fpage[data-id="${cur}"] [data-act="feedSave"]`); if (b) ACT.feedSave(b); el.innerHTML = ic(S.bookmarks.has(cur) ? 'bookmarkf' : 'bookmark'); };
 /* PM 10/12/2026 (REQ-8): the big feed video plays with its own sound in the real app. The web blocks autoplay with sound, so it starts muted here; this button turns the sound on (PM note: real app plays sound) */
@@ -153,15 +153,17 @@ ACT.contact = () => { closeSheet(); setTimeout(() => go('contact', {}), 250); };
 
 /* ---------- 03 · Create ---------- */
 const priceOf = st => priceFor(T[st.id], st.dur, st.sound); // PM 10/12 (REQ-17): price by length x sound
-function newCreate(id, people) { const t = T[id]; return { id, people, photos: people === 2 ? [null, null] : [null], check: people === 2 ? ['', ''] : [''], sound: true, dur: 'Short', res: '480p', quality: 'Standard', ratio: isVid(t) ? '9:16' : '4:5' }; }
+function newCreate(id, people) { const t = T[id]; return { id, people, photos: people === 2 ? [null, null] : [null], check: people === 2 ? ['', ''] : [''], sound: true, dur: 'Short', res: 'SD', quality: 'Standard', ratio: isVid(t) ? '9:16' : '4:5' }; }
 const SETUP = {}; // per create session
 function settingsBar(st) {
   const t = T[st.id];
-  const items = t.tool ? [['ratio', st.ratio], ['sparkles', st.quality]] : isVid(t) ? [['sound', st.sound ? 'On' : 'Off'], ['clock', st.dur], ['film', st.res]] : [['ratio', st.ratio], ['film', st.res]];
+  const items = t.tool ? [['ratio', st.ratio], ['sparkles', st.quality]] : isVid(t) ? [['sound', st.sound ? 'On' : 'Off'], ['clock', st.dur], ['film', st.res]] : [['ratio', st.ratio]];
   return `<button class="press" data-act="openSettings" style="height:52px;border-radius:16px;background:var(--a100);display:flex;align-items:center;padding:0 16px 0 14px;width:100%">${items.map(([i, l], k) => `${k ? '<span style="width:1px;height:20px;background:var(--a200);margin:0 14px"></span>' : ''}<span class="sh" style="display:flex;align-items:center;gap:6px;font-weight:600"><span class="n5" style="font-size:14px">${ic(i)}</span>${l}</span>`).join('')}<span class="n5" style="margin-left:auto;font-size:13px">${ic('chev')}</span></button>`;
 }
 function toolHero(t) {
-  return `<div class="abs" style="left:0;top:0;width:402px;height:660px;overflow:hidden"><img src="${IMG(t.img)}" alt="" style="position:absolute;left:-1px;top:-1px;width:404px;height:663px;object-fit:cover">
+  /* PM 20/12 (REQ-36, Figma A12): Enhance có hero trước/sau riêng (nửa trái mờ, nửa phải nét); công cụ khác dùng ảnh của preset đang chọn (t.hero) */
+  const hero = t.enh ? `<img src="${IMG('3e95598550')}" alt="" style="position:absolute;left:-1px;top:-1px;width:404px;height:663px;object-fit:cover"><span class="abs" style="left:0;top:0;width:201px;height:660px;overflow:hidden"><img src="${IMG('3e95598550')}" alt="" style="position:absolute;left:-1px;top:-1px;width:404px;height:663px;object-fit:cover;filter:blur(7px) brightness(.8) saturate(.6)"></span><i class="abs" style="left:200px;top:0;width:2px;height:660px;background:rgba(255,255,255,.36)"></i><span class="abs shs" style="left:16px;top:130px;height:26px;padding:0 12px;border-radius:1000px;background:rgba(255,255,255,.12);display:flex;align-items:center;font-size:13px">Before</span><span class="abs shs" style="left:330px;top:130px;height:26px;padding:0 12px;border-radius:1000px;background:rgba(255,255,255,.12);display:flex;align-items:center;font-size:13px">After</span>` : `<img src="${IMG(t.hero || t.img)}" alt="" style="position:absolute;left:-1px;top:-1px;width:404px;height:663px;object-fit:cover">`;
+  return `<div class="abs" style="left:0;top:0;width:402px;height:660px;overflow:hidden">${hero}
   <div class="abs" style="left:0;top:0;width:100%;height:140px;background:linear-gradient(rgba(0,0,0,.6),transparent)"></div>
   <div class="abs" style="left:0;top:487px;width:100%;height:173px;background:linear-gradient(rgba(10,10,13,0),#0a0a0d)"></div></div>
   <div class="abs" style="left:0;top:746px;width:100%;height:128px;background:linear-gradient(rgba(10,10,12,0),#0a0a0c 40%)"></div>`;
@@ -183,7 +185,7 @@ function photoCard(st) {
   const ph = st.photos[0], c = st.check[0];
   let left, text, right = '';
   const sub = 'font-size:13px;line-height:18px;color:rgba(255,255,255,.6);margin-top:4px';
-  if (!ph) { left = emptyThumb(); text = `<div class="hl">Add your photo</div><div style="${sub};white-space:nowrap">${isTool(st) ? 'Full body, head to toe works best' : 'A clear, front-facing selfie works best'}</div>`; }
+  if (!ph) { left = emptyThumb(); text = `<div class="hl">Add your photo</div><div style="${sub};white-space:nowrap">${isTool(st) ? (T[st.id].hint || 'Full body, head to toe works best') : 'A clear, front-facing selfie works best'}</div>`; }
   else if (c === 'checking') { left = `<span style="position:relative">${thumb(ph)}<span class="abs" style="inset:0;border-radius:16px;background:rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center"><span class="spin"></span></span></span>`; text = `<div class="hl">Checking photo...</div><div style="${sub}">Making sure your face is clear</div>`; }
   else if (c === 'bad') { const w = chkInfo(st, 0); /* PM 10/12 (REQ-105, REQ-79): reason + fix per check result; "couldn't check" is a technical error with Try again, no red ring */ left = w.tech ? thumb(ph) : `<span style="border-radius:16px;box-shadow:0 0 0 2px var(--red);display:block">${thumb(ph)}</span>`; text = `<div class="hl">Your photo</div><span class="pill ${w.tech ? 'neu' : 'bad'}" style="margin-top:8px">${ic(w.tech ? 'warn' : 'xcirc')} ${w.label}</span><div style="${sub};margin-top:8px">${w.fix}</div>`; right = w.tech ? `<button class="btn glass prom" style="height:36px;width:auto;padding:0 14px;font-size:15px" data-act="checkRetry" data-i="0">Try again</button>` : `<button class="btn glass prom" style="height:36px;width:auto;padding:0 14px;font-size:15px" data-act="addPhoto" data-i="0">Change</button>`; }
   else { left = thumb(ph); text = `<div class="hl">Your photo</div><span class="pill ok" style="margin-top:8px">${ic('checkc')} Looks good</span>`; right = `<button class="btn" style="height:36px;width:auto;padding:0 14px;font-size:15px;${isTool(st) ? 'background:#2c2c2e;color:#fff' : 'background:#fff;color:#000'}" data-act="addPhoto" data-i="0">Change</button>`; }
@@ -203,7 +205,7 @@ SCREENS.create = ({ id = 'neon', people = 1, fresh = true }) => {
     <div class="abs" style="left:16px;right:16px;top:${people === 2 ? 437 : 530}px;display:flex;flex-direction:column;gap:12px">${photoCard(st)}${settingsBar(st)}</div>
     <div class="abs" style="left:16px;right:16px;top:762px">
       <button class="btn glass ${ready ? 'prom' : 'dis'}" style="height:50px;font-weight:500" data-act="doCreate">Create</button>
-      ${priceLine(t, price)}${checking ? `<div class="ctr" style="font-size:13px;color:rgba(255,255,255,.5);margin-top:8px">Checking your photo...</div>` : ''}</div>`,
+      ${st.photos.some(p => !p) ? `<div class="ctr addhint" style="font-size:13px;line-height:16px;color:rgba(255,255,255,.6);margin:10px 0 -4px">Add a photo to continue</div>` : ''}${priceLine(t, price)}${checking ? `<div class="ctr" style="font-size:13px;color:rgba(255,255,255,.5);margin-top:8px">Checking your photo...</div>` : ''}</div>`,
     mount(el) { el.dataset.key = key; autoVideos(el); }
   };
 };
@@ -310,8 +312,8 @@ SCREENS.settings = ({ key }) => {
   const price = priceFor(t, d.dur, d.sound);
   const seg = (k, opts) => `<div class="seg">${opts.map(o => `<button class="${d[k] === o ? 'on' : ''}" data-act="setOpt" data-k="${k}" data-v="${o}">${o}</button>`).join('')}</div>`;
   const row = (icon, label, ctl) => `<div class="row" style="min-height:56px;padding:0 16px"><span class="icbox n5" style="width:32px;height:32px;font-size:18px">${ic(icon)}</span><span style="flex:1">${label}</span>${ctl}</div>`;
-  const rows = t.tool ? [row('ratio', 'Ratio', seg('ratio', ['4:5', '1:1', '9:16'])), row('sparkles', 'Quality', seg('quality', ['Standard', 'HD']))] : isVid(t) ? [row('sound', 'Sound', `<button class="tog ${d.sound ? 'on' : ''}" data-act="setOpt" data-k="sound" data-v="${!d.sound}"></button>`), row('clock', 'Duration', seg('dur', ['Short', 'Long'])), row('film', 'Resolution', seg('res', ['480p', '720p']))]
-    : [row('ratio', 'Ratio', seg('ratio', ['4:5', '1:1', '9:16'])), row('film', 'Resolution', seg('res', ['480p', '720p']))];
+  const rows = t.tool ? [row('ratio', 'Ratio', seg('ratio', ['4:5', '1:1', '9:16'])), row('sparkles', 'Quality', seg('quality', ['Standard', 'HD']))] : isVid(t) ? [row('sound', 'Sound', `<button class="tog ${d.sound ? 'on' : ''}" data-act="setOpt" data-k="sound" data-v="${!d.sound}"></button>`), row('clock', 'Duration', seg('dur', ['Short', 'Long'])), row('film', 'Resolution', seg('res', ['SD', 'HD']))]
+    : [row('ratio', 'Ratio', seg('ratio', ['4:5', '1:1', '9:16']))];
   return {
     html: `${t.tool ? toolHero(t) : `${media(t, 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover')}
     <div class="abs" style="left:0;top:0;width:100%;height:140px;background:linear-gradient(rgba(0,0,0,.55),transparent)"></div>
@@ -350,7 +352,7 @@ function notEnoughCoins(need) {
   alertBox({ icon: `<img src="img/coin.png" style="width:56px;height:56px;margin:4px auto 12px" alt="">`, title: `You need ${need} more coins`, msg: 'Get more coins to make this.', h: true, acts: [{ t: 'Cancel' }, { t: 'Get coins', cls: 'def', fn: () => openRefill(true) }] });
 }
 
-/* 08 · Making */
+/* 08 · Making. PM 20/12 (Figma B1-13, Thiện chốt 20/12): dải "Get notified when it’s ready" / "No need to wait on this screen." + nút "Notify me" (trước là "Notify me when ready" + "Turn on") */
 SCREENS.making = ({ id = 'neon', photo = SELFIE, price }) => {
   const t = T[id]; const vid = isVid(t); const mimg = t.res || t.img; if (t.tool && photo === SELFIE) photo = 'selfie1';
   const sp = [[48, 74, 1], [82, 118, 0], [133, 140, 0], [64, 214, 1], [252, 212, 0], [198, 230, 0], [38, 358, 0], [178, 324, 1], [251, 351, 1], [129, 408, 0], [223, 454, 0], [96, 30, 1]];
@@ -363,9 +365,9 @@ SCREENS.making = ({ id = 'neon', photo = SELFIE, price }) => {
         <img class="mk-img" src="${IMG(mimg)}" alt="" style="position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(18px) saturate(1.1)">
         <div class="abs" style="inset:0;background:rgba(0,0,0,.15)"></div>
         ${sp.map(([x, y, big], i) => `<span class="mk-star" style="left:${x}px;top:${y}px;font-size:${big ? 30 : 16}px;animation-delay:${(i * .27) % 1.8}s">✦</span>`).join('')}
-        <div class="abs glass dark" style="${t.tool ? 'display:none!important;' : ''}left:12px;right:12px;top:18px;height:44px;border-radius:100px;display:flex;align-items:center;gap:8px;padding:0 6px 0 16px">
-          <span class="bellring" style="display:flex;font-size:15px">${ic('bell')}</span><span style="flex:1;font-size:13px;font-weight:600">Notify me when ready</span>
-          <button class="notifybtn" style="height:32px;padding:0 12px;border-radius:100px;background:rgba(255,255,255,.2);font-size:13px;font-weight:600" data-act="notifyOn">Turn on</button></div>
+        <div class="abs glass dark" style="${t.tool ? 'display:none!important;' : ''}left:8px;right:8px;top:16px;height:56px;border-radius:100px;display:flex;align-items:center;gap:8px;padding:0 8px 0 12px">
+          <span class="bellring" style="display:flex;font-size:15px">${ic('bell')}</span><span style="flex:1;min-width:0"><span style="display:block;white-space:nowrap;font-size:12px;line-height:17px;font-weight:600;letter-spacing:-.2px">Get notified when it’s ready</span><span style="display:block;white-space:nowrap;font-size:11px;line-height:15px;color:rgba(255,255,255,.65)">No need to wait on this screen.</span></span>
+          <button class="notifybtn" style="height:32px;padding:0 10px;border-radius:100px;background:rgba(255,255,255,.2);font-size:12px;font-weight:600;white-space:nowrap" data-act="notifyOn">Notify me</button></div>
         <span class="abs glass dark" style="left:50%;top:260px;transform:translateX(-50%);height:36px;border-radius:100px;padding:0 16px 0 12px;display:flex;align-items:center;gap:8px;white-space:nowrap"><span style="font-size:16px;display:flex">${ic('sparkles')}</span><span class="mk-chipt" style="font-size:15px;font-weight:600">Dreaming up your scene...</span></span>
         <span class="abs" style="left:18px;bottom:18px;width:70px;height:70px;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 3px #fff"><img src="${IMG(photo)}" style="width:100%;height:100%;object-fit:cover" alt=""></span>
       </div></div>

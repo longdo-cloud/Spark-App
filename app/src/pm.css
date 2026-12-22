@@ -38,3 +38,20 @@
 #pmck .pmck-go:hover{background:#ff9f0a;color:#1a1000}
 #pmck .pmck-note{margin:0;padding:8px 14px 0;color:#a1a1a6;font-size:12px}
 #pmck .pmck-foot{margin:0;padding:8px 14px;border-top:1px solid #2a2b2f;color:#6e6e73;font-size:11px}
+
+/* PM 20/12 (Figma A16): chuyển động hộp quà người mới; reduce motion thì không chạy (JS vào thẳng bản đứng yên) */
+.pmg-box{animation:pmgIn 2.5s cubic-bezier(.2,.9,.3,1) both,pmgBob 2.2s ease-in-out 2.5s infinite;transform-origin:50% 90%}
+.pmg-box.open{animation:pmgPop .5s ease-out both}
+.pmg-box.open .pmg-lid{animation:pmgLid .9s ease-in both}
+.pmg-tap{animation:pmgFade 2.5s ease both,pmgPulse 1.6s ease-in-out 2.5s infinite;transition:opacity .3s}
+.pmg-dot{position:absolute;width:6px;height:6px;border-radius:50%;opacity:.0;animation:pmgDot 3.2s ease-in-out infinite}
+.pmg-coin{position:absolute;width:28px;height:28px;z-index:3;animation:pmgCoin 1.2s cubic-bezier(.2,.8,.3,1) both}
+@keyframes pmgIn{from{transform:translateY(60px) scale(.4);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+@keyframes pmgBob{0%,100%{transform:rotate(0)}15%{transform:rotate(-4deg)}30%{transform:rotate(4deg)}45%{transform:rotate(-2deg)}60%{transform:none}}
+@keyframes pmgPop{40%{transform:scale(1.12)}to{transform:scale(1)}}
+@keyframes pmgLid{to{transform:translateY(-70px) rotate(-18deg);opacity:0}}
+@keyframes pmgFade{from{opacity:0}60%{opacity:0}to{opacity:1}}
+@keyframes pmgPulse{50%{opacity:.4}}
+@keyframes pmgDot{0%,100%{opacity:0;transform:translateY(0)}50%{opacity:.9;transform:translateY(-14px)}}
+@keyframes pmgCoin{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pmg-box,.pmg-box.open,.pmg-box.open .pmg-lid,.pmg-tap,.pmg-dot,.pmg-coin{animation:none}}

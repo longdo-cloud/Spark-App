@@ -353,6 +353,23 @@ html.mobile .status,html.mobile .island{visibility:hidden}
 #pmck .pmck-note{margin:0;padding:8px 14px 0;color:#a1a1a6;font-size:12px}
 #pmck .pmck-foot{margin:0;padding:8px 14px;border-top:1px solid #2a2b2f;color:#6e6e73;font-size:11px}
 
+/* PM 20/12 (Figma A16): chuyển động hộp quà người mới; reduce motion thì không chạy (JS vào thẳng bản đứng yên) */
+.pmg-box{animation:pmgIn 2.5s cubic-bezier(.2,.9,.3,1) both,pmgBob 2.2s ease-in-out 2.5s infinite;transform-origin:50% 90%}
+.pmg-box.open{animation:pmgPop .5s ease-out both}
+.pmg-box.open .pmg-lid{animation:pmgLid .9s ease-in both}
+.pmg-tap{animation:pmgFade 2.5s ease both,pmgPulse 1.6s ease-in-out 2.5s infinite;transition:opacity .3s}
+.pmg-dot{position:absolute;width:6px;height:6px;border-radius:50%;opacity:.0;animation:pmgDot 3.2s ease-in-out infinite}
+.pmg-coin{position:absolute;width:28px;height:28px;z-index:3;animation:pmgCoin 1.2s cubic-bezier(.2,.8,.3,1) both}
+@keyframes pmgIn{from{transform:translateY(60px) scale(.4);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+@keyframes pmgBob{0%,100%{transform:rotate(0)}15%{transform:rotate(-4deg)}30%{transform:rotate(4deg)}45%{transform:rotate(-2deg)}60%{transform:none}}
+@keyframes pmgPop{40%{transform:scale(1.12)}to{transform:scale(1)}}
+@keyframes pmgLid{to{transform:translateY(-70px) rotate(-18deg);opacity:0}}
+@keyframes pmgFade{from{opacity:0}60%{opacity:0}to{opacity:1}}
+@keyframes pmgPulse{50%{opacity:.4}}
+@keyframes pmgDot{0%,100%{opacity:0;transform:translateY(0)}50%{opacity:.9;transform:translateY(-14px)}}
+@keyframes pmgCoin{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pmg-box,.pmg-box.open,.pmg-box.open .pmg-lid,.pmg-tap,.pmg-dot,.pmg-coin{animation:none}}
+
 /* profile.css */
 .coinspin{animation:coinfloat 4s ease-in-out infinite}
 @keyframes coinfloat{50%{transform:translateY(-8px) rotate(-3deg)}}
@@ -500,7 +517,7 @@ const T = { // templates (video + photo)
 /* PM 10/12/2026 (PRD REQ-17, bảng giá pm-docs/prd/2026-12-07-confluence-mobile-v1/de-xuat-gia-coin.md): giá chỉ nhận 5/15/30/100/200.
    Ảnh 30, công cụ 30, video Short 100, Long 200. Số mẫu: Dashboard đặt giá từng tổ hợp độ dài + âm thanh theo template; ở đây cosmic và pool
    đắt hơn khi bật âm thanh (Short 100 → 200), các template còn lại giữ giá dù bật hay tắt âm thanh. */
-const COIN_PRICE = { photo: 30, tool: 30, short: 100, long: 200 };
+const COIN_PRICE = { photo: 30, tool: 15, short: 100, long: 200 }; /* PM 20/12 (Change Log PRD v1.6): giá công cụ 15 coin */
 const NEW_GIFT = 60, LOW_COINS = 100;
 const SOUND_PRICED = new Set(['cosmic', 'pool']);
 function priceFor(t, dur = 'Short', sound = true) {
@@ -515,7 +532,7 @@ const PLANS = {
   Monthly: { per: 'month', price: '$19.99', coins: 2500, perWeek: '$4.61' },
 };
 const PACKS = [[400, 0, '4.99'], [750, 50, '9.99', 1], [1500, 150, '19.99']]; // [coin, thưởng, giá, Popular]
-const approxOf = n => `≈ ${Math.floor(n / COIN_PRICE.photo)} photos or ${Math.floor(n / COIN_PRICE.short)} videos`;
+/* PM 20/12: bỏ approxOf (hàm quy đổi coin ra số ảnh/video, không dùng) */
 const SELFIE = '93c32947a2';           // full-body selfie used in flows
 const SELFIE2 = '9f43c6d6b2';          // second photo
 const AVATAR = '2a4f3e6bef';
@@ -884,7 +901,7 @@ SCREENS.tab_tools = () => { // Figma 1607:87935
     </div></div>${largeTitle('Tools')}${tabBar('tools')}`
   };
 };
-ACT.toolCard = el => { T.wolf.name = el.dataset.v === 'Short Hair to Long Hair' ? S.hairPreset : el.dataset.v; go('create', { id: 'wolf' }); };
+ACT.toolCard = el => { setToolCtx('hair'); T.wolf.name = el.dataset.v === 'Short Hair to Long Hair' ? S.hairPreset : el.dataset.v; go('create', { id: 'wolf' }); };
 ACT.toolGroup = el => go('hairDetail', { grp: el.dataset.v });
 ACT.soon = () => toast('This tool has its own flow (not in this build)', { icon: '' });
 ACT.grid = el => go('grid', { title: el.dataset.v });
@@ -935,7 +952,7 @@ SCREENS.grid = ({ title = '🔥 Trending AI Video' }) => {
 ACT.pickCat = el => { const cur = stack[stack.length - 1]; if (cur.name === 'grid') { cur.args.title = el.dataset.v; rerender(); } else go('grid', { title: el.dataset.v }); };
 ACT.cats = () => { const cur = curCat(); return sheet({ title: 'Categories', html: `<div class="grp">${CATS.map(([e, l], i) => `<button class="row" data-act="catRow" data-v="${l}"><span style="width:24px;text-align:center;font-size:18px">${e}</span>${l}${l === cur ? `<span class="r" style="color:var(--lime)">${ic('check')}</span>` : ''}</button>`).join('')}</div>` }); };
 ACT.catRow = el => { closeSheet(); setTimeout(() => ACT.pickCat(el), 200); };
-ACT.toggleBm = (el, e) => { e.stopPropagation(); const id = el.dataset.v; if (S.bookmarks.has(id)) { S.bookmarks.delete(id); rerender(); toast('Removed from Saved', { icon: BMO, pos: 'bottom' }); } else { S.bookmarks.add(id); addToDefault(id); rerender(); toast('Saved', { icon: BMI, pos: 'bottom', act: 'Collections', fn: () => saveToCollection(id) }); } };
+ACT.toggleBm = (el, e) => { e.stopPropagation(); const id = el.dataset.v; if (S.bookmarks.has(id)) { S.bookmarks.delete(id); presetSaved(id, false); rerender(); toast('Removed from Saved', { icon: BMO, pos: 'bottom' }); } else { S.bookmarks.add(id); addToDefault(id); rerender(); toast('Saved', { icon: BMI, pos: 'bottom', act: 'Collections', fn: () => saveToCollection(id) }); } };
 function addToDefault(id) { const d = S.collections.find(c => c.def); if (!d.items.includes(id)) d.items.unshift(id); }
 
 /* ---------- 02 · Template detail (full-screen feed) ---------- */
@@ -1015,7 +1032,7 @@ SCREENS.feed = ({ id = 'neon', cat }) => {
 };
 /* PM 10/12/2026 (REQ-99): remember the category the feed was opened from (row title, grid title, or Top 10 header) */
 ACT.openTpl = el => { let cat = ''; const h = el.closest('section') && el.closest('section').querySelector('.sech'); if (h) cat = catName(h.dataset.v); else { const c = stack[stack.length - 1]; if (c && c.name === 'grid') cat = catName(c.args.title); } go('feed', { id: el.dataset.v, cat: cat || undefined }); };
-ACT.feedSave = el => { const id = el.dataset.v; if (S.bookmarks.has(id)) { S.bookmarks.delete(id); toast('Removed from Saved', { icon: BMO, pos: 'bottom' }); } else { S.bookmarks.add(id); addToDefault(id); toast('Saved', { icon: BMI, pos: 'bottom', act: 'Collections', fn: () => saveToCollection(id) }); }
+ACT.feedSave = el => { const id = el.dataset.v; if (S.bookmarks.has(id)) { S.bookmarks.delete(id); presetSaved(id, false); toast('Removed from Saved', { icon: BMO, pos: 'bottom' }); } else { S.bookmarks.add(id); addToDefault(id); toast('Saved', { icon: BMI, pos: 'bottom', act: 'Collections', fn: () => saveToCollection(id) }); }
   const c = el.querySelector('.circ'); c.innerHTML = ic(S.bookmarks.has(id) ? 'bookmarkf' : 'bookmark'); };
 ACT.feedSaveCur = el => { const cur = stack[stack.length - 1].el.dataset.cur; const b = stack[stack.length - 1].el.querySelector(`.fpage[data-id="${cur}"] [data-act="feedSave"]`); if (b) ACT.feedSave(b); el.innerHTML = ic(S.bookmarks.has(cur) ? 'bookmarkf' : 'bookmark'); };
 /* PM 10/12/2026 (REQ-8): the big feed video plays with its own sound in the real app. The web blocks autoplay with sound, so it starts muted here; this button turns the sound on (PM note: real app plays sound) */
@@ -1045,15 +1062,17 @@ ACT.contact = () => { closeSheet(); setTimeout(() => go('contact', {}), 250); };
 
 /* ---------- 03 · Create ---------- */
 const priceOf = st => priceFor(T[st.id], st.dur, st.sound); // PM 10/12 (REQ-17): price by length x sound
-function newCreate(id, people) { const t = T[id]; return { id, people, photos: people === 2 ? [null, null] : [null], check: people === 2 ? ['', ''] : [''], sound: true, dur: 'Short', res: '480p', quality: 'Standard', ratio: isVid(t) ? '9:16' : '4:5' }; }
+function newCreate(id, people) { const t = T[id]; return { id, people, photos: people === 2 ? [null, null] : [null], check: people === 2 ? ['', ''] : [''], sound: true, dur: 'Short', res: 'SD', quality: 'Standard', ratio: isVid(t) ? '9:16' : '4:5' }; }
 const SETUP = {}; // per create session
 function settingsBar(st) {
   const t = T[st.id];
-  const items = t.tool ? [['ratio', st.ratio], ['sparkles', st.quality]] : isVid(t) ? [['sound', st.sound ? 'On' : 'Off'], ['clock', st.dur], ['film', st.res]] : [['ratio', st.ratio], ['film', st.res]];
+  const items = t.tool ? [['ratio', st.ratio], ['sparkles', st.quality]] : isVid(t) ? [['sound', st.sound ? 'On' : 'Off'], ['clock', st.dur], ['film', st.res]] : [['ratio', st.ratio]];
   return `<button class="press" data-act="openSettings" style="height:52px;border-radius:16px;background:var(--a100);display:flex;align-items:center;padding:0 16px 0 14px;width:100%">${items.map(([i, l], k) => `${k ? '<span style="width:1px;height:20px;background:var(--a200);margin:0 14px"></span>' : ''}<span class="sh" style="display:flex;align-items:center;gap:6px;font-weight:600"><span class="n5" style="font-size:14px">${ic(i)}</span>${l}</span>`).join('')}<span class="n5" style="margin-left:auto;font-size:13px">${ic('chev')}</span></button>`;
 }
 function toolHero(t) {
-  return `<div class="abs" style="left:0;top:0;width:402px;height:660px;overflow:hidden"><img src="${IMG(t.img)}" alt="" style="position:absolute;left:-1px;top:-1px;width:404px;height:663px;object-fit:cover">
+  /* PM 20/12 (REQ-36, Figma A12): Enhance có hero trước/sau riêng (nửa trái mờ, nửa phải nét); công cụ khác dùng ảnh của preset đang chọn (t.hero) */
+  const hero = t.enh ? `<img src="${IMG('3e95598550')}" alt="" style="position:absolute;left:-1px;top:-1px;width:404px;height:663px;object-fit:cover"><span class="abs" style="left:0;top:0;width:201px;height:660px;overflow:hidden"><img src="${IMG('3e95598550')}" alt="" style="position:absolute;left:-1px;top:-1px;width:404px;height:663px;object-fit:cover;filter:blur(7px) brightness(.8) saturate(.6)"></span><i class="abs" style="left:200px;top:0;width:2px;height:660px;background:rgba(255,255,255,.36)"></i><span class="abs shs" style="left:16px;top:130px;height:26px;padding:0 12px;border-radius:1000px;background:rgba(255,255,255,.12);display:flex;align-items:center;font-size:13px">Before</span><span class="abs shs" style="left:330px;top:130px;height:26px;padding:0 12px;border-radius:1000px;background:rgba(255,255,255,.12);display:flex;align-items:center;font-size:13px">After</span>` : `<img src="${IMG(t.hero || t.img)}" alt="" style="position:absolute;left:-1px;top:-1px;width:404px;height:663px;object-fit:cover">`;
+  return `<div class="abs" style="left:0;top:0;width:402px;height:660px;overflow:hidden">${hero}
   <div class="abs" style="left:0;top:0;width:100%;height:140px;background:linear-gradient(rgba(0,0,0,.6),transparent)"></div>
   <div class="abs" style="left:0;top:487px;width:100%;height:173px;background:linear-gradient(rgba(10,10,13,0),#0a0a0d)"></div></div>
   <div class="abs" style="left:0;top:746px;width:100%;height:128px;background:linear-gradient(rgba(10,10,12,0),#0a0a0c 40%)"></div>`;
@@ -1075,7 +1094,7 @@ function photoCard(st) {
   const ph = st.photos[0], c = st.check[0];
   let left, text, right = '';
   const sub = 'font-size:13px;line-height:18px;color:rgba(255,255,255,.6);margin-top:4px';
-  if (!ph) { left = emptyThumb(); text = `<div class="hl">Add your photo</div><div style="${sub};white-space:nowrap">${isTool(st) ? 'Full body, head to toe works best' : 'A clear, front-facing selfie works best'}</div>`; }
+  if (!ph) { left = emptyThumb(); text = `<div class="hl">Add your photo</div><div style="${sub};white-space:nowrap">${isTool(st) ? (T[st.id].hint || 'Full body, head to toe works best') : 'A clear, front-facing selfie works best'}</div>`; }
   else if (c === 'checking') { left = `<span style="position:relative">${thumb(ph)}<span class="abs" style="inset:0;border-radius:16px;background:rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center"><span class="spin"></span></span></span>`; text = `<div class="hl">Checking photo...</div><div style="${sub}">Making sure your face is clear</div>`; }
   else if (c === 'bad') { const w = chkInfo(st, 0); /* PM 10/12 (REQ-105, REQ-79): reason + fix per check result; "couldn't check" is a technical error with Try again, no red ring */ left = w.tech ? thumb(ph) : `<span style="border-radius:16px;box-shadow:0 0 0 2px var(--red);display:block">${thumb(ph)}</span>`; text = `<div class="hl">Your photo</div><span class="pill ${w.tech ? 'neu' : 'bad'}" style="margin-top:8px">${ic(w.tech ? 'warn' : 'xcirc')} ${w.label}</span><div style="${sub};margin-top:8px">${w.fix}</div>`; right = w.tech ? `<button class="btn glass prom" style="height:36px;width:auto;padding:0 14px;font-size:15px" data-act="checkRetry" data-i="0">Try again</button>` : `<button class="btn glass prom" style="height:36px;width:auto;padding:0 14px;font-size:15px" data-act="addPhoto" data-i="0">Change</button>`; }
   else { left = thumb(ph); text = `<div class="hl">Your photo</div><span class="pill ok" style="margin-top:8px">${ic('checkc')} Looks good</span>`; right = `<button class="btn" style="height:36px;width:auto;padding:0 14px;font-size:15px;${isTool(st) ? 'background:#2c2c2e;color:#fff' : 'background:#fff;color:#000'}" data-act="addPhoto" data-i="0">Change</button>`; }
@@ -1095,7 +1114,7 @@ SCREENS.create = ({ id = 'neon', people = 1, fresh = true }) => {
     <div class="abs" style="left:16px;right:16px;top:${people === 2 ? 437 : 530}px;display:flex;flex-direction:column;gap:12px">${photoCard(st)}${settingsBar(st)}</div>
     <div class="abs" style="left:16px;right:16px;top:762px">
       <button class="btn glass ${ready ? 'prom' : 'dis'}" style="height:50px;font-weight:500" data-act="doCreate">Create</button>
-      ${priceLine(t, price)}${checking ? `<div class="ctr" style="font-size:13px;color:rgba(255,255,255,.5);margin-top:8px">Checking your photo...</div>` : ''}</div>`,
+      ${st.photos.some(p => !p) ? `<div class="ctr addhint" style="font-size:13px;line-height:16px;color:rgba(255,255,255,.6);margin:10px 0 -4px">Add a photo to continue</div>` : ''}${priceLine(t, price)}${checking ? `<div class="ctr" style="font-size:13px;color:rgba(255,255,255,.5);margin-top:8px">Checking your photo...</div>` : ''}</div>`,
     mount(el) { el.dataset.key = key; autoVideos(el); }
   };
 };
@@ -1202,8 +1221,8 @@ SCREENS.settings = ({ key }) => {
   const price = priceFor(t, d.dur, d.sound);
   const seg = (k, opts) => `<div class="seg">${opts.map(o => `<button class="${d[k] === o ? 'on' : ''}" data-act="setOpt" data-k="${k}" data-v="${o}">${o}</button>`).join('')}</div>`;
   const row = (icon, label, ctl) => `<div class="row" style="min-height:56px;padding:0 16px"><span class="icbox n5" style="width:32px;height:32px;font-size:18px">${ic(icon)}</span><span style="flex:1">${label}</span>${ctl}</div>`;
-  const rows = t.tool ? [row('ratio', 'Ratio', seg('ratio', ['4:5', '1:1', '9:16'])), row('sparkles', 'Quality', seg('quality', ['Standard', 'HD']))] : isVid(t) ? [row('sound', 'Sound', `<button class="tog ${d.sound ? 'on' : ''}" data-act="setOpt" data-k="sound" data-v="${!d.sound}"></button>`), row('clock', 'Duration', seg('dur', ['Short', 'Long'])), row('film', 'Resolution', seg('res', ['480p', '720p']))]
-    : [row('ratio', 'Ratio', seg('ratio', ['4:5', '1:1', '9:16'])), row('film', 'Resolution', seg('res', ['480p', '720p']))];
+  const rows = t.tool ? [row('ratio', 'Ratio', seg('ratio', ['4:5', '1:1', '9:16'])), row('sparkles', 'Quality', seg('quality', ['Standard', 'HD']))] : isVid(t) ? [row('sound', 'Sound', `<button class="tog ${d.sound ? 'on' : ''}" data-act="setOpt" data-k="sound" data-v="${!d.sound}"></button>`), row('clock', 'Duration', seg('dur', ['Short', 'Long'])), row('film', 'Resolution', seg('res', ['SD', 'HD']))]
+    : [row('ratio', 'Ratio', seg('ratio', ['4:5', '1:1', '9:16']))];
   return {
     html: `${t.tool ? toolHero(t) : `${media(t, 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover')}
     <div class="abs" style="left:0;top:0;width:100%;height:140px;background:linear-gradient(rgba(0,0,0,.55),transparent)"></div>
@@ -1242,7 +1261,7 @@ function notEnoughCoins(need) {
   alertBox({ icon: `<img src="img/coin.png" style="width:56px;height:56px;margin:4px auto 12px" alt="">`, title: `You need ${need} more coins`, msg: 'Get more coins to make this.', h: true, acts: [{ t: 'Cancel' }, { t: 'Get coins', cls: 'def', fn: () => openRefill(true) }] });
 }
 
-/* 08 · Making */
+/* 08 · Making. PM 20/12 (Figma B1-13, Thiện chốt 20/12): dải "Get notified when it’s ready" / "No need to wait on this screen." + nút "Notify me" (trước là "Notify me when ready" + "Turn on") */
 SCREENS.making = ({ id = 'neon', photo = SELFIE, price }) => {
   const t = T[id]; const vid = isVid(t); const mimg = t.res || t.img; if (t.tool && photo === SELFIE) photo = 'selfie1';
   const sp = [[48, 74, 1], [82, 118, 0], [133, 140, 0], [64, 214, 1], [252, 212, 0], [198, 230, 0], [38, 358, 0], [178, 324, 1], [251, 351, 1], [129, 408, 0], [223, 454, 0], [96, 30, 1]];
@@ -1255,9 +1274,9 @@ SCREENS.making = ({ id = 'neon', photo = SELFIE, price }) => {
         <img class="mk-img" src="${IMG(mimg)}" alt="" style="position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(18px) saturate(1.1)">
         <div class="abs" style="inset:0;background:rgba(0,0,0,.15)"></div>
         ${sp.map(([x, y, big], i) => `<span class="mk-star" style="left:${x}px;top:${y}px;font-size:${big ? 30 : 16}px;animation-delay:${(i * .27) % 1.8}s">✦</span>`).join('')}
-        <div class="abs glass dark" style="${t.tool ? 'display:none!important;' : ''}left:12px;right:12px;top:18px;height:44px;border-radius:100px;display:flex;align-items:center;gap:8px;padding:0 6px 0 16px">
-          <span class="bellring" style="display:flex;font-size:15px">${ic('bell')}</span><span style="flex:1;font-size:13px;font-weight:600">Notify me when ready</span>
-          <button class="notifybtn" style="height:32px;padding:0 12px;border-radius:100px;background:rgba(255,255,255,.2);font-size:13px;font-weight:600" data-act="notifyOn">Turn on</button></div>
+        <div class="abs glass dark" style="${t.tool ? 'display:none!important;' : ''}left:8px;right:8px;top:16px;height:56px;border-radius:100px;display:flex;align-items:center;gap:8px;padding:0 8px 0 12px">
+          <span class="bellring" style="display:flex;font-size:15px">${ic('bell')}</span><span style="flex:1;min-width:0"><span style="display:block;white-space:nowrap;font-size:12px;line-height:17px;font-weight:600;letter-spacing:-.2px">Get notified when it’s ready</span><span style="display:block;white-space:nowrap;font-size:11px;line-height:15px;color:rgba(255,255,255,.65)">No need to wait on this screen.</span></span>
+          <button class="notifybtn" style="height:32px;padding:0 10px;border-radius:100px;background:rgba(255,255,255,.2);font-size:12px;font-weight:600;white-space:nowrap" data-act="notifyOn">Notify me</button></div>
         <span class="abs glass dark" style="left:50%;top:260px;transform:translateX(-50%);height:36px;border-radius:100px;padding:0 16px 0 12px;display:flex;align-items:center;gap:8px;white-space:nowrap"><span style="font-size:16px;display:flex">${ic('sparkles')}</span><span class="mk-chipt" style="font-size:15px;font-weight:600">Dreaming up your scene...</span></span>
         <span class="abs" style="left:18px;bottom:18px;width:70px;height:70px;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 3px #fff"><img src="${IMG(photo)}" style="width:100%;height:100%;object-fit:cover" alt=""></span>
       </div></div>
@@ -1333,8 +1352,23 @@ const TOOL_GROUPS = {
   beauty: { title: 'Beauty tools', sub: 'Retouch your face and skin in one tap', presets: ['Double Eyelids', 'V-Line Face', 'Brighten Skin'], thumbs: ['8495a865f8', 'db21aa5772', 'aae04f701a'], ba: ['8495a865f8', 'db21aa5772'] },
   makeup: { title: 'Makeup', sub: 'Try a look before you wear it', presets: ['Soft Glow', 'Soft Glow 2', 'Douyin Doll'], thumbs: ['3f38aee88d', 'd9d50e1ff3', 'f978d182a2'], ba: ['d9d50e1ff3', '3f38aee88d'] },
 };
+/* PM 17/12/2026 (Thiện chốt): Save ở màn này lưu item đang chọn (Pixie Cut), không lưu cả công cụ. Item vào Default collection cùng template. Trùng tên với item có sẵn trong T thì dùng chung id, để lưu ở lưới hay ở màn này là một. */
+const HAIR_IMG = ['hp_pixie', 'hp_bob', 'hp_wolf', 'hp_waves', 'hp_bangs', 'hp_buns'];
+T.wolf.pname = 'Wolf Cut'; // T.wolf.name đổi theo luồng Create dùng chung
+const presetName = t => t.pname || t.name;
+const presetGrp = n => Object.keys(TOOL_GROUPS).find(g => TOOL_GROUPS[g].presets.includes(n));
+const curPreset = grp => grp === 'hair' ? S.hairPreset : (S['preset_' + grp] || TOOL_GROUPS[grp].presets[0]);
+/* ảnh của item đã lưu = ảnh ở màn chọn kiểu, kể cả khi dùng chung id với lưới */
+const presetImg = t => { const g = t.tool && presetGrp(presetName(t)); if (!g) return t.img; const k = TOOL_GROUPS[g].presets.indexOf(presetName(t)); return g === 'hair' ? HAIR_IMG[k] : TOOL_GROUPS[g].thumbs[k]; };
+function presetId(grp, name) {
+  const hit = Object.keys(T).find(k => T[k].tool && presetName(T[k]) === name); if (hit) return hit;
+  const id = 'pst_' + grp + '_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+  if (!T[id]) { const G = TOOL_GROUPS[grp], k = G.presets.indexOf(name); Object.defineProperty(T, id, { enumerable: false, value: { id, name, kind: 'photo', tool: grp, cat: G.title, img: grp === 'hair' ? HAIR_IMG[k] : G.thumbs[k], price: T.wolf.price } }); }
+  return id;
+}
 SCREENS.hairDetail = ({ grp = 'hair' } = {}) => {
   const G = TOOL_GROUPS[grp] || TOOL_GROUPS.hair; const hairG = grp === 'hair'; const cur = hairG ? S.hairPreset : (S['preset_' + grp] || G.presets[0]);
+  setToolCtx(TOOL_GROUPS[grp] ? grp : 'hair', cur); /* PM 20/12: ngữ cảnh Create theo preset đang chọn, không rò từ lần trước */
   return {
     html: `<div id="hba" class="abs" style="left:0;top:0;width:402px;height:660px;overflow:hidden;touch-action:pan-y">
       ${hairG ? `<i class="abs" style="left:3px;top:0;width:402px;height:660px;background:url(${IMG('3e95598550')}) 0 -19.6px/804px 679.5px no-repeat"></i>` : `<img class="abs" src="${IMG(G.ba[1])}" alt="" style="left:0;top:0;width:402px;height:660px;object-fit:cover">`}
@@ -1349,7 +1383,7 @@ SCREENS.hairDetail = ({ grp = 'hair' } = {}) => {
     <div class="tb">${backBtn()}</div>
     <div class="abs" style="left:16px;top:544px;width:370px;height:202px;border-radius:24px;background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);overflow:hidden">
       <div style="display:flex;align-items:center;padding:16px 16px 0 18px"><div style="flex:1"><div style="font-size:22px;line-height:28px;font-weight:700">${G.title}</div><div style="font-size:13px;line-height:18px;color:rgba(255,255,255,.7)">${G.sub}</div></div>
-        <button class="circ s glass" data-act="hairSave" data-grp="${grp}" aria-label="Save" style="width:44px;height:44px">${ic(hairG ? (S.bookmarks.has('wolf') ? 'bookmarkf' : 'bookmark') : (S['saved_' + grp] ? 'bookmarkf' : 'bookmark'))}</button></div>
+        <button class="circ s glass" data-act="hairSave" data-grp="${grp}" aria-label="Save" style="width:44px;height:44px">${ic(S.bookmarks.has(presetId(TOOL_GROUPS[grp] ? grp : 'hair', cur)) ? 'bookmarkf' : 'bookmark')}</button></div>
       <div class="hscroll" style="gap:8px;padding:16px 16px 0;margin-top:0">${G.presets.map((p, k) => `<button class="press" data-act="hairPick" data-v="${p}" data-grp="${grp}" style="width:72px;flex:none;display:flex;flex-direction:column;gap:6px;align-items:center">
         <span style="width:72px;height:88px;border-radius:16px;overflow:hidden;display:block;position:relative">${hairG ? `<i style="position:absolute;inset:0;background:url(${IMG('2b00d32991')}) ${(-HAIR_CROP[k][0] * 263.93).toFixed(1)}px ${(-HAIR_CROP[k][1] * 176).toFixed(1)}px/263.93px 176px no-repeat"></i>` : `<img src="${IMG(G.thumbs[k])}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`}${p === cur ? '<i style="position:absolute;inset:0;border-radius:16px;box-shadow:inset 0 0 0 2.5px var(--lime)"></i>' : ''}</span>
         <span style="font-size:12px;line-height:16px;font-weight:700;color:${p === cur ? '#fff' : '#a3a3a3'};white-space:nowrap;width:72px;overflow:hidden;text-overflow:ellipsis;text-align:center">${p}</span></button>`).join('')}</div></div>
@@ -1366,9 +1400,19 @@ SCREENS.hairDetail = ({ grp = 'hair' } = {}) => {
 };
 ACT.hairstyle = () => go('hairDetail');
 ACT.hairPick = el => { if (el.dataset.grp && el.dataset.grp !== 'hair') S['preset_' + el.dataset.grp] = el.dataset.v; else S.hairPreset = el.dataset.v; const sc = stack[stack.length - 1].el.querySelector('.hscroll').scrollLeft; rerender(); stack[stack.length - 1].el.querySelector('.hscroll').scrollLeft = sc; };
-ACT.hairSave = el => { const grp = el.dataset.grp || 'hair'; if (grp !== 'hair') { S['saved_' + grp] = !S['saved_' + grp]; toast(S['saved_' + grp] ? 'Saved' : 'Removed from Saved', { icon: S['saved_' + grp] ? BMI : BMO, pos: 'bottom' }); el.innerHTML = ic(S['saved_' + grp] ? 'bookmarkf' : 'bookmark'); return; }
-  if (S.bookmarks.has('wolf')) { S.bookmarks.delete('wolf'); toolSaved(false); toast('Removed from Saved', { icon: BMO, pos: 'bottom' }); } else { S.bookmarks.add('wolf'); toolSaved(true); toast('Saved', { icon: BMI, pos: 'bottom' }); } el.innerHTML = ic(S.bookmarks.has('wolf') ? 'bookmarkf' : 'bookmark'); };
-ACT.hairUse = el => { const grp = el.dataset.grp || 'hair'; T.wolf.name = grp === 'hair' ? S.hairPreset : (S['preset_' + grp] || TOOL_GROUPS[grp].presets[0]); go('create', { id: 'wolf' }); };
+ACT.hairSave = el => { const grp = el.dataset.grp || 'hair', id = presetId(grp, curPreset(grp)), on = !S.bookmarks.has(id);
+  if (on) S.bookmarks.add(id); else S.bookmarks.delete(id); presetSaved(id, on);
+  if (on) toast('Saved', { icon: BMI, pos: 'bottom', act: 'Collections', fn: () => saveToCollection(id) }); /* PM 17/12: lưu ở đâu cũng có nút Collections, như feed và lưới */
+  else toast('Removed from Saved', { icon: BMO, pos: 'bottom' }); el.innerHTML = ic(on ? 'bookmarkf' : 'bookmark'); };
+/* PM 20/12 (REQ-16, REQ-36, Figma A12): gợi ý ảnh và hero của màn Create theo công cụ/preset; luồng Create dùng chung T.wolf nên ngữ cảnh đặt trên T.wolf */
+const TOOL_HINTS = { hair: 'A clear photo showing your face and hair works best', filter: 'Any clear photo works best', beard: 'A front-facing photo of your face works best', background: 'A clear photo of you works best', relight: 'A photo with a clear subject works best', lightsky: 'A photo with a clear subject works best', sky: 'Outdoor photos with sky work best', tryon: 'A front-facing photo with your eyes visible works best', enh: 'Old, blurry or low-light photos work best' };
+function setToolCtx(grp, name) {
+  const G = TOOL_GROUPS[grp]; let hint = TOOL_HINTS[grp] || TOOL_HINTS.hair;
+  if (grp === 'tryon' && /Ink|Koi|Tattoo/.test(name || '')) hint = 'A photo showing your arm or skin area works best';
+  T.wolf.hint = hint; T.wolf.enh = grp === 'enh';
+  const k = G && name ? G.presets.indexOf(name) : -1; T.wolf.hero = G && G.thumbs && k >= 0 ? G.thumbs[k] : null;
+}
+ACT.hairUse = el => { const grp = el.dataset.grp || 'hair'; T.wolf.name = grp === 'hair' ? S.hairPreset : (S['preset_' + grp] || TOOL_GROUPS[grp].presets[0]); setToolCtx(grp, T.wolf.name); go('create', { id: 'wolf' }); };
 
 /* Flow · Gallery tab → Queue & Library — Figma 1030:48420 */
 const GAL_VIDEO = [
@@ -1399,16 +1443,17 @@ function galEmpty(title, msg, cta, act) {
 function galVideoBody() {
   if (S.galEmpty) return galEmpty('No videos yet', 'Videos you create will show up here.', 'Start creating', 'galCreateVideo');
   const sel = S.galSelKind === 'video' ? S.galSelect : null;
-  return GAL_VIDEO.map(([h, items], gi) => `<section style="display:flex;flex-direction:column;gap:16px">${galDayHead(h, gi === 0)}
+  return GAL_VIDEO.map(([h, items], gi) => `<section style="display:flex;flex-direction:column;gap:16px">${galDayHead(h, gi === 0, 'video', gi)}
   <div class="hscroll" style="gap:12px;padding:0 16px">${items.map(([img, d], i) => `<button class="mcard press glp ${sel && sel.has(gi + '-' + i) ? 'issel' : ''}" style="width:148px;height:264px;border-radius:12px" data-act="galPlay" data-k="video" data-v="${gi}-${i}" data-g="${gi}" data-i="${i}"><img src="${IMG(img)}" alt="" loading="lazy">${sel ? selMark() : ''}</button>`).join('')}</div></section>`).join('');
 }
 const selMark = () => '<i class="selbox"></i><i class="selchk"></i>'; // Figma 03e/04e: #30d158 2px inside, r16, check 24 at 8/8 top-right
 /* PM 01/12/2026 (anh Thiện): bỏ nút Select; vào Select mode bằng nhấn giữ lên ảnh (cơ chế của Long) */
-const galDayHead = (h, first) => `<div style="display:flex;align-items:center;justify-content:space-between;padding-right:16px">${galHead(`${h} <span class="n5" style="font-size:17px">${ic('chev')}</span>`)}</div>`;
+/* PM 20/12 (Figma B3-5, Thiện chốt 20/12, REQ-109): chạm tiêu đề ngày mở trang riêng của ngày (SCREENS.galDay) */
+const galDayHead = (h, first, kind, g) => `<div style="display:flex;align-items:center;justify-content:space-between;padding-right:16px"><button class="press" data-act="galDay" data-k="${kind}" data-g="${g}" style="text-align:left">${galHead(`${h} <span class="n5" style="font-size:17px">${ic('chev')}</span>`)}</button></div>`;
 /* PM 01/12/2026 (anh Thiện): Image và Uploads nhóm theo ngày như Video (tiêu đề ngày + lưới 3 cột trong từng nhóm); chỉ số mục giữ theo danh sách phẳng để chọn nhiều / xoá vẫn đúng. Ngày là dữ liệu mẫu, lấy theo nhóm của Video. */
 function galGrid(list, kind, add) {
   const heads = GAL_VIDEO.map(([h]) => h); const cut = Math.min(add ? 2 : 3, list.length); /* Uploads: ô Add Photo + 2 ảnh cho đủ hàng đầu */ const groups = [[heads[0] || 'Today', 0, cut]]; if (list.length > cut) groups.push([heads[1] || 'Earlier', cut, list.length]);
-  return groups.map(([h, a, b], gi) => `<section style="display:flex;flex-direction:column;gap:16px">${galDayHead(h, gi === 0)}${galGridPart(list, kind, a, b, add && gi === 0)}</section>`).join('');
+  return groups.map(([h, a, b], gi) => `<section style="display:flex;flex-direction:column;gap:16px">${galDayHead(h, gi === 0, kind, gi)}${galGridPart(list, kind, a, b, add && gi === 0)}</section>`).join('');
 }
 function galGridPart(list, kind, a, b, add) {
   const sel = S.galSelKind === kind ? S.galSelect : null;
@@ -1440,11 +1485,12 @@ SCREENS.tab_gallery = () => {
   else if (g === 'bookmarks') body = bookmarksBody();
   const sel = S.galSelect;
   const right = `<button class="circ s glass" data-act="profile" aria-label="Profile" style="overflow:hidden"><img src="${IMG(AVATAR)}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;background:#fff"></button>`;
-  const head = sel ? `<div class="abs" style="left:16px;right:16px;top:62px;height:50px;display:flex;align-items:center;justify-content:space-between;z-index:30"><button class="btn glass" style="height:50px;width:110px;font-weight:500" data-act="galSelAll">Select All</button><button class="circ glass" style="width:50px;height:50px" data-act="galSelCancel" aria-label="Done">${ic('close')}</button></div>
+  const head = sel ? `<div class="abs" style="left:16px;right:16px;top:62px;height:50px;display:flex;align-items:center;justify-content:space-between;z-index:30"><button class="btn glass" style="height:50px;width:auto;min-width:110px;padding:0 18px;font-weight:500" data-act="galSelAll">${allSelected() ? 'Deselect All' : 'Select All'}</button><button class="circ glass" style="width:50px;height:50px" data-act="galSelCancel" aria-label="Done">${ic('close')}</button></div>
     <div class="abs selcount" style="left:16px;top:122px;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.4px;z-index:30">${sel.size ? sel.size + ' selected' : 'Select items'}</div>` : largeTitle('Gallery', right);
   const bar = sel ? `<div class="abs" style="left:16px;right:16px;top:791px;display:flex;justify-content:space-between;z-index:40"><button class="btn glass" style="width:179px;height:50px;font-weight:500;${sel && !sel.size ? 'opacity:.4;pointer-events:none' : ''}" data-act="galSelSave" ${sel && !sel.size ? 'disabled' : ''}>Save to Photos</button><button class="circ glass" style="width:50px;height:50px;color:#ff453a;${sel && !sel.size ? 'opacity:.4;pointer-events:none' : ''}" data-act="galSelDelete" aria-label="Delete">${ic('trash')}</button></div>` : tabBar('gallery');
   return { html: `<div class="scroll"><div style="padding:${sel ? 124 : 124}px 0 140px;display:flex;flex-direction:column;gap:23px;${sel ? 'padding-top:124px' : ''}">${galleryChips(g)}<div style="display:flex;flex-direction:column;gap:28px">${body}</div></div></div>
   <div class="abs" style="left:0;top:0;width:100%;height:124px;background:linear-gradient(#000 70%,transparent);z-index:25;pointer-events:none"></div>${head}${bar}`,
+    resume: () => { /* PM 20/12: chọn nhiều ở trang ngày không theo về tab */ const had = !!S.galSelect || S.galDirty; S.galDirty = false; S.galSelect = null; if (g === 'bookmarks' || had) rerender({ instant: true }); }, /* quay lại từ một collection: ảnh bìa và số đếm theo dữ liệu mới */
     mount(el) {
       el.querySelectorAll('.glp').forEach(b => { let t; b.addEventListener('pointerdown', () => { t = setTimeout(() => { b.dataset.lp = 1; if (!S.galSelect) { if (navigator.vibrate) navigator.vibrate(10); S.galSelKind = b.dataset.k; S.galSelect = new Set([b.dataset.v]); rerender(); } }, 450); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => clearTimeout(t))); });
       if (g === 'queue' && QUEUE.making.some(m => m.name === 'Neon Corridor')) el._to = setTimeout(() => { if (stack[stack.length - 1].el !== el) return; const k = QUEUE.making.findIndex(m => m.name === 'Neon Corridor'); if (k < 0) return; QUEUE.making.splice(k, 1); rerender(); toast('Neon Corridor is ready', { icon: '', pos: 'bottom', act: 'View', fn: () => go('result', { id: 'wolf' }) }); }, 4000);
@@ -1459,10 +1505,18 @@ const selToggle = el => { if (el.dataset.lp) { delete el.dataset.lp; return true
   if (S.galSelect.has(v)) S.galSelect.delete(v); else S.galSelect.add(v); el.classList.toggle('issel', S.galSelect.has(v));
   /* PM 01/12/2026: bỏ chọn hết vẫn ở Select mode (thoát bằng ✕), nút Save/Delete mờ khi 0 mục */
   if (S.galSelect.size <= 1) { rerender(); return true; }
-  const scr = stack[stack.length - 1].el; const t = scr.querySelector('.selcount'); if (t) t.textContent = S.galSelect.size + ' selected'; return true; };
+  const scr = stack[stack.length - 1].el; const t = scr.querySelector('.selcount'); if (t) t.textContent = S.galSelect.size + ' selected'; syncSelAll(scr); return true; };
 ACT.galPlay = el => { if (selToggle(el)) return; const it = GAL_VIDEO[+el.dataset.g][1][+el.dataset.i]; go('galView', { img: it[3] || it[0], title: it[2], dur: it[1], kind: 'video', g: +el.dataset.g, i: +el.dataset.i }); };
 ACT.galImg = el => { if (selToggle(el)) return; const list = el.dataset.k === 'uploads' ? GAL_UPLOADS : GAL_IMAGE; const up = el.dataset.k === 'uploads'; go('galView', { img: list[+el.dataset.v], title: up ? 'Uploaded photo' : 'Neon Corridor', kind: 'photo', src: up ? 'uploads' : 'image', i: +el.dataset.v }); };
-ACT.galSelAll = () => { const k0 = S.galSelKind; const el0 = stack[stack.length - 1].el;  const k = S.galSelKind; S.galSelect = new Set(k === 'video' ? GAL_VIDEO.flatMap(([, it], gi) => it.map((_, i) => gi + '-' + i)) : (k === 'uploads' ? GAL_UPLOADS : GAL_IMAGE).map((_, i) => String(i))); el0.querySelectorAll('.glp').forEach((b, i) => setTimeout(() => b.classList.add('issel'), i * 25)); const t = el0.querySelector('.selcount'); if (t) t.textContent = S.galSelect.size + ' selected'; };
+/* PM 20/12 (Figma B3-6): chọn hết thì nút đổi thành "Deselect All" và bấm lại bỏ chọn hết (vẫn ở Select mode) */
+const galAllKeys = k => { const top = stack[stack.length - 1]; if (top && top.name === 'galDay') return galDayItems(top.args.kind, top.args.g).map(x => x.key); return galAllKeysFull(k); };
+const galAllKeysFull = k => k === 'video' ? GAL_VIDEO.flatMap(([, it], gi) => it.map((_, i) => gi + '-' + i)) : (k === 'uploads' ? GAL_UPLOADS : GAL_IMAGE).map((_, i) => String(i));
+const allSelected = () => !!S.galSelect && S.galSelect.size > 0 && S.galSelect.size === galAllKeys(S.galSelKind).length;
+const syncSelAll = el0 => { const b = el0.querySelector('[data-act=galSelAll]'); if (b) b.textContent = allSelected() ? 'Deselect All' : 'Select All'; };
+ACT.galSelAll = () => { const el0 = stack[stack.length - 1].el; const k = S.galSelKind;
+  if (allSelected()) { S.galSelect = new Set(); el0.querySelectorAll('.glp').forEach(b => b.classList.remove('issel')); }
+  else { S.galSelect = new Set(galAllKeys(k)); el0.querySelectorAll('.glp').forEach((b, i) => setTimeout(() => b.classList.add('issel'), i * 25)); }
+  const t = el0.querySelector('.selcount'); if (t) t.textContent = S.galSelect.size ? S.galSelect.size + ' selected' : 'Select items'; syncSelAll(el0); };
 ACT.galSelCancel = () => { S.galSelect = null; rerender(); };
 /* PM 01/12/2026: nút Select mở Select mode với 0 mục đã chọn */
 ACT.galSelStart = () => { S.galSelKind = S.galleryTab; S.galSelect = new Set(); rerender(); };
@@ -1477,7 +1531,7 @@ function galAlert(title, msg, danger, keep, onDanger) { // Figma 03f / 04f
 }
 ACT.galSelDelete = () => { const n = S.galSelect.size, k = S.galSelKind; galAlert(`Delete ${n} item${n > 1 ? 's' : ''}?`, k === 'uploads' ? 'They\'ll be removed from this device. This can\'t be undone.' : 'They\'ll be removed from your Gallery on all your devices. This can\'t be undone.', 'Delete', 'Cancel', () => { const s = S.galSelect;
   if (k === 'video') GAL_VIDEO.forEach((g, gi) => { g[1] = g[1].filter((_, i) => !s.has(gi + '-' + i)); }); else if (k === 'uploads') GAL_UPLOADS = GAL_UPLOADS.filter((_, i) => !s.has(String(i))); else GAL_IMAGE = GAL_IMAGE.filter((_, i) => !s.has(String(i)));
-  S.galSelect = null; rerender(); toast(`Deleted ${n} item${n > 1 ? 's' : ''}`); }); };
+  S.galDirty = true; S.galSelect = null; rerender(); toast(`Deleted ${n} item${n > 1 ? 's' : ''}`); }); };
 /* Uploads: iOS 27 photo picker (Figma 05a) → Uploads grid (05b) */
 ACT.uploadPick = () => {
   const imgs = [SELFIE, 'ffec858615', '30b2d83d18', '726146ff99', '3188779628', 'a0c009bf83', '2a841c84a2', 'cc8862499f', '3b449190bc', '9f43c6d6b2', '15cd66e195', '23e1943ea1', '5e89bb2630', 'd4bd65a314', '0e4cddc53b', '4378f76bb3', '5a2e1764e8', '8fa2b1b0eb'];
@@ -1526,12 +1580,33 @@ ACT.galDel = () => { const a = stack[stack.length - 1].args; const up = a.src ==
     if (a.kind === 'video') { if (GAL_VIDEO[a.g]) rm(GAL_VIDEO[a.g][1], a.i); } else if (up) rm(GAL_UPLOADS, a.i); else rm(GAL_IMAGE, a.i);
     back(); setTimeout(() => { const c = stack[stack.length - 1]; if (c && c.name === 'tab_gallery') rerender(); toast('Deleted 1 item'); }, 450); }); };
 /* PM 10/12 (REQ-31): Report a creation from the ⋯ menu; pick a reason, add a note if you want */
-ACT.galReport = () => { const m = stack[stack.length - 1].el.querySelector('.gmenu'); if (m) m.remove(); const rs = ['Inappropriate content', 'Looks wrong or broken', 'Copyright issue', 'Something else'];
+ACT.galReport = () => { const m = stack[stack.length - 1].el.querySelector('.gmenu'); if (m) m.remove(); const rs = ['Offensive image', 'Distorted face', 'Uses someone else’s photo'] /* PM 20/12 (REQ-31, Thiện chốt 17/12): 3 lý do */;
   const s = sheet({ title: stack[stack.length - 1].args.src === 'uploads' ? 'Report this photo' : 'Report this creation', html: `<div class="grp noic">${rs.map(r => `<button class="row" data-act="galRepPick">${r}<span class="r tick" style="color:var(--lime);visibility:hidden">${ic('check')}</span></button>`).join('')}</div>
     <input id="repnote" placeholder="Add a note (optional)" maxlength="200" style="width:100%;height:50px;margin-top:12px;padding:0 16px;border-radius:16px;background:var(--a100);border:0;outline:0;color:#fff;font:inherit">
     <button class="btn glass dis repsend" style="height:50px;margin:12px 0 8px" data-act="galRepSend">Send report</button>` }); };
 ACT.galRepPick = el => { const s = el.closest('.sheet'); s.querySelectorAll('.row .tick').forEach(t => { t.style.visibility = 'hidden'; }); el.querySelector('.tick').style.visibility = 'visible'; s.dataset.picked = 1; const b = s.querySelector('.repsend'); b.classList.remove('dis'); b.classList.add('prom'); };
 ACT.galRepSend = el => { if (el.classList.contains('dis')) return; closeSheet(); toast('Thanks. We\'ll review it.'); };
+
+
+/* ---------- Trang riêng của một ngày (PM 20/12, Figma B3-5: 1887:26102 Video – Detail, 1917:399 Image – Detail; Thiện chốt 20/12, REQ-109, REQ-112) ----------
+   Back, tên ngày, lưới 2 cột; nhấn giữ vào một ô để chọn nhiều ngay trên trang (Select All chỉ chọn mục của ngày này). */
+function galDayItems(kind, g) {
+  if (kind === 'video') return (GAL_VIDEO[g] ? GAL_VIDEO[g][1] : []).map((it, i) => ({ img: it[3] || it[0], key: g + '-' + i, act: 'galPlay', g, i }));
+  const list = kind === 'uploads' ? GAL_UPLOADS : GAL_IMAGE; const cut = Math.min(kind === 'uploads' ? 2 : 3, list.length); const [a, b] = g === 0 ? [0, cut] : [cut, list.length];
+  return list.slice(a, b).map((h, j) => ({ img: h, key: String(a + j), act: 'galImg', i: a + j }));
+}
+const galDayName = (kind, g) => { const heads = GAL_VIDEO.map(([h]) => h); return heads[g] || (g ? 'Earlier' : 'Today'); };
+SCREENS.galDay = ({ kind = 'video', g = 0 }) => {
+  const sel = S.galSelKind === kind ? S.galSelect : null; const items = galDayItems(kind, g); const name = galDayName(kind, g);
+  const head = sel ? `<div class="abs" style="left:16px;right:16px;top:62px;height:50px;display:flex;align-items:center;justify-content:space-between;z-index:30"><button class="btn glass" style="height:50px;width:auto;min-width:110px;padding:0 18px;font-weight:500" data-act="galSelAll">${allSelected() ? 'Deselect All' : 'Select All'}</button><button class="circ glass" style="width:50px;height:50px" data-act="galSelCancel" aria-label="Done">${ic('close')}</button></div>
+    <div class="abs selcount" style="left:16px;top:122px;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.4px;z-index:30">${sel.size ? sel.size + ' selected' : 'Select items'}</div>` : `<div class="tb">${backBtn()}<div class="ttl">${name}</div></div>`;
+  const bar = sel ? `<div class="abs" style="left:16px;right:16px;top:791px;display:flex;justify-content:space-between;z-index:40"><button class="btn glass" style="width:179px;height:50px;font-weight:500;${!sel.size ? 'opacity:.4;pointer-events:none' : ''}" data-act="galSelSave">Save to Photos</button><button class="circ glass" style="width:50px;height:50px;color:#ff453a;${!sel.size ? 'opacity:.4;pointer-events:none' : ''}" data-act="galSelDelete" aria-label="Delete">${ic('trash')}</button></div>` : '';
+  if (!items.length) return { html: `<div class="tb">${backBtn()}<div class="ttl">${name}</div></div><div style="padding:200px 32px 0;text-align:center" class="sh n5">Nothing here yet</div>` };
+  return { html: `<div class="scroll"><div style="padding:${sel ? 176 : 124}px 16px 140px"><div style="display:grid;grid-template-columns:179px 179px;gap:12px">${items.map(x => `<button class="mcard press glp ${sel && sel.has(x.key) ? 'issel' : ''}" style="width:179px;height:264px;border-radius:12px" data-act="${x.act}" data-k="${kind}" data-v="${x.key}" data-g="${x.g ?? ''}" data-i="${x.i}"><img src="${IMG(x.img)}" alt="" loading="lazy">${sel ? selMark() : ''}</button>`).join('')}</div></div></div>
+    <div class="abs" style="left:0;top:0;width:100%;height:${sel ? 170 : 120}px;background:linear-gradient(#000 60%,transparent);pointer-events:none;z-index:29"></div>${head}${bar}`,
+    mount(el) { el.querySelectorAll('.glp').forEach(b => { let t; b.addEventListener('pointerdown', () => { t = setTimeout(() => { b.dataset.lp = 1; if (!S.galSelect) { if (navigator.vibrate) navigator.vibrate(10); S.galSelKind = b.dataset.k; S.galSelect = new Set([b.dataset.v]); rerender(); } }, 450); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => clearTimeout(t))); }); } };
+};
+ACT.galDay = el => { if (S.galSelect) return; go('galDay', { kind: el.dataset.k, g: +el.dataset.g }); };
 
 /* Profile → Credits & Account — Figma 1222:114910 */
 const BIGCOIN = 'img/bigcoin.png';
@@ -1546,7 +1621,7 @@ function creditsCard() {
   const bg = `background:radial-gradient(70% 60% at 90% 0%,rgba(190,180,230,.45),transparent 70%),radial-gradient(80% 70% at 10% 100%,rgba(120,80,200,.45),transparent 70%),linear-gradient(160deg,#2b2638,#1c1828 60%,#2a1f45)`;
   const stars = [[300, 30], [250, 70], [60, 110], [330, 120], [190, 20]].map(([x, y]) => `<i style="position:absolute;left:${x}px;top:${y}px;width:2px;height:2px;border-radius:1px;background:rgba(255,255,255,.7)"></i>`).join('');
   if (S.pro) {
-    const pct = Math.round(S.planUsed / S.planTotal * 100);
+    const used = Math.min(S.planUsed, S.planTotal); const pct = Math.round(used / S.planTotal * 100); /* PM 15/12: plan coins are spent first (REQ-149), so used never passes the period total */
     // Figma 1222:117552 · Sheet · Credits (Pro): #1c1c1f 92% + violet radial, pearl glows, star art exported from Figma (img/credit_star.webp)
     const sp = [[301, 30], [251, 70], [61, 110], [331, 120], [191, 20], [105, 167], [61, 202], [9, 158]].map(([x, y]) => `<i style="position:absolute;left:${x}px;top:${y}px;width:2px;height:2px;border-radius:1px;background:rgba(255,255,255,.5)"></i>`).join('');
     return `<div style="position:relative;margin:20px 3px 0;border-radius:28px;padding:25px 21px 25px;background:radial-gradient(85% 75% at 12% 92%,rgba(140,77,242,.35),rgba(140,77,242,0) 100%),rgba(28,28,31,.92);-webkit-backdrop-filter:blur(40px);backdrop-filter:blur(40px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)">
@@ -1555,25 +1630,32 @@ function creditsCard() {
         <i style="position:absolute;left:61px;top:-100px;width:200px;height:110px;border-radius:50%;background:rgba(205,239,218,.28);filter:blur(72px)"></i>
         ${sp}<img src="img/credit_star.webp" alt="" class="credstar" style="position:absolute;left:201px;top:-21px;width:185px;height:185px;opacity:.85;mix-blend-mode:lighten;-webkit-mask:linear-gradient(#000 38%,rgba(0,0,0,.35) 62%,transparent 88%);mask:linear-gradient(#000 38%,rgba(0,0,0,.35) 62%,transparent 88%)"></div>
       <div style="position:relative;font-size:20px;line-height:25px;font-weight:600">Coins</div><div style="position:relative;font-size:13px;line-height:18px;color:rgba(255,255,255,.6);margin-top:4px;white-space:nowrap">You’re on the <b style="color:#fff;font-weight:600">${S.plan}</b> plan.<br>Plan coins reset each ${PLANS[S.plan].per}.</div>
-      <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px;line-height:18px"><span>Plan coins used this ${PLANS[S.plan].per}</span><b style="font-weight:600">${pct}% used</b></div>
-      <div style="display:flex;align-items:center;gap:8px;margin-top:12px;height:41px"><img src="img/coin.png" style="width:40px;height:40px" alt=""><span style="font-size:34px;font-weight:700;letter-spacing:-.4px">${fmt(S.planUsed)}</span><span style="margin-left:auto;font-size:17px;color:rgba(255,255,255,.6)">of ${fmt(S.planTotal)}</span></div>
-      <div style="height:8px;border-radius:4px;background:rgba(120,120,128,.32);margin-top:12px;overflow:hidden"><i style="display:block;height:100%;width:${pct}%;border-radius:4px;background:linear-gradient(90deg,#efcbea,#cecbf4,#cdefda,#f6f3cb)"></i></div>
-      <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px;line-height:18px;color:rgba(255,255,255,.6)"><span>Balance</span><span>Resets</span></div>
-      <div style="display:flex;justify-content:space-between;font-size:15px;line-height:20px;font-weight:600"><span>${fmt(S.coins)} coins</span><span>${S.planReset}</span></div>
+      ${(() => { const left = Math.max(0, S.planTotal - Math.min(S.planUsed, S.planTotal)), extra = Math.max(0, S.coins - left), xTot = Math.max(S.extraTotal || 0, extra), xUsed = xTot - extra, per = PLANS[S.plan].per === 'week' ? 'Weekly' : 'Monthly';
+        /* PM 15/12/2026 (REQ-135 draft): Figma layout kept. Block 1 = plan coins (left of the period, used, reset date). Block 2 = extra coins (packs, gift, refunds; never expire): left of all extra coins received, used. Block 2 shows only when the user has received extra coins. */
+        const stat = (l, v, r, rv) => `<div style="display:flex;justify-content:space-between;margin-top:10px;font-size:13px;line-height:18px;color:rgba(255,255,255,.6)"><span>${l}</span><span>${r}</span></div><div style="display:flex;justify-content:space-between;font-size:15px;line-height:20px;font-weight:600"><span>${v}</span><span>${rv}</span></div>`;
+        const barH = (f, c, h) => `<div style="height:${h}px;border-radius:${h / 2}px;background:rgba(120,120,128,.32);margin-top:10px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(Math.min(1, f) * 100)}%;border-radius:${h / 2}px;background:${c}"></i></div>`;
+        return `<div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px;line-height:18px"><span>${per} coins left</span><b style="font-weight:600">Total ${fmt(S.coins)}</b></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:12px;height:41px"><img src="img/coin.png" style="width:40px;height:40px" alt=""><span style="font-size:34px;font-weight:700;letter-spacing:-.4px">${fmt(left)}</span><span style="margin-left:auto;font-size:17px;color:rgba(255,255,255,.6)">of ${fmt(S.planTotal)}</span></div>
+      ${barH(left / Math.max(1, S.planTotal), 'linear-gradient(90deg,#efcbea,#cecbf4,#cdefda,#f6f3cb)', 8)}
+      ${stat('Used', fmt(S.planTotal - left), left ? 'Resets' : 'Refills', S.planReset)}
+      ${xTot ? `<div style="height:1px;background:rgba(255,255,255,.12);margin-top:16px"></div>
+      <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:13px;line-height:18px"><span>Extra coins left</span><b style="font-weight:600;color:#cdefda">Never expire</b></div>
+      <div style="display:flex;align-items:baseline;gap:6px;margin-top:6px"><span style="font-size:24px;font-weight:700">${fmt(extra)}</span><span style="margin-left:auto;font-size:15px;color:rgba(255,255,255,.6)">of ${fmt(xTot)}</span></div>
+      ${barH(extra / xTot, '#cdefda', 6)}
+      ${stat('Used', fmt(xUsed), '', '')}` : ''}`; })()}
       <button class="btn glass pastel" style="height:46px;margin-top:24px;font-weight:600" data-act="coins">${ic('plus')} Get more coins</button>
       <div style="text-align:center;font-size:13px;line-height:18px;color:rgba(255,255,255,.6);margin-top:12px">${fmt(PACKS[1][0] + PACKS[1][1])} coins for $${PACKS[1][2]}</div><button style="display:block;margin:4px auto 0;text-decoration:underline;font-size:13px;font-weight:600" data-act="coins">See all options</button></div>`;
   }
   const c = S.coins; const low = c > 0 && c < LOW_COINS; const wk = PLANS.Weekly.coins;
   /* REQ-134: the sentence follows the balance (some / running low under 100 / out); the coin count and period come from the plan the Paywall pre-selects (Weekly, 1,000) */
   const sub = c === 0 ? `You're out of coins. Go Pro for ${fmt(wk)} coins every week.` : low ? `Running low. Go Pro for ${fmt(wk)} coins every week.` : `Go Pro for ${fmt(wk)} coins every week.`;
-  const ph = Math.floor(c / COIN_PRICE.photo), vd = Math.floor(c / COIN_PRICE.short);
-  const hint = c === 0 ? `${fmt(wk)} coins a week is about ${Math.floor(wk / COIN_PRICE.short)} videos or ${Math.floor(wk / COIN_PRICE.photo)} photos.` : low ? (ph ? `Only enough for ${ph} photo${ph > 1 ? 's' : ''}. Videos need more coins.` : 'Not enough for a photo yet.') : `Enough for about ${vd} video${vd > 1 ? 's' : ''} or ${ph} photos`;
+  /* PM 20/12: bỏ hàm quy đổi "about N videos or N photos" (không hiện ở UI, không có REQ) */
   return `<div style="position:relative;margin:24px 1px 0;border-radius:28px;padding:21px 21px 21px;${bg};box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)">
     <div style="position:absolute;inset:0;border-radius:28px;overflow:hidden;pointer-events:none">${stars}</div>
     <img src="${BIGCOIN}" alt="" style="position:absolute;left:217px;top:-24px;width:137px;height:137px">
     <div style="position:relative;font-size:20px;line-height:25px;font-weight:600">Coins</div><div style="position:relative;font-size:13px;line-height:18px;color:rgba(255,255,255,.6);margin-top:4px;width:194px">${sub}</div>
     <div style="margin-top:12px;display:flex;align-items:baseline;gap:4px;height:41px"><span style="font-size:34px;line-height:41px;font-weight:700">${fmt(c)}</span><span style="font-size:15px;color:rgba(255,255,255,.7)">coins</span></div>
-    <div style="font-size:15px;line-height:20px;font-style:italic;color:rgba(255,255,255,.85);margin-top:8px">${hint}</div>
+    <!-- PM 15/12/2026: conversion line ("Enough for about…") removed from the Coins card -->
     <button class="btn glass pastel" style="height:46px;margin-top:36px;font-weight:600" data-act="paywall">${ic('sparkles')} Go Pro</button></div>`;
 }
 SCREENS.profile = () => {
@@ -1589,26 +1671,61 @@ SCREENS.profile = () => {
       <div style="display:flex;flex-direction:column;gap:24px;margin-top:${S.pro ? 20 : 24}px">
       ${sec('Preferences', `<button class="row" data-act="lang">App language${valR(S.lang)}</button><button class="row" data-act="notif">Notification${chevR}</button><button class="row" data-act="coinHistory">Coin history${chevR}</button><button class="row" data-act="shareApp">Share the app${chevR}</button><button class="row" data-act="deleteData">Delete my data${chevR}</button>${S.signedIn ? `<button class="row" data-act="deleteAccount" style="color:var(--red)">Delete account${chevR}</button>` : ''}`)}
       ${sec('Plan & privacy', `${S.pro ? `<button class="row" data-act="managePlan">Manage plan${valR(S.plan)}</button>` : ''}<button class="row" data-act="restore">Restore purchases${chevR}</button><button class="row" data-act="consent">AI photo sharing${valR(S.guideAgreed ? 'Agreed' : 'Not agreed')}</button>`)}
-      ${sec('Feedback & about', `<button class="row" data-act="contact">Contact us${chevR}</button><button class="row" data-act="infoPage" data-v="help">Help Center${chevR}</button><button class="row" data-act="infoPage" data-v="trust">Trust Center${chevR}</button><button class="row" data-act="infoPage" data-v="terms">Terms and Policies${chevR}</button><button class="row" data-act="clearCache">Clear cache<span class="r cache">2 MB</span></button><div class="row">Version<span class="r">1.0.0</span></div><button class="row" data-act="copySupportId">${S.signedIn ? 'Spark ID' : 'User ID'}<span class="r">${S.signedIn ? SPARK_ID : USER_ID} ${ic('doc')}</span></button>`)}
+      ${sec('Feedback & about', `<button class="row" data-act="contact">Contact us${chevR}</button><button class="row" data-act="infoPage" data-v="help">Help Center${chevR}</button><button class="row" data-act="rateUs">Rate Us${chevR}</button><button class="row" data-act="infoPage" data-v="trust">Trust Center${chevR}</button><button class="row" data-act="infoPage" data-v="terms">Terms and Policies${chevR}</button><button class="row" data-act="clearCache">Clear cache<span class="r cache">2 MB</span></button><div class="row">Version<span class="r">1.0.0</span></div><button class="row" data-act="copySupportId">${S.signedIn ? 'Spark ID' : 'User ID'}<span class="r">${S.signedIn ? SPARK_ID : USER_ID} ${ic('doc')}</span></button>`)}
     </div></div></div><div class="abs" style="left:0;top:0;width:100%;height:120px;background:linear-gradient(#000 60%,transparent);pointer-events:none;z-index:29"></div>
     <div class="tb">${backBtn()}<span class="sp"></span>${S.signedIn && S.pro ? `<button class="circ s glass" data-act="editProfile" aria-label="Settings">${ic('gearo')}</button>` : ''}</div>`
   };
 };
 ACT.lang = () => sheet({ title: 'App language', html: `<div class="grp noic">${['English', 'Tiếng Việt', '日本語', 'Español', 'Português'].map((l, i) => `<button class="row" data-act="closeSheet">${l}${i ? '' : `<span class="r" style="color:var(--lime)">${ic('check')}</span>`}</button>`).join('')}</div>` });
+/* PM 20/12 (Figma B3-12, Thiện chốt 20/12, REQ-60, REQ-64): dòng Rate Us thủ công trong Feedback & about, mở hộp đánh giá của hệ thống; không thêm FAQs (dùng Help Center) */
+ACT.rateUs = () => alertBox({ title: 'Enjoying Spark?', msg: 'Tap a star to rate it on the App Store.', h: true, acts: [{ t: 'Not now' }, { t: 'Rate Spark', cls: 'def', fn: () => toast('Thanks for rating Spark') }] });
 ACT.notif = () => sheet({ title: 'Notification', html: `<div class="grp noic"><div class="row">When a creation is ready<span class="r"><button class="tog on" onclick="this.classList.toggle('on')"></button></span></div><div class="row">New templates<span class="r"><button class="tog" onclick="this.classList.toggle('on')"></button></span></div><div class="row">Offers & gifts<span class="r"><button class="tog" onclick="this.classList.toggle('on')"></button></span></div></div>` });
 ACT.shareApp = () => ACT.more();
 ACT.clearCache = el => { el.querySelector('.cache').textContent = '0 KB'; toast('Cache cleared'); };
 ACT.deleteData = () => alertBox({ title: 'Delete my data?', msg: 'This removes your creations, uploads and saved templates from Spark. It can’t be undone.', acts: [{ t: 'Delete', cls: 'des', fn: () => toast('Your data will be deleted within 24 hours', { icon: '' }) }, { t: 'Cancel' }] });
 
-/* Sign in sheet (01c) */
-ACT.signIn = () => sheet({
-  title: 'Sign in', right: '', left: `<button class="circ s glass" data-act="closeSheet">${ic('close')}</button>`, html: `<div style="display:flex;flex-direction:column;gap:12px;padding-bottom:8px">
-  <div class="sh ctr n5" style="padding:0 8px 4px">Save your creations, coins and Pro plan across devices.</div>
-  <button class="btn" style="background:#fff;color:#000" data-act="doSignIn">${ic('apple')} Continue with Apple</button>
-  <button class="btn glass" data-act="doSignIn">${ic('google')} Continue with Google</button>
-  <div class="fns ctr n5" style="padding:4px 8px 0">By continuing you agree to Spark’s Terms and Privacy Policy. Coins on this device will move to your account.</div></div>`
+/* PM 20/12 (Figma 1698:33292 · 33347 · 33404 · 33454, Thiện chốt 20/12, REQ-136): sheet "Sign in" thay bằng màn toàn trang "Sign up or Log in": Email + Continue, Apple, Google (KHÔNG Facebook); Continue mở "Verify your email" nhập mã 6 số (mã mẫu đúng 123456), Resend code, lỗi "The code is incorrect". Giữ câu "Coins on this device will move to your account." */
+const SIGNIN_CODE = '123456';
+SCREENS.signin = () => ({
+  html: `<div class="scroll"><div style="padding:124px 16px 48px">
+  <div style="font-size:34px;line-height:41px;font-weight:700">Sign up or Log in</div>
+  <label style="display:block;margin-top:28px"><span class="fns" style="display:block;font-weight:600;color:rgba(255,255,255,.7);margin-bottom:8px">Email</span><span class="tf" id="siBox"><input id="siEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="Eg. my@gmail.com"></span></label>
+  <button class="btn glass" id="siGo" data-act="signinContinue" style="margin-top:20px" disabled>Continue</button>
+  <div style="display:flex;align-items:center;gap:12px;margin:24px 0;color:rgba(255,255,255,.6);font-size:13px"><i style="flex:1;height:1px;background:rgba(255,255,255,.2)"></i>or<i style="flex:1;height:1px;background:rgba(255,255,255,.2)"></i></div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+  <button class="btn glass" data-act="doSignIn">${ic('apple')} Continue with Apple</button>
+  <button class="btn glass" data-act="doSignIn">${ic('google')} Continue with Google</button></div>
+  <div class="fns ctr n5" style="padding:24px 8px 0">By continuing you agree to Spark’s Terms and Privacy Policy. Coins on this device will move to your account.</div>
+  </div></div><div class="tb">${backBtn()}</div>`,
+  mount(el) {
+    const i = el.querySelector('#siEmail'), g = el.querySelector('#siGo');
+    const ok = () => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(i.value.trim());
+    i.addEventListener('input', () => { g.disabled = !ok(); g.classList.toggle('prom', ok()); });
+    i.addEventListener('keydown', e => { if (e.key === 'Enter' && ok()) ACT.signinContinue(g); });
+  }
 });
-ACT.doSignIn = () => { closeSheet(); S.signedIn = true; setTimeout(() => { rerender(); toast(`Signed in as ${S.profile.name}`); }, 300); };
+ACT.signIn = () => { const c = stack[stack.length - 1]; if (c && (c.name === 'signin' || c.name === 'verify')) return; go('signin'); };
+ACT.signinContinue = el => { const i = document.querySelector('[data-screen=signin] #siEmail'); const v = i && i.value.trim(); if (!v || el.disabled) return; go('verify', { email: v }); };
+SCREENS.verify = ({ email }) => ({
+  html: `<div class="scroll"><div style="padding:124px 16px 48px">
+  <div style="font-size:34px;line-height:41px;font-weight:700">Verify your email</div>
+  <div class="sh n5" style="margin-top:12px">Enter the 6-digit code we sent to <b style="color:#fff;font-weight:600">${esc(email)}</b>.</div>
+  <label style="display:block;position:relative;margin-top:28px"><div id="vbox" style="display:flex;gap:8px">${[0, 1, 2, 3, 4, 5].map(k => `<span class="vc" style="flex:1;height:56px;border-radius:14px;background:var(--a100);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:600"></span>`).join('')}</div>
+  <input id="vcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;color:transparent;caret-color:transparent"></label>
+  <div id="verr" class="fns red" style="margin-top:12px;min-height:18px" role="alert"></div>
+  <div class="fns n5" style="margin-top:20px;display:flex;gap:6px;align-items:center">Didn’t get it? <button data-act="resendCode" style="text-decoration:underline;font-weight:600;color:#fff">Resend code</button></div>
+  <div class="fns" style="margin-top:16px;color:#ff9f0a">Prototype: the sample code is ${SIGNIN_CODE}.</div>
+  </div></div><div class="tb">${backBtn()}</div>`,
+  mount(el) {
+    const i = el.querySelector('#vcode'), cells = [...el.querySelectorAll('.vc')], err = el.querySelector('#verr');
+    const paint = (bad) => { cells.forEach((c, k) => { c.textContent = i.value[k] || ''; c.style.boxShadow = bad ? 'inset 0 0 0 1.5px var(--red)' : (k === Math.min(i.value.length, 5) ? 'inset 0 0 0 1.5px var(--lime)' : ''); }); err.textContent = bad ? 'The code is incorrect' : ''; };
+    i.addEventListener('input', () => { i.value = i.value.replace(/\D/g, '').slice(0, 6); paint(false);
+      if (i.value.length === 6) { if (i.value === SIGNIN_CODE) ACT.doSignIn(); else paint(true); } });
+    paint(false); setTimeout(() => i.focus(), 450);
+  }
+});
+ACT.resendCode = () => { const i = document.querySelector('[data-screen=verify] #vcode'); if (i) { i.value = ''; i.dispatchEvent(new Event('input')); i.focus(); } toast('New code sent'); };
+ACT.doSignIn = () => { closeSheet(); S.signedIn = true; const n = stack.filter(x => x.name === 'signin' || x.name === 'verify').length; if (n) back(n); setTimeout(() => { rerender(); toast(`Signed in as ${S.profile.name}`); }, n ? 480 : 300); };
 
 /* Coin history (03 / 03a) */
 /* PM 10/12 (REQ-57): sample lines; renew lines only for people with a plan; a guest sees the lines of this device (gift, spend, packs) */
@@ -1712,20 +1829,20 @@ ACT.switchAcc = () => sheet({
 ACT.otherAcc = () => { closeSheet(); toast('Switched to @linh.tr'); };
 ACT.signOut = () => alertBox({ title: 'Sign out of Spark?', msg: 'This device goes back to guest mode. You can’t use your plan or your account’s coins until you sign in again. Your creations stay safe in your account.', acts: [{ t: 'Sign out', cls: 'des', fn: () => { S.signedIn = false; S.pro = false; back(); setTimeout(() => toast('Signed out', { icon: '' }), 450); } }, { t: 'Cancel' }] });
 
-/* Refill coins (05) — PACKS and approxOf live in core.js (PM 10/12: $4.99 400, $9.99 750+50 Popular, $19.99 1,500+150) */
+/* Refill coins (05) — PACKS lives in core.js (PM 10/12: $4.99 400, $9.99 750+50 Popular, $19.99 1,500+150) */
 function raysBg() { return `<div class="abs" style="left:0;top:0;width:100%;height:560px;background:radial-gradient(60% 45% at 50% 34%,rgba(126,87,214,.75),transparent 70%),repeating-conic-gradient(from 0deg at 50% 30%,rgba(255,255,255,.05) 0 4deg,transparent 4deg 12deg),linear-gradient(180deg,#5b6b70 0%,#2b2440 40%,#000 100%);-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)"></div>`; }
 SCREENS.refill = ({ sel = 1 } = {}) => ({
   html: `<div class="scroll">${raysBg()}<div style="position:relative;padding:92px 16px 40px;display:flex;flex-direction:column;align-items:center">
     ${coinFx(282, 'cspin', 'margin:0 auto')}
     <div class="sh" style="color:rgba(255,255,255,.7);margin-top:24px">My current coins</div><div style="font-size:34px;font-weight:800;margin-top:4px">${fmt(S.coins)}</div>
     <div style="width:100%;display:flex;flex-direction:column;gap:12px;margin-top:24px">${PACKS.map(([c, b, p, pop], i) => `<button class="press" data-act="pack" data-i="${i}" style="height:64px;border-radius:20px;background:rgba(28,28,30,.9);display:flex;align-items:center;gap:12px;padding:0 16px;text-align:left;${i === sel ? 'box-shadow:inset 0 0 0 1.5px #e9f3c6,0 0 0 1px rgba(205,239,218,.35)' : ''}">
-      <span class="cbx ${i === sel ? 'on' : ''}" style="${i === sel ? 'background:#fff' : ''}">${ic('check')}</span><span style="flex:1"><span style="font-size:17px;font-weight:600">${fmt(c)}${b ? ` <span style="color:var(--lime)">+${b}</span>` : ''}${pop ? ' <span class="pill" style="height:18px;font-size:11px;background:linear-gradient(90deg,#efcbea,#cdefda);color:#000;vertical-align:2px">Popular</span>' : ''}</span><span class="fns n5" style="display:block">${approxOf(c + b)}</span></span><span style="font-size:17px;font-weight:700">$${p}</span></button>`).join('')}</div>
+      <span class="cbx ${i === sel ? 'on' : ''}" style="${i === sel ? 'background:#fff' : ''}">${ic('check')}</span><span style="flex:1"><span style="font-size:17px;font-weight:600">${fmt(c)}${b ? ` <span style="color:var(--lime)">+${b}</span>` : ''}${pop ? ' <span class="pill" style="height:18px;font-size:11px;background:linear-gradient(90deg,#efcbea,#cdefda);color:#000;vertical-align:2px">Popular</span>' : ''}</span></span><span style="font-size:17px;font-weight:700">$${p}</span></button>`).join('')}</div>
     <button class="btn glass pastel" style="margin-top:24px;height:50px" data-act="buyPack">Continue</button>
     <div class="fns n5" style="margin-top:12px">Coin packs never expire · <u>Privacy Policy</u></div></div></div>
     <div class="tb">${backBtn()}</div>`
 });
 ACT.pack = el => { stack[stack.length - 1].args.sel = +el.dataset.i; rerender(); };
-ACT.buyPack = () => storeOutcome(ACT.buyPack, () => { const [c, b, p] = PACKS[stack[stack.length - 1].args.sel ?? 1]; const add = c + b; S.coins += add; S.spent = true; S.histEmpty = false; replace('topup', { add, c, b, paid: '$' + p }, 'fade'); });
+ACT.buyPack = () => storeOutcome(ACT.buyPack, () => { const [c, b, p] = PACKS[stack[stack.length - 1].args.sel ?? 1]; const add = c + b; S.coins += add; S.extraTotal = (S.extraTotal || 0) + add; S.spent = true; S.histEmpty = false; replace('topup', { add, c, b, paid: '$' + p }, 'fade'); });
 
 /* Top-up success (06b) */
 SCREENS.topup = ({ add = 800, c = 750, b = 50 }) => ({ // Figma 1367:18953 · Gift · Claim offer · Option 1 – Spotlight
@@ -1766,15 +1883,33 @@ SCREENS.topup2 = ({ add = 800, c = 750, b = 50, paid = '$9.99' }) => ({
 });
 /* Reward / Gift received — Figma 1222:115339 (over the Tools tab) */
 function giftReceived() {
-  const p = $phone(); const d = document.createElement('div'); d.className = 'alertdim'; d.style.background = 'rgba(0,0,0,.72)'; d.style.backdropFilter = d.style.webkitBackdropFilter = 'blur(12px)';
-  d.innerHTML = `<div style="position:relative;width:338px;height:501px;border-radius:32px;background:#131417;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);overflow:hidden;animation:pop .35s var(--ease) both">
+  /* PM 20/12 (Figma A16: Reward Phase 1 2868:30, Phase 2 2864:7374; Thiện chốt 20/12, REQ-147, REQ-3): hộp quà xuất hiện, nhún lắc, "Tap to open"; chạm thì mở quà, coin bay, rồi hộp "Your gift has arrived!" + Claim. Số coin = NEW_GIFT (cấu hình, mẫu 60). Khi bật reduce motion: bỏ chuyển động, vào thẳng bản đứng yên (hộp đã mở). Vẫn không đóng được, coin chỉ cộng khi bấm Claim. */
+  const p = $phone(); const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const d = document.createElement('div'); d.className = 'alertdim pmgift'; d.style.background = 'rgba(0,0,0,.72)'; d.style.backdropFilter = d.style.webkitBackdropFilter = 'blur(12px)';
+  const card = `<div class="pmgift-card" style="position:relative;width:338px;height:501px;border-radius:32px;background:#131417;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);overflow:hidden;${calm ? '' : 'animation:pop .35s var(--ease) both'}">
     <div class="abs" style="left:-51px;top:-57px;width:440px;height:440px;border-radius:50%;background:radial-gradient(closest-side,rgba(237,237,237,.22),transparent);"></div>
     <div class="abs" style="left:24px;right:24px;top:196px;text-align:center"><div style="font-size:22px;line-height:28px;font-weight:700">Your gift has arrived!</div>
       <div style="font-size:13px;line-height:18px;color:#c4c6cb;margin-top:8px">Thanks for joining Spark. Try Hairstyle and other AI tools, or make your first video or photo.</div>
       <div style="height:78px;border-radius:20px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12);margin-top:24px;display:flex;align-items:center;justify-content:center;gap:10px"><img src="img/coin.png" style="width:40px;height:40px" alt=""><span style="font-size:34px;line-height:41px;font-weight:700">+${NEW_GIFT}</span><span style="font-size:17px;color:rgba(235,235,245,.7);margin-top:8px">coins</span></div>
       <button class="btn" style="margin-top:24px;height:52px;background:linear-gradient(90deg,#efcbea,#cecbf4 38%,#cdefda 72%,#f6f3cb);color:#0b0e0e;font-weight:600" data-x="claim">Claim ${NEW_GIFT} coins</button>
       <div style="font-size:13px;color:#979aa2;margin-top:12px">Coins never expire</div></div></div>`;
-  d.querySelector('[data-x=claim]').onclick = () => { d.remove(); S.coins += NEW_GIFT; S.histEmpty = false; toast(`${NEW_GIFT} coins added`); if (S.afterGift) { const nx = S.afterGift; S.afterGift = null; setTimeout(nx, 900); } /* PM 10/12 (REQ-5, REQ-147): the iOS tracking box comes right after Claim */ };
+  const claim = () => { d.remove(); S.coins += NEW_GIFT; S.histEmpty = false; toast(`${NEW_GIFT} coins added`); if (S.afterGift) { const nx = S.afterGift; S.afterGift = null; setTimeout(nx, 900); } /* PM 10/12 (REQ-5, REQ-147): the iOS tracking box comes right after Claim */ };
+  const showCard = () => { d.style.background = 'rgba(0,0,0,.72)'; d.style.backdropFilter = d.style.webkitBackdropFilter = 'blur(12px)'; d.innerHTML = card; d.querySelector('[data-x=claim]').onclick = claim; };
+  if (calm) { showCard(); p.appendChild(d); return; }
+  const dots = Array.from({ length: 22 }, (_, i) => `<i class="pmg-dot" style="left:${(i * 37 + 11) % 100}%;top:${(i * 53 + 7) % 90}%;background:${['#efcbea', '#cecbf4', '#cdefda', '#f6f3cb', '#f0fe65'][i % 5]};animation-delay:${(i % 7) * .35}s"></i>`).join('');
+  d.style.background = 'radial-gradient(ellipse at 50% 18%,#4a3b66 0%,#1b1426 45%,#050407 100%)'; d.style.backdropFilter = d.style.webkitBackdropFilter = 'none'; d.style.flexDirection = 'column';
+  d.innerHTML = `<div class="abs" style="inset:0;overflow:hidden;pointer-events:none">${dots}</div>
+    <button class="pmg-box" data-x="open" aria-label="Open your gift" style="position:relative;width:200px;height:190px;display:block"><svg viewBox="0 0 200 190" width="200" height="190" aria-hidden="true" style="overflow:visible">
+      <defs><linearGradient id="pmgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9a7f3" stop-opacity=".85"/><stop offset="1" stop-color="#5a3f9e" stop-opacity=".75"/></linearGradient></defs>
+      <rect x="22" y="78" width="156" height="104" rx="14" fill="url(#pmgb)" stroke="rgba(255,255,255,.45)" stroke-width="2"/><rect x="88" y="78" width="24" height="104" fill="rgba(200,190,255,.7)"/>
+      <g class="pmg-lid"><rect x="12" y="52" width="176" height="34" rx="12" fill="url(#pmgb)" stroke="rgba(255,255,255,.55)" stroke-width="2"/><rect x="88" y="52" width="24" height="34" fill="rgba(200,190,255,.85)"/>
+      <path d="M100 52 C70 14 40 22 62 44 C74 54 92 52 100 52Z M100 52 C130 14 160 22 138 44 C126 54 108 52 100 52Z" fill="none" stroke="rgba(220,212,255,.9)" stroke-width="7" stroke-linejoin="round"/></g></svg></button>
+    <div class="pmg-tap" style="margin-top:36px;font-size:15px;color:rgba(255,255,255,.75)">Tap to open</div>`;
+  d.querySelector('[data-x=open]').onclick = () => {
+    const box = d.querySelector('.pmg-box'); box.classList.add('open'); d.querySelector('.pmg-tap').style.opacity = 0;
+    for (let i = 0; i < 8; i++) { const c = document.createElement('img'); c.src = 'img/coin.png'; c.className = 'pmg-coin'; c.style.cssText = `left:calc(50% - 14px);top:calc(50% - 40px);--dx:${(Math.random() - .5) * 220}px;--dy:${-170 - Math.random() * 90}px;animation-delay:${i * .07}s`; d.appendChild(c); }
+    burst(); setTimeout(showCard, 1400);
+  };
   p.appendChild(d);
 }
 function burst() { const p = $phone(); for (let i = 0; i < 26; i++) { const s = document.createElement('i'); s.className = 'confetti'; s.style.cssText = `left:${50 + (Math.random() - .5) * 20}%;top:30%;--dx:${(Math.random() - .5) * 360}px;--dy:${-80 - Math.random() * 260}px;background:${['#efcbea', '#cecbf4', '#cdefda', '#f6f3cb', '#f0fe65'][i % 5]};animation-delay:${Math.random() * .2}s`; p.appendChild(s); setTimeout(() => s.remove(), 1800); } }
@@ -1833,41 +1968,51 @@ S.collections = [
   { id: 'halloween', name: 'Halloween', items: [] },
 ];
 S.bookmarks = new Set(); // default: nothing bookmarked
-const plural = n => n === 1 ? '1 template' : n + ' templates';
+const plural = n => n === 1 ? '1 item' : n + ' items';
 const colById = id => S.collections.find(c => c.id === id);
 
 function colCover(c, w, h) {
   if (!c.items.length) return `<div style="width:${w}px;height:${h}px;border-radius:16px;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='16' ry='16' fill='none' stroke='rgba(255,255,255,.2)' stroke-width='3' stroke-dasharray='6 6'/%3E%3C/svg%3E&quot;);display:flex;flex-direction:column;align-items:center;text-align:center;padding:44px 12px 0"><span style="font-size:22px;color:#a3a3a3;display:flex;height:26px;align-items:center">${ic('bookmark')}</span><span style="font-size:15px;line-height:20px;font-weight:600;margin-top:8px">No templates yet</span><span style="font-size:13px;line-height:18px;color:#a3a3a3;margin-top:8px">Tap <span style="font-size:13px;display:inline-flex;vertical-align:-1px">${ic('bookmark')}</span> on a template<br>to add it here</span></div>`; // Figma 1072:11449 · Empty cover
-  const back = c.items[1] ? `<img src="${IMG(T[c.items[1]].img)}" alt="" style="position:absolute;left:12px;right:12px;top:-6px;height:20px;width:calc(100% - 24px);object-fit:cover;border-radius:16px 16px 0 0;filter:brightness(.5)">` : '';
-  return `<div style="position:relative;width:${w}px;height:${h}px">${back}<img src="${IMG(T[c.items[0]].img)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:16px">${c.def ? '<span class="pill" style="position:absolute;left:8px;top:8px;background:rgba(0,0,0,.45);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)">Default</span>' : ''}</div>`;
+  const back = c.items[1] ? `<img src="${IMG(presetImg(T[c.items[1]]))}" alt="" style="position:absolute;left:12px;right:12px;top:-6px;height:20px;width:calc(100% - 24px);object-fit:cover;border-radius:16px 16px 0 0;filter:brightness(.5)">` : '';
+  return `<div style="position:relative;width:${w}px;height:${h}px">${back}<img src="${IMG(presetImg(T[c.items[0]]))}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:16px">${c.def ? '<span class="pill" style="position:absolute;left:8px;top:8px;background:rgba(0,0,0,.45);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)">Default</span>' : ''}</div>`;
 }
 function bookmarksBody() {
   return `<div style="display:grid;grid-template-columns:179px 179px;gap:24px 12px;padding:16px 16px 140px">${S.collections.map(c => `<button class="press" data-act="openCol" data-v="${c.id}" style="text-align:left;display:flex;flex-direction:column;gap:8px"><span style="margin-top:16px;display:block">${colCover(c, 179, 186)}</span><span><span style="display:block;font-size:17px;line-height:22px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.name)}</span><span style="font-size:13px;line-height:18px;color:#a3a3a3">${c.items.length ? plural(c.items.length + (c.extra || 0)) : `Empty · <span style="color:var(--lime);font-weight:600">Add templates</span>`}</span></span></button>`).join('')}
   <button class="press" data-act="newCol" style="width:179px;height:248px;border-radius:20px;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='20' ry='20' fill='none' stroke='rgba(255,255,255,.2)' stroke-width='3' stroke-dasharray='6 6'/%3E%3C/svg%3E&quot;);display:flex;flex-direction:column;align-items:center;padding-top:86px"><span style="width:48px;height:48px;border-radius:24px;background:rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--lime)">${ic('plus')}</span><span style="font-size:15px;line-height:20px;font-weight:600;margin-top:8px">New collection</span></button></div>`;
 }
-ACT.openCol = el => { const c = colById(el.dataset.v); go('collection', { id: c.id }); };
+ACT.openCol = el => { const c = colById(el.dataset.v); S.colTab = 'all'; go('collection', { id: c.id }); };
 
 /* 05 · Collection detail */
-SCREENS.collection = ({ id }) => {
-  const c = colById(id); if (!c) return { html: '' };
-  const body = c.items.length ? `<div class="fns n5" style="padding:0 0 12px">${plural(c.items.length)}</div><div style="display:grid;grid-template-columns:179px 179px;gap:12px">${c.items.map(i => colCard(T[i], c)).join('')}</div>`
+SCREENS.collection = (args) => {
+  const { id } = args; const c = colById(id); if (!c) return { html: '' };
+  if (!args._tabInit) { args._tabInit = 1; S.colTab = 'all'; } /* PM 20/12: mỗi lần mở collection bắt đầu ở tab All, kể cả vào từ toast View */
+  /* PM 20/12 (Figma B2-21, Thiện chốt 20/12, REQ-115): lọc All / Video / Photo trong collection; preset công cụ tính là Photo (kết quả là ảnh); mỗi tab trống có câu riêng */
+  const tab = S.colTab || 'all'; const isVidItem = i => T[i].kind === 'video' && !T[i].tool;
+  const shown = tab === 'video' ? c.items.filter(isVidItem) : tab === 'photo' ? c.items.filter(i => !isVidItem(i)) : c.items;
+  const tabs = c.items.length ? `<div style="display:flex;gap:8px;padding:0 0 16px">${[['all', 'All'], ['video', 'Video'], ['photo', 'Photo']].map(([k, l]) => `<button class="chip ${tab === k ? 'on' : ''}" style="height:32px;font-size:14px" data-act="colTab" data-v="${k}">${l}</button>`).join('')}</div>` : '';
+  const emptyTab = tab === 'video' ? ['No videos yet', 'video', 'Browse videos', 'browseTpl'] : ['No photos yet', 'photo', 'Browse photos', 'browsePhoto'];
+  const body = c.items.length && !shown.length ? tabs + `<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:110px 32px 0"><img src="img/635d00c78a.jpg" style="width:160px;height:160px;mix-blend-mode:screen" alt=""><div style="margin-top:16px;font-size:22px;line-height:28px;font-weight:700">${emptyTab[0]}</div><div class="sh n5">Tap ${ic('bookmark')} Save on any ${emptyTab[1]} template to keep it in this collection.</div><button class="btn glass prom" style="width:auto;height:50px;padding:0 20px;margin-top:20px;font-weight:500" data-act="${emptyTab[3]}">${emptyTab[2]}</button></div>`
+    : c.items.length ? tabs + `<div class="fns n5" style="padding:0 0 12px">${plural(shown.length)}</div><div style="display:grid;grid-template-columns:179px 179px;gap:12px">${shown.map(i => colCard(T[i], c)).join('')}</div>`
     : `<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:178px 32px 0"><img src="img/635d00c78a.jpg" style="width:160px;height:160px;mix-blend-mode:screen" alt=""><div style="margin-top:16px;font-size:22px;line-height:28px;font-weight:700">No templates yet</div><div class="sh n5">Tap ${ic('bookmark')} Save on any template and choose ${esc(c.name)} to keep it here.</div><button class="btn glass prom" style="width:auto;height:50px;padding:0 20px;margin-top:20px;font-weight:500" data-act="browseTpl">Browse templates</button></div>`;
   return {
     html: `<div class="scroll"><div style="padding:124px 16px 48px">${body}</div></div><div class="abs" style="left:0;top:0;width:100%;height:120px;background:linear-gradient(#000 60%,transparent);pointer-events:none;z-index:29"></div>
-    <div class="tb">${backBtn()}<div class="ttl">${esc(c.name)}</div><span class="sp"></span>${c.def ? '' : `<button class="circ s glass" data-act="colMenu" aria-label="More">${ic('ellipsis')}</button>`}</div>`
+    <div class="tb">${backBtn()}<div class="ttl">${esc(c.name)}</div><span class="sp"></span>${c.def ? '' : `<button class="circ s glass" data-act="colMenu" aria-label="More">${ic('ellipsis')}</button>`}</div>`,
+    resume: () => rerender({ instant: true }) /* quay lại từ màn công cụ hay feed: vẽ lại theo mục còn lưu */
   };
 };
 /* PM 2026-11-30 (REQ-73, REQ-74): no coin price on grid cards */
 function colCard(t, c) {
-  /* PM 10/12 (REQ-11, REQ-114): a template that was turned off stays here, dimmed, with "Not available right now"; a bookmarked tool shows a Tool label and opens its preset screen */
+  /* PM 10/12 (REQ-11, REQ-114): a template that was turned off stays here, dimmed, with "Not available right now"; a saved Tools item (PM 17/12: Pixie Cut, not the whole tool) shows a Tool label and opens its preset screen with that item selected */
   const off = S.offTpl && S.offTpl.has(t.id), tool = !!t.tool;
-  return `<div class="mcard press" style="width:179px;height:262px;border-radius:20px" data-act="${off ? 'colOff' : tool ? 'colTool' : 'colFeed'}" data-v="${t.id}"><img src="${IMG(t.img)}" alt="" loading="lazy">${off ? '<span class="abs" style="inset:0;background:rgba(0,0,0,.62)"></span>' : ''}
-  <div class="scrim" style="padding:40px 12px 12px;display:flex;flex-direction:column;gap:2px"><span class="shs">${t.name}</span>${off ? '<span class="fns" style="color:var(--orange)">Not available right now</span>' : tool ? '<span class="fns n5">Tool</span>' : ''}</div>
+  return `<div class="mcard press" style="width:179px;height:262px;border-radius:20px" data-act="${off ? 'colOff' : tool ? 'colTool' : 'colFeed'}" data-v="${t.id}"><img src="${IMG(presetImg(t))}" alt="" loading="lazy">${off ? '<span class="abs" style="inset:0;background:rgba(0,0,0,.62)"></span>' : ''}
+  <div class="scrim" style="padding:40px 12px 12px;display:flex;flex-direction:column;gap:2px"><span class="shs">${presetName(t)}</span>${off ? '<span class="fns" style="color:var(--orange)">Not available right now</span>' : tool ? '<span class="fns n5">Tool</span>' : ''}</div>
   <button class="abs circ xs glass" style="right:8px;top:8px;color:var(--lime)" data-act="unsave" data-v="${t.id}" data-c="${c.id}" aria-label="Remove">${ic('bookmarkf')}</button></div>`;
 }
 ACT.colFeed = el => go('feed', { id: el.dataset.v });
 ACT.browseTpl = () => reset('tab_video');
-ACT.unsave = (el, e) => { e.stopPropagation(); const c = colById(el.dataset.c), id = el.dataset.v; const idx = c.items.indexOf(id); c.items.splice(idx, 1); if (c.def) S.bookmarks.delete(id); rerender();
+ACT.browsePhoto = () => { S.tab = 'photo'; reset('tab_photo'); };
+ACT.colTab = el => { S.colTab = el.dataset.v; rerender({ instant: true }); };
+ACT.unsave = (el, e) => { e.stopPropagation(); const c = colById(el.dataset.c), id = el.dataset.v; const idx = c.items.indexOf(id); if (idx < 0) return rerender(); c.items.splice(idx, 1); if (c.def) S.bookmarks.delete(id); rerender();
   toast(`Removed from ${c.name}`, { icon: '', act: 'Undo', fn: () => { c.items.splice(idx, 0, id); if (c.def) S.bookmarks.add(id); rerender(); } }); };
 
 /* 06 · ··· menu → rename / delete */
@@ -1893,7 +2038,7 @@ function saveToCollection(tplId) {
   const others = S.collections.filter(c => !c.def);
   const rows = others.length ? others.map(c => { const has = c.items.includes(tplId);
     return `<button class="row" style="min-height:72px;padding:0;gap:12px" data-act="toggleCol" data-c="${c.id}" data-t="${tplId}">
-    <span style="width:56px;height:56px;border-radius:12px;overflow:hidden;flex:none;background:var(--a100);display:flex;align-items:center;justify-content:center">${c.items[0] ? `<img src="${IMG(T[c.items[0]].img)}" style="width:100%;height:100%;object-fit:cover" alt="">` : ic('bookmark')}</span>
+    <span style="width:56px;height:56px;border-radius:12px;overflow:hidden;flex:none;background:var(--a100);display:flex;align-items:center;justify-content:center">${c.items[0] ? `<img src="${IMG(presetImg(T[c.items[0]]))}" style="width:100%;height:100%;object-fit:cover" alt="">` : ic('bookmark')}</span>
     <span style="flex:1"><span class="shs" style="display:block">${esc(c.name)}</span><span class="fns n5">${plural(c.items.length + (c.extra || 0))}</span></span><span class="r" style="color:${has ? 'var(--lime)' : '#fff'};font-size:17px">${ic(has ? 'check' : 'plus')}</span></button>`; }).join('')
     : `<div class="fn n5 ctr" style="padding:8px 16px 16px">No collections yet. Make one to group templates you want to come back to.</div>`;
   sheet({
@@ -1914,7 +2059,7 @@ function nameSheet({ mode, id, tpl }) {
   const s = sheet({
     title: mode === 'new' ? 'New collection' : 'Rename collection', html: `<div style="display:flex;flex-direction:column;gap:8px;padding-bottom:8px">
     <div class="tf" style="display:flex;align-items:center;gap:8px;height:52px;border-radius:16px;box-shadow:inset 0 0 0 1.5px var(--lime)"><input id="cname" value="${esc(init)}" placeholder="e.g. Summer trip" maxlength="30" style="flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:inherit;font-size:17px"><span class="cnt" style="font-size:13px;color:rgba(255,255,255,.5)">${init.length}/30</span><button class="clr" style="width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.5);color:#000;display:flex;align-items:center;justify-content:center;font-size:8px">${ic('close')}</button></div>
-    <div class="chint" style="display:flex;align-items:center;gap:8px;padding:0 0 0 0;font-size:13px;color:rgba(255,255,255,.5)">${tpl && T[tpl] ? `<img src="${IMG(T[tpl].img)}" style="width:28px;height:28px;border-radius:6px;object-fit:cover" alt=""><span>${T[tpl].name} will be added to this collection</span>` : ''}<span class="msg"></span></div>
+    <div class="chint" style="display:flex;align-items:center;gap:8px;padding:0 0 0 0;font-size:13px;color:rgba(255,255,255,.5)">${tpl && T[tpl] ? `<img src="${IMG(presetImg(T[tpl]))}" style="width:28px;height:28px;border-radius:6px;object-fit:cover" alt=""><span>${presetName(T[tpl])} will be added to this collection</span>` : ''}<span class="msg"></span></div>
     <button class="btn glass ${init ? 'prom' : 'dis'} cgo" style="height:50px;margin-top:8px">${mode === 'new' ? (tpl ? 'Create & save' : 'Create') : 'Save'}</button></div>`
   });
   const i = s.querySelector('#cname'), b = s.querySelector('.cgo'), tf = s.querySelector('.tf'), msg = s.querySelector('.msg'); s.querySelector('.clr').onclick = () => { i.value = ''; i.oninput(); i.focus(); };
@@ -2184,11 +2329,15 @@ SCREENS.result = a => { const r = _result(a); if (a.failed && a.rejected) r.html
 const linkOff = () => { S.tab = 'video'; reset('tab_video'); setTimeout(() => toast('That template isn’t available anymore.', { icon: '', tall: true, ms: 5000 }), 500); };
 const pushBanner = () => toast('<b>Spark</b><br>Neon Run is ready. Tap to watch.', { icon: 'bell', act: 'Open', fn: () => go('result', { id: 'neon' }), tall: true, ms: 12000 });
 
-/* ---------- 19 · Bookmarks: turned-off template, bookmarked tool (REQ-11, REQ-114) ---------- */
+/* ---------- 19 · Bookmarks: turned-off template, saved Tools item (REQ-11, REQ-114) ---------- */
 ACT.colOff = () => toast('This template is turned off right now. You can remove it or keep it.', { icon: '', tall: true, ms: 4500 });
-ACT.colTool = () => go('hairDetail', {});
-function toolSaved(on) { /* PM 10/12 (REQ-11, REQ-114): a bookmarked tool goes into Default collection too, shown with a Tool label */
-  const d = S.collections.find(c => c.def); if (!d) return; const i = d.items.indexOf('wolf'); if (on && i < 0) d.items.unshift('wolf'); if (!on && i >= 0) d.items.splice(i, 1);
+ACT.colTool = el => { /* PM 17/12: mở màn của công cụ với đúng item đã lưu được chọn sẵn; item không có trong màn mẫu thì mở Create */
+  const t = T[el.dataset.v], n = presetName(t), grp = presetGrp(n);
+  if (!grp) { T.wolf.name = n; return go('create', { id: 'wolf' }); }
+  if (grp === 'hair') S.hairPreset = n; else S['preset_' + grp] = n; go('hairDetail', { grp });
+};
+function presetSaved(id, on) { /* PM 17/12 (REQ-11, REQ-114): the saved item goes into Default collection, shown with a Tool label */
+  const d = S.collections.find(c => c.def); if (!d) return; const i = d.items.indexOf(id); if (on && i < 0) d.items.unshift(id); if (!on && i >= 0) d.items.splice(i, 1);
 }
 
 /* ---------- 20 · Notification sheet: device off, saved toggles (REQ-44, REQ-41, REQ-42) ---------- */
@@ -2284,7 +2433,7 @@ const JUMPS = [
   ['Generate image', [['Create (1 photo)', () => { reset('tab_photo'); go('create', { id: 'lavender' }); }], ['Create (2 photos)', () => { reset('tab_photo'); go('create', { id: 'lavender', people: 2 }); }], ['Photo result', () => { reset('tab_photo'); go('result', { id: 'lavender' }); }], ['Result · failed', () => { reset('tab_photo'); go('result', { id: 'lavender', failed: true }); }]]],
   ['Tools → Hairstyle', [['Tools tab', () => reset('tab_tools')], ['Hairstyle detail', () => { reset('tab_tools'); go('hairDetail'); }], ['Create', () => { reset('tab_tools'); go('hairDetail', {}, 'none'); go('create', { id: 'wolf' }); }], ['First time · Guidelines', () => { S.guideAgreed = false; reset('tab_tools'); go('create', { id: 'wolf' }); setTimeout(() => ACT.addPhoto({ dataset: { i: 0 } }), 450); }], ['Choose a photo', () => { S.guideAgreed = true; hasRecent = true; reset('tab_tools'); go('create', { id: 'wolf' }); setTimeout(() => ACT.addPhoto({ dataset: { i: 0 } }), 450); }], ['Choose · no recent', () => { S.guideAgreed = true; hasRecent = false; reset('tab_tools'); go('create', { id: 'wolf' }); setTimeout(() => ACT.addPhoto({ dataset: { i: 0 } }), 450); }], ['Making your photo', () => { reset('tab_tools'); go('making', { id: 'wolf' }); }], ['Photo result', () => { reset('tab_tools'); go('result', { id: 'wolf' }); }], ['Result · failed', () => { reset('tab_tools'); go('result', { id: 'wolf', failed: true }); }], ['Gift received', () => { reset('tab_tools'); S.coins = 0; /* the gift is the first coins: 0 before Claim, 60 after (REQ-147) */ setTimeout(giftReceived, 300); }]]],
   ['Gallery → Queue & Library', [['Queue · empty', () => { QUEUE = { waiting: [], making: [], failed: [] }; S.galleryTab = 'queue'; reset('tab_gallery'); }], ['Queue', () => { QUEUE = { waiting: [{ img: 'aivid02', name: 'Mountain Ride' }], making: [{ img: 'witchcat', name: 'Moonlight Witch Cat', p: 62, eta: '~1 min' }, { img: '588cb40b6d', name: 'Neon Corridor', p: 20, eta: '~2 min' }], failed: [{ img: 'aivid02', name: 'Mountain Ride' }] }; S.galleryTab = 'queue'; reset('tab_gallery'); }], ['Queue · photo result', () => { S.galleryTab = 'queue'; reset('tab_gallery'); go('result', { id: 'wolf' }); }], ['Video · empty', () => { S.galEmpty = true; S.galleryTab = 'video'; reset('tab_gallery'); }], ['Video', () => { S.galEmpty = false; S.galSelect = null; S.galleryTab = 'video'; reset('tab_gallery'); }], ['Video · select mode', () => { S.galEmpty = false; S.galSelKind = 'video'; S.galSelect = new Set(['0-0', '0-1', '1-1']); S.galleryTab = 'video'; reset('tab_gallery'); }], ['Video viewer', () => { S.galleryTab = 'video'; reset('tab_gallery'); go('galView', { img: 'street', title: 'Neon Corridor', kind: 'video', g: 0, i: 0 }); }], ['Image · empty', () => { GAL_IMAGE = []; S.galSelect = null; S.galleryTab = 'image'; reset('tab_gallery'); }], ['Image', () => { GAL_IMAGE = ['beauty_1', '1b0f2344af', 'beauty_3', '06ccfcec0c', '412b08d966', '6bf99536b9', '84470c5150', 'beauty_2']; S.galSelect = null; S.galleryTab = 'image'; reset('tab_gallery'); }], ['Image · select mode', () => { S.galSelKind = 'image'; S.galSelect = new Set(['0', '5', '7']); S.galleryTab = 'image'; reset('tab_gallery'); }], ['Image viewer', () => { S.galleryTab = 'image'; reset('tab_gallery'); go('galView', { img: '06ccfcec0c', title: 'Neon Corridor', kind: 'photo', src: 'image', i: 3 }); }], ['Uploads · empty', () => { GAL_UPLOADS = []; S.galSelect = null; S.galleryTab = 'uploads'; reset('tab_gallery'); }], ['Uploads · grid', () => { GAL_UPLOADS = ['beauty_1', '1b0f2344af', 'beauty_3', '06ccfcec0c', '412b08d966', '6bf99536b9', '84470c5150', 'beauty_2']; S.galSelect = null; S.galleryTab = 'uploads'; reset('tab_gallery'); }]]],
-  ['Profile → Coins & Account', [['Guest · no coins', () => { S.signedIn = false; S.pro = false; S.coins = 0; reset('tab_gallery'); go('profile'); }], ['Guest · coins', () => { S.signedIn = false; S.pro = false; S.coins = 480; reset('tab_gallery'); go('profile'); }], ['Sign in sheet', () => { S.signedIn = false; S.pro = false; reset('tab_gallery'); go('profile'); setTimeout(ACT.signIn, 450); }], ['Signed in · Free', () => { S.signedIn = true; S.pro = false; reset('tab_gallery'); go('profile'); }], ['Signed in · Pro', () => { S.signedIn = true; S.pro = true; reset('tab_gallery'); go('profile'); }], ['Coin history · empty', () => { S.signedIn = true; S.pro = false; S.spent = false; S.histEmpty = true; S.coins = 480; reset('tab_gallery'); go('profile'); go('coinHistory'); }], ['Coin history · Pro', () => { S.signedIn = true; S.pro = true; reset('tab_gallery'); go('profile'); go('coinHistory'); }], ['Edit profile', () => { S.signedIn = true; reset('tab_gallery'); go('profile'); go('editProfile'); }], ['Refill coins', () => { reset('tab_gallery'); go('profile'); go('refill'); }], ['Top-up success · Spotlight', () => { reset('tab_gallery'); go('refill'); setTimeout(() => go('topup', {}, 'fade'), 450); }], ['Top-up success · Receipt', () => { reset('tab_gallery'); go('refill'); setTimeout(() => go('topup2', {}, 'fade'), 450); }], ['Paywall', () => { reset('tab_video'); go('paywall', {}, 'up'); }]]],
+  ['Profile → Coins & Account', [['Guest · no coins', () => { S.signedIn = false; S.pro = false; S.coins = 0; reset('tab_gallery'); go('profile'); }], ['Guest · coins', () => { S.signedIn = false; S.pro = false; S.coins = 480; reset('tab_gallery'); go('profile'); }], ['Sign in sheet', () => { S.signedIn = false; S.pro = false; reset('tab_gallery'); go('profile'); setTimeout(ACT.signIn, 450); }], ['Signed in · Free', () => { S.signedIn = true; S.pro = false; reset('tab_gallery'); go('profile'); }], ['Signed in · Pro', () => { S.signedIn = true; S.pro = true; S.planUsed = 690; S.coins = S.planTotal - S.planUsed; S.extraTotal = 0; reset('tab_gallery'); go('profile'); }], ['Signed in · Pro · plan used up', () => { S.signedIn = true; S.pro = true; S.planUsed = S.planTotal; S.coins = 450; S.extraTotal = 800; reset('tab_gallery'); go('profile'); }], ['Signed in · Pro · extra coins', () => { S.signedIn = true; S.pro = true; S.planUsed = 690; S.coins = S.planTotal - S.planUsed + 800; S.extraTotal = 1000; reset('tab_gallery'); go('profile'); }], ['Coin history · empty', () => { S.signedIn = true; S.pro = false; S.spent = false; S.histEmpty = true; S.coins = 480; reset('tab_gallery'); go('profile'); go('coinHistory'); }], ['Coin history · Pro', () => { S.signedIn = true; S.pro = true; reset('tab_gallery'); go('profile'); go('coinHistory'); }], ['Edit profile', () => { S.signedIn = true; reset('tab_gallery'); go('profile'); go('editProfile'); }], ['Refill coins', () => { reset('tab_gallery'); go('profile'); go('refill'); }], ['Top-up success · Spotlight', () => { reset('tab_gallery'); go('refill'); setTimeout(() => go('topup', {}, 'fade'), 450); }], ['Top-up success · Receipt', () => { reset('tab_gallery'); go('refill'); setTimeout(() => go('topup2', {}, 'fade'), 450); }], ['Paywall', () => { reset('tab_video'); go('paywall', {}, 'up'); }]]],
   ['Save to collection → Bookmarks', [['Feed · Save', () => { reset('tab_video'); go('feed', { id: 'cosmic' }); }], ['Save to collection sheet', () => { reset('tab_video'); go('feed', { id: 'cosmic' }); setTimeout(() => saveToCollection('cosmic'), 450); }], ['Gallery › Bookmarks', () => { S.galleryTab = 'bookmarks'; reset('tab_gallery'); }], ['Default collection', () => { S.galleryTab = 'bookmarks'; reset('tab_gallery'); go('collection', { id: 'default' }); }], ['Birthday ideas', () => { S.galleryTab = 'bookmarks'; reset('tab_gallery'); go('collection', { id: 'bday' }); }], ['Empty collection', () => { S.galleryTab = 'bookmarks'; reset('tab_gallery'); go('collection', { id: 'halloween' }); }]]],
   ['PM draft P2/P3 (10/12)', [['Onboarding → gift → ATT', () => { setFirstUse(true); S.coins = 0; S.afterGift = null; S.tab = 'video'; reset('onboarding', { i: 0 }); }], ['Force update', () => reset('forceUpdate')], ['Maintenance', () => reset('maintenance')], ['Help Center', () => { reset('tab_gallery'); go('profile'); go('infoPage', { k: 'help' }); }], ['Trust Center', () => { reset('tab_gallery'); go('profile'); go('infoPage', { k: 'trust' }); }], ['Terms and Policies', () => { reset('tab_gallery'); go('profile'); go('infoPage', { k: 'terms' }); }]]],
 ];
@@ -2361,26 +2510,26 @@ const ITEMS = [
  {id:'A5',v:'b',req:'REQ-74, REQ-29',ev:'Sheet More của feed (flow.js ACT.more) có thừa mục: hàng app mạng xã hội, Copy link, Other, tiêu đề "Report" thay "Report this template". REQ-74: chỉ Share, Report this template, Contact us, theo thứ tự đó (Share mở share sheet gốc). Figma 37:1397 (More sheet) có đúng hàng TikTok, Instagram, Facebook, Messenger, WhatsApp + Copy link, Report, Contact us, Other: code khớp Figma, lệch REQ-74.',go:() => { gj('Generate video','Template feed')(); later(() => ACT.more(), 800); },a:[{sel:'.sheet'}],tag:'A5 · REQ-74'},
  {id:'A6',v:'b',ev:'Đã sửa 10/12: chip sáng và dấu tích trong Categories nay theo category người dùng mở feed từ đó (REQ-99, REQ-97); chưa lọc danh sách theo tab. Trước đó: Sheet Categories và hàng chip dùng chung CATS: trộn Trending AI Video, Trending AI Photo, Trending AI Tools, Action Video, AI Hair Studio ở mọi tab.',go:() => { gj('Generate video','Template feed')(); later(() => ACT.cats(), 800); },a:[{text:'Categories',scr:undefined}]},
  {id:'A22',v:'a',ev:'Đã đúng về luồng: Try now (Video) và "Try it!" (Photo) đều gọi createTpl → mở thẳng màn Create của mẫu; banner Tools mở setup (toolCard). Chỉ lệch nhãn: v2 ghi "Try now" / "Try it!", REQ-71 ghi "Try Now".',go:gj('App','Photo tab'),a:[{text:'Try it!',scr:'tab_photo'}]},
- {id:'A7',v:'a',req:'REQ-71, REQ-73',ev:'Đã sửa 10/12: 3 tên hàng Tools mở màn preset của đúng nhóm (hair, beauty, makeup) theo REQ-95; PM chốt theo PRD 10/12 (tabs.js toolGroup, hair.js TOOL_GROUPS). Trước đó: CẦN CHỐT (Tools). Chỉ Video và Photo đúng. Cả 3 tiêu đề hàng Tools (More Hairstyles, More Beauty tools, Makeup with Spark) đều mở trang Hairstyle (tabs.js sec, data-act=hairstyle); REQ-71/73: mở lưới 2 cột của đúng category. "Top 10 photo styles" mở lưới Trending AI Photo (đúng chỗ, nhưng hàng này chưa có REQ, xem N10). Figma Flow (Copy) 01/12: Figma chỉ vẽ cạnh cho "More Hairstyles" (47:1362, connector 47:1380) → Hairstyle detail; hai tiêu đề Beauty tools và Makeup with Spark chưa có cạnh, không rõ ý designer (code mở Hairstyle cho cả ba, tabs.js:93; lệch REQ-73). Tiêu đề Video và Photo mở lưới (43:1338, 46:1365) khớp REQ-73. Banner Try Now (47:1388) và card (47:1392) vào thẳng Create, khớp REQ-71.',go:gj('App','Tools tab'),a:[{sel:'button.sech',scr:'tab_tools',at:'right'}],tag:'A7 · REQ-73 · cần chốt'},
+ {id:'A7',v:'a',req:'REQ-71, REQ-73',ev:'Đã sửa 10/12: 3 tên hàng Tools mở màn preset của đúng nhóm (hair, beauty, makeup) theo REQ-95 (20/12: hàng Tools còn Hairstyles, Camera Filters, Beard, Backgrounds, Light & Sky, Try-On; không còn Hair Colors); PM chốt theo PRD 10/12 (tabs.js toolGroup, hair.js TOOL_GROUPS). Trước đó: CẦN CHỐT (Tools). Chỉ Video và Photo đúng. Cả 3 tiêu đề hàng Tools (More Hairstyles, More Beauty tools, Makeup with Spark) đều mở trang Hairstyle (tabs.js sec, data-act=hairstyle); REQ-71/73: mở lưới 2 cột của đúng category. "Top 10 photo styles" mở lưới Trending AI Photo (đúng chỗ, nhưng hàng này chưa có REQ, xem N10). Figma Flow (Copy) 01/12: Figma chỉ vẽ cạnh cho "More Hairstyles" (47:1362, connector 47:1380) → Hairstyle detail; hai tiêu đề Beauty tools và Makeup with Spark chưa có cạnh, không rõ ý designer (code mở Hairstyle cho cả ba, tabs.js:93; lệch REQ-73). Tiêu đề Video và Photo mở lưới (43:1338, 46:1365) khớp REQ-73. Banner Try Now (47:1388) và card (47:1392) vào thẳng Create, khớp REQ-71.',go:gj('App','Tools tab'),a:[{sel:'button.sech',scr:'tab_tools',at:'right'}],tag:'A7 · REQ-73 · cần chốt'},
  {id:'A8',v:'a',ev:'Đã sửa 10/12: dòng giá dưới Create và dưới Save theo tổ hợp độ dài và âm thanh (REQ-17), mức 100 / 200 cho video, 30 cho ảnh và công cụ. Trước đó: Generation settings: Duration Short / Long không ghi giá từng độ dài; giá chỉ hiện ở dòng cuối cho độ dài đang chọn (120 / 160 mẫu).',go:() => { gj('Generate video','Create (1 photo)')(); later(() => ACT.openSettings(), 800); },a:[{text:'Duration'}]},
  {id:'A9',v:'a',ev:'Ảnh: Ratio + Resolution, ghi "Same price for every setting"; Tools: Ratio + Quality.',go:() => { gj('Generate image','Create (1 photo)')(); later(() => ACT.openSettings(), 800); },a:[{text:'Resolution'}]},
  {id:'A10',v:'b',ev:'Màn Making chỉ có chip "Dreaming up your scene..." , không thanh tiến độ, không thời gian còn lại, không vị trí hàng chờ. % và ~phút chỉ có ở Queue.',go:gj('Generate video','Making your video'),a:[{sel:'.mk-card'}]},
- {id:'A11',v:'b',ev:'Failed: pill "N coins refunded" và nút "Try again · N" có giá; PRD: lượt lỗi Not charged, không pill hoàn coin, Try again không ghi giá.',go:gj('Generate video','Result · failed'),a:[{sel:'.pill',text:'refunded'}],tag:'A11 · REQ-33'},
+ {id:'A11',v:'a',ev:'Cập nhật 20/12: màn lỗi ghi "N coins refunded" là ĐÚNG (PRD: lượt lỗi hoàn coin, thấy ở màn lỗi và Queue); "Not charged" chỉ dùng ở thông báo đẩy. Nút "Try again · N" ghi giá khớp REQ-30 (giá lượt trước). Ghi chú cũ "lệch REQ-33" đã gỡ.',go:gj('Generate video','Result · failed'),a:[{sel:'.pill',text:'refunded'}],tag:'A11 · REQ-33'},
  {id:'A12',v:'a',ev:'Ô tròn Styles mở lưới category (data-act=grid).',go:gj('App','Photo tab'),a:[{sel:'[data-act=grid][data-v=Birthday]'}]},
- {id:'A13',v:'b',ev:'Lưới Tools có 8 mục (Stylist, Makeup, Skin Tone, Remove BG...), v1 có 6 (Hairstyle, Hair Color, Camera Filter, Face Slim, Body Slim, Enhance). PRD ghi lưới polish là mẫu, designer sửa.',go:gj('App','Tools tab'),a:[{sel:'[style*="repeat(4"]',scr:'tab_tools'}],tag:'A13 · A26 · REQ-35'},
+ {id:'A13',v:'a',ev:'PM 20/12 (Thiện chốt 20/12, REQ-35, REQ-152): lưới Tools có 7 công cụ v1 theo DEFAULT_TOOL_ORDER: Hairstyle, Enhance, Camera Filter, Beard, Background, Light & Sky, Try-On; thu gọn 4 ô + mũi tên mở rộng, mũi tên thu lại. Đã bỏ Hair Color (tắt trên DEV, 0 preset). Relight và Sky là một công cụ Light & Sky (slug light-sky). Trước đó lệch: lưới 8 mục cũ của Long (Stylist, Makeup, Skin Tone, Remove BG).',go:gj('App','Tools tab'),a:[{sel:'[style*="repeat(4"]',scr:'tab_tools'}],tag:'A13 · A26 · REQ-35'},
  {id:'A14',v:'c',ev:'Gộp vào B12: bản nháp có Yearly không còn; v2 có paywall hai thẻ Weekly.',go:gj('Profile','Paywall')},
  {id:'A15',v:'a',ev:'Styles › Birthday mở lưới tên "Birthday" (grid lấy tên từ nhãn bấm).',go:gj('App','Photo tab'),a:[{sel:'[data-act=grid][data-v=Birthday]'}]},
  {id:'A16',v:'b',ev:'Hàng chip của lưới category là CATS.slice(0,5) cố định (trộn Video, Photo, Tools) ở mọi lưới; cuộn không gập thành nút tròn (A27).',go:gj('Generate video','Collection grid'),a:[{sel:'.hscroll',scr:'grid'}],tag:'A16 · A27 · REQ-73'},
  {id:'A17',v:'a',ev:'Take a selfie / Photo library qua màn Crop; Recent chọn thẳng.',go:() => { gj('Generate video','Create (1 photo)')(); later(() => ACT.selfie(), 800); },a:[{sel:'[data-act=cropSave]'}]},
- {id:'A18',v:'b',ev:'Queue thẻ lỗi ghi "Didn’t work · refunded", PRD: Not charged. Figma 48:1380 cũng ghi "Didn’t work · refund…": code khớp Figma, lệch REQ-33.',go:gj('Gallery','Queue'),a:[{text:'refunded'}],tag:'A18 · REQ-33'},
+ {id:'A18',v:'a',ev:'Cập nhật 20/12: Queue thẻ lỗi ghi "Didn’t work · refunded" là ĐÚNG (hoàn coin hiện ở màn lỗi và Queue); "Not charged" chỉ ở push. Khớp Figma 48:1380.',go:gj('Gallery','Queue'),a:[{text:'refunded'}],tag:'A18 · REQ-33'},
  {id:'A19',v:'b',ev:'Header không có trạng thái coin (thanh toán lỗi đỏ, coin thấp cam); xem A1.',go:() => { base(); S.pro = true; S.coins = 8; reset('tab_video'); },a:[{sel:'.tbL .badge',scr:'tab_video'}],see:'A1'},
  {id:'A20',v:'a',req:'REQ-76, REQ-55',ev:'Đã sửa 10/12: footer paywall có Terms of use, Contact Us, Privacy Policy, Restore Purchases dạng link bấm được (REQ-49). Trước đó: Footer paywall "Contact Us · Privacy Policy · Restore Purchases" là chữ 10 px không bấm được, thiếu Terms. Figma 70:1253 footer "Contact Us · Privacy Policy · Restore Purchases": code khớp Figma, lệch REQ-76/55.',go:gj('Profile','Paywall'),a:[{text:'Restore Purchases',at:'below'}],tag:'A20 · B21 · REQ-76'},
  {id:'A21',v:'b',ev:'Đã sửa 10/12: Share sau Save to Album mở sheet gửi tác phẩm, không phải link mẫu (REQ-29); màn Result vẫn chưa có menu ⋯. Trước đó: Result có hàng Share mạng xã hội và "Save to Album"; PRD (REQ-28/29): nút Save + menu ⋯ (Share, Remake, Report, Delete, Contact us). Figma 48:1384 (Photo result): hàng share, "Save to Album", "Try again · 100": code khớp Figma, lệch REQ-28/29.',go:gj('Generate video','Video result'),a:[{sel:'[data-act=shareTo]',scr:'result'}],tag:'A21 · B6 · REQ-28'},
  {id:'A23',v:'a',ev:'Banner Tools nay mở thẳng Create (toolCard → go create, tabs.js banner), không qua trang Hairstyle; thẻ preset cũng vậy. Đúng REQ-35/71.',go:gj('App','Tools tab'),a:[{sel:'[data-act=toolCard]',scr:'tab_tools'}]},
  {id:'A24',v:'u',ev:'Chưa kiểm được: v2 dữ liệu cứng (ROWS_VIDEO, T.cat), không có Dashboard hay UI để đối chiếu pinned/tag/showOnHome.',go:gj('App','Video tab')},
- {id:'A25',v:'b',ev:'Tools home: banner và các thẻ preset (More Hairstyles, Beauty, Makeup) nay mở setup (toolCard → Create); lưới 8 công cụ vẫn chỉ Hairstyle mở flow, 7 công cụ còn lại hiện toast "not in this build".',go:gj('App','Tools tab'),a:[{sel:'[data-act=soon]',scr:'tab_tools',at:'below'}]},
+ {id:'A25',v:'a',ev:'PM 20/12 (REQ-152): banner và thẻ preset mở thẳng Create (toolCard); 6 công cụ (Hairstyle, Camera Filter, Beard, Background, Light & Sky, Try-On) mở màn preset của chúng, chỉ Enhance mở thẳng Create (không có preset). Không còn toast "not in this build".',go:gj('App','Tools tab'),a:[{sel:'[data-act=toolOpen]',scr:'tab_tools',at:'below'}]},
  {id:'B24',v:'b',ev:'Không có giới hạn chạy song song 3 video / 6 ảnh; Create luôn được, Queue không có thông báo giới hạn.',go:gj('Gallery','Queue'),a:[{text:'Making now',scr:'tab_gallery',at:'right'}]},
- {id:'A26',v:'b',ev:'Tools: 8 công cụ, không Hair Color; xem A13 và A25.',go:gj('App','Tools tab'),see:'A13'},
+ {id:'A26',v:'a',ev:'PM 20/12: Tools có 7 công cụ, không Hair Color (đã bỏ khỏi v1), Light & Sky là một ô; xem A13 và A25.',go:gj('App','Tools tab'),see:'A13'},
  {id:'A27',v:'b',ev:'Lưới category: hàng chip tĩnh, không gập thành nút tròn khi cuộn; xem A16.',go:gj('Generate video','Collection grid'),see:'A16'},
  {id:'A28',v:'b',ev:'Đúng một nửa. Chạm video khi gập thì hiện lại đủ UI (kiểm bằng cú bấm thật). PM 01/12: lúc gập bỏ tiêu đề category và nút lọc ở header (anh Thiện), nên không còn chạm tên category khi gập. Thêm lướt xong thả tay đứng yên 1,5 s thì tự hiện lại đủ UI, và nhún một lần khi vào feed đứng yên 2,5 s (flow.js FEED_DETAIL_MS, FEED_NUDGE_MS). Nhưng chạm tên category / nút lọc ở thanh gập chỉ mở sheet Categories, feed vẫn gập (flow.js ACT.cats, feedttl; kiểm bấm thật); REQ-74: chạm nút tròn thì bung chip và đưa feed về đầy đủ.',go:feedSwiped,a:[{sel:'.compact'}],tag:'A28 · REQ-74'},
  {id:'A29',v:'a',ev:'PM đã sửa 01/12/2026 (anh Thiện): cả "Use This Style" (.fuse) và "Use this" (compact) có viền chạy sáng mạnh hơn (2 vệt sáng, quay 1,5 s, viền 2,5 px) + hào quang thở 1,8 s, cỡ bằng badge JOIN NOW (cao 28, chữ 15/600). flow.css .pmglow, .pmcta. Bản Long: viền mờ chỉ ở nút compact, nút cao 50.',go:gj('Generate video','Template feed'),a:[{sel:'.fuse'}]},
@@ -2413,7 +2562,7 @@ const ITEMS = [
  {id:'B11',v:'b',ev:'Search đã bỏ khỏi tab bar (ACT.search chỉ toast "coming soon", không có nút); không có banner trong app, hộp xin quyền thông báo, trạng thái offline.',go:gj('App','Video tab'),a:[]},
  {id:'B12',v:'a',ev:'Đã sửa 10/12: Paywall theo REQ-49/59: thẻ Weekly $7.99 1,000 coin (nhãn First week $2.99, chọn sẵn) và thẻ Monthly $19.99 2,500 coin; dòng giá tuần đầu, giá gia hạn, cách huỷ ngay trên Claim offer; footer có Terms of use; bỏ Smart Enhance, 4K, 80% OFF, 100 bonus Credits/month. Trước đó: Paywall "Smart Enhance" có hai thẻ Weekly ($39.99, một thẻ "First Week 80% OFF"), không Monthly; REQ-59: Weekly $2.99 có ưu đãi tuần đầu, và Weekly / Monthly. Giá và tên ưu đãi của v2 khác REQ-59.',go:gj('Profile','Paywall'),a:[{sel:'[data-act=plan]'}]},
  /* new items (Figma v2 vs PM decisions) */
- {id:'N1',v:'b',dec:1,nw:1,title:'Save to collection, Default collection, New collection, Rename, Delete, Bookmarks as a grid of collections',req:'REQ-11, REQ-72 (đã bỏ 25/11)',ev:'CẦN CHỐT. PM 25/11: bỏ Collection, chỉ còn Category. REQ-11 chỉ có Bookmarks phẳng (bookmark / bỏ bookmark, xem lại ở Gallery › Bookmarks). Nhóm do người dùng tự tạo chưa có REQ. Không xoá màn của Long. Figma Flow (Copy) 01/12 vẫn có Save → toast Collections, Collection grid, lane Bookmarks đầy đủ (connector 52:1180 tới 52:1252, 49:1413): giữ cần chốt, không lật quyết định 25/11. Đã bấm thật: mở Default collection, ⋯ Rename / Delete, New collection, Save to collection (chọn, tạo mới).',go:gj('Save to','Gallery › Bookmarks'),a:[{sel:'[data-act=galTab][data-v=bookmarks]'},{sel:'[data-act=feedSave]'},{text:'Save to collection'},{sel:'.tb .ttl',scr:'collection'}],tag:'N1 · REQ-11 · cần chốt'},
+ {id:'N1',v:'a',nw:1,title:'Save to collection, Default collection, New collection, Rename, Delete, Bookmarks as a grid of collections',req:'REQ-11, REQ-114, REQ-115',ev:'Cập nhật 20/12: bookmark collection ĐÃ có REQ (REQ-114, REQ-115: Default collection, lưới 2 cột, card preset có nhãn Tool); Thiện 20/12 nhận thêm lọc Video / Photo trong collection (Figma B2-21; preset công cụ tính là Photo). Ghi chú cũ "bỏ Collection 25/11" không còn đúng với tài liệu v1.11; REQ-72 vẫn ghi "Đã bỏ": Docu cần rà lại. Figma Flow (Copy) có Save → toast Collections, Collection grid, lane Bookmarks (connector 52:1180 tới 52:1252, 49:1413). Đã bấm thật: mở Default collection, ⋯ Rename / Delete, New collection, Save to collection (chọn, tạo mới).',go:gj('Save to','Gallery › Bookmarks'),a:[{sel:'[data-act=galTab][data-v=bookmarks]'},{sel:'[data-act=feedSave]'},{text:'Save to collection'},{sel:'.tb .ttl',scr:'collection'}],tag:'N1 · REQ-114, REQ-115'},
  {id:'N2',v:'b',nw:1,title:'Two-photo template ("Add 2 photos", Photo 1 / Photo 2)',req:'REQ-87, REQ-88 (đã bỏ khỏi v1, 22/11)',ev:'Create (2 photos) và các mẫu 2 ảnh (Paper Cut Portrait, Sky Pool Duo). PRD v1 chỉ có mẫu một ảnh.',go:gj('Generate video','Create (2 photos)'),a:[{text:'Add 2 photos'}],tag:'N2 · REQ-87/88 đã bỏ v1'},
  {id:'N3',v:'b',nw:1,title:'Gift received modal ("Your gift has arrived!", +60) and guest default of 480 coins',req:'REQ-3',ev:'Đã sửa 10/12: hộp quà nay ghi +60 và Claim 60 coins (REQ-3, bảng giá 10/12), Coins never expire, không nêu Hair Color (REQ-147); jump Gift received đặt số dư 0 trước khi Claim. Còn lệch: hộp vẫn chỉ mở bằng jump, chưa có trong luồng thật sau onboarding. Trước đó: PRD: quà người mới báo ngay sau onboarding ("A welcome gift for you", nút Start creating), số coin do Dashboard đặt (2 lần giá Photo Remix mặc định), không ghi số ảnh. v2: modal chỉ do jump của Long dựng (main.js, jump "Gift received"), không có trong luồng thật, và hiện trên tab Tools; 480 cứng, cũng là số dư mặc định của khách (S.coins) và copy khác.',go:gj('Tools','Gift received'),a:[{text:'Your gift has arrived!'}],tag:'N3 · REQ-3 · copy khác'},
  {id:'N4',v:'a',nw:1,title:'"100 bonus Credits/month", bonus coins and "Valid until 26 Nov, 2027" on the top-up screens (Gift · Claim offer)',req:'chưa có REQ (REQ-50, REQ-51, REQ-58)',ev:'Đã sửa 10/12: đã bỏ 100 bonus Credits/month và Valid until / valid for 1 year; coin thưởng của pack nay có REQ-50/51. Trước đó: Coin thưởng hằng tháng và bonus khi mua pack chưa có REQ; "Valid until" / "Credits valid for 1 year" trái REQ-58 (coin không hết hạn). Các phương án Gift · Claim offer (cả shots2/gift3.png) chính là màn Top-up success (profile.js SCREENS.topup, topup2). "First Week 80% OFF" không thuộc mục này: xem B12, REQ-59.',go:gj('Profile','Top-up success · Receipt'),a:[{text:'Valid until',scr:'topup2'},{text:'Bonus',scr:'topup2'},{text:'100 bonus Credits',at:'above'}],tag:'N4 · chưa có REQ'},
@@ -2421,7 +2570,7 @@ const ITEMS = [
  {id:'N6',v:'b',nw:1,title:'Edit profile: Birthday, Gender, Username (Edit username), Bio, profile picture',req:'REQ-140 (ngày sinh, giới tính)',ev:'Cập nhật 10/12: PRD nay có REQ-140 cho ngày sinh và giới tính (chặn dưới 18 tuổi, xem DR9); username, bio, ảnh đại diện cần đối chiếu lại với REQ-136 tới REQ-142. Trước đó: Tra PRD (vi, current/): không có REQ cho ngày sinh, giới tính, username (kể cả sheet Edit username và luật 30 ngày), bio, ảnh đại diện. Cùng lệch với N5.',go:signedProfile(true,() => go('editProfile'),900),a:[{text:'Birthday',scr:'editProfile'}],tag:'N6 · Birthday · chưa có REQ'},
  {id:'N7',v:'a',nw:1,title:'Coin history for Pro: Purchase / Renew / Refund lines, All / Spent / Added filter, "Current session 76% used", "Weekly limits"',req:'REQ-57, REQ-58 (PRD bỏ nhãn "Pro", 23/11)',ev:'Đã sửa 10/12: thẻ Pro ghi tên gói, coin gói đã dùng trong kỳ và ngày reset, bỏ Current session và Weekly limits (REQ-135); dòng Renew chỉ hiện với người có gói, khách thấy lịch sử của máy (REQ-57). Trước đó: REQ-57: chỉ dòng tiêu thụ (ngày, tên mẫu, coin), không nhãn trạng thái; lượt lỗi không có dòng. Thanh dùng theo phiên / tuần không có REQ (coin cộng dồn, không hết hạn). Figma 70:1241 ("03a · Coin history") cũng có Renew / Refund và phiên 76% (70:1236 là Coin history – Empty): code khớp Figma, lệch REQ-57.',go:signedProfile(true,() => go('coinHistory'),900),a:[{sel:'.seg',scr:'coinHistory'},{text:'Weekly limits'}],tag:'N7 · REQ-57'},
  {id:'N8',v:'b',dec:1,nw:1,title:'Label "Save to Album" (result) vs "Save to Photos" (Gallery) vs "Save"',req:'REQ-28, REQ-29',ev:'Cần chốt một nhãn. Gợi ý theo PRD: nút "Save", báo "Saved to Photos" (design/checklist: báo đã lưu vào Photos).',go:gj('Generate video','Video result'),a:[{text:'Save to Album'}],tag:'N8 · REQ-28/29 nhãn'},
- {id:'N9',v:'a',nw:1,title:'Settings bar "On · Short · 480p"; price line under Create (PM 01/12)',req:'REQ-17',ev:'Khớp PRD: độ phân giải theo từng template (480p là ví dụ trong PRD), chỉ độ dài đổi giá, giá hiện ở nút Create.',go:gj('Generate video','Create (1 photo)'),a:[{text:'480p'}]},
+ {id:'N9',v:'a',nw:1,title:'Settings bar "On · Short · SD"; price line under Create (PM 01/12, SD/HD 15/12)',req:'REQ-17',ev:'Thiện chốt 15/12: video hiện SD/HD (480p/720p do gói ghi, app đổi nhãn); ảnh không có ô Resolution, chỉ Ratio. Chỉ độ dài đổi giá, giá hiện ở nút Create.',go:gj('Generate video','Create (1 photo)'),a:[{text:'SD'}]},
  {id:'N10',v:'b',nw:1,title:'"Top 10 photo styles this week" ranked row',req:'chưa có REQ',ev:'REQ-71 chỉ nói hàng category. Hàng xếp hạng có số lớn chưa có REQ (thứ tự, cách tính tuần). Figma 37:1392 đặt hàng này trên home Video; REQ-71: home Video chỉ có nội dung video.',go:gj('App','Photo tab'),a:[{text:'Top 10 photo styles'}],tag:'N10 · chưa có REQ'},
  {id:'N11',v:'b',nw:1,title:'Delete copy "removed from your Gallery on all your devices"; Sign in copy "across devices"',req:'REQ-32, REQ-2, overview "không đăng nhập"',ev:'PRD: Gallery gắn với thiết bị, không đồng bộ nhiều máy. Copy của v2 hứa đồng bộ.',go:() => { base(); S.galleryTab = 'image'; S.galSelect = new Set([0, 2]); reset('tab_gallery'); later(() => ACT.galSelDelete(), 600); },a:[{text:'all your devices'}],tag:'N11 · REQ-32 · copy'},
  {id:'N12',v:'a',nw:1,title:'Home row cards and Top 10 cards open the feed at that template (PM fix 01/12)',req:'REQ-74, REQ-71',ev:'ĐÃ SỬA trong nhánh PM (anh Thiện chốt 01/12/2026): card ở hàng home và Top 10 mở feed chi tiết toàn màn tại đúng mẫu (tabs.js rowSection, top10: data-act=openTpl), hero Try now vẫn mở Create (REQ-71). Bản Long (origin/main) và Figma Flow (Copy) (connector 43:1334, 42:1375) vẫn mở thẳng Create: Long cần sửa theo.',go:gj('App','Video tab'),a:[{sel:'.mcard[data-act=openTpl]',scr:'tab_video'}],tag:'N12 · REQ-74 · PM đã sửa'},
@@ -2472,8 +2621,8 @@ const ITEMS = [
  {id:'DR10g',v:'d',only:1,nw:1,title:'Contact us: send failed',req:'REQ-63',tag:'PM draft · REQ-63',ev:'Mục P1-10. Gửi không được: dòng đỏ "Couldn\'t send your message. Check your connection and try again." trên nút, tin nhắn giữ nguyên để gửi lại. Go điền sẵn rồi bấm Send với kết quả lỗi.',go:() => { base(); S.sendFail = true; reset('tab_gallery'); go('profile'); later(() => go('contact', {}), 700); later(() => { const e = stack[stack.length - 1].el; const em = e.querySelector('#ctEmail'), ms = e.querySelector('#ctMsg'); em.value = 'su@example.com'; ms.value = 'My coins are missing after a purchase.'; ms.dispatchEvent(new Event('input')); }, 1300); later(() => tapSel('#ctSend'), 1700); },a:[{sel:'#ctFail',scr:'contact',at:'above'}]},
  /* ---- PM 10/12 P2 + P3 drafts, DR12 to DR26 (man-can-ve-cho-designer.md items 11 to 24; item 25 Android has no draft) ---- */
  {id:'DR12a',v:'d',only:1,nw:1,title:'Onboarding: AI Video, AI Photo, AI Tools (three slides, Skip)',req:'REQ-1',tag:'PM draft · REQ-1',ev:'Mục P2-11. Ba slide giới thiệu AI Video, AI Photo, AI Tools, có Skip ở mọi slide, một lần trên mỗi thiết bị. Go mở slide đầu; bấm Next hoặc Get started thì sang hộp quà (DR12b). Onboarding không tự chạy khi mở trang (để lời giải thích và các Go khác vẫn vào thẳng app); chạy bằng Go này hoặc nhóm "Trạng thái app" ở cột trái. Hình và chữ là bản mẫu.',go:() => { base(); setFirstUse(true); S.coins = 0; reset('onboarding', { i: 0 }); },a:[{sel:'[data-act=obNext]',scr:'onboarding'}]},
- {id:'DR12b',v:'d',only:1,nw:1,title:'Gift box right after onboarding: Your gift has arrived!, Claim 60 coins',req:'REQ-147, REQ-3',tag:'PM draft · REQ-147',ev:'Mục P2-11 (khoảng trống C1). Go chạy hết onboarding bằng cú bấm thật: hộp quà hiện ngay sau Get started, không đóng được, số dư vẫn 0 đến khi bấm Claim 60 coins (không cộng đôi). Câu chữ chỉ nêu công cụ có trong bản phát hành (Hairstyle).',go:() => { base(); setFirstUse(true); S.coins = 0; reset('onboarding', { i: 0 }); later(() => tapSel('[data-act=obNext]'), 900); later(() => tapSel('[data-act=obNext]'), 1700); later(() => tapSel('[data-act=obNext]'), 2500); },a:[{sel:'[data-x=claim]'}],tries:50},
- {id:'DR12c',v:'d',only:1,nw:1,title:'Tracking box (iOS ATT) right after Claim',req:'REQ-5',tag:'PM draft · REQ-5',ev:'Mục P2-11. Sau khi bấm Claim 60 coins, trên iOS hiện hộp hệ điều hành hỏi theo dõi quảng cáo; từ chối vẫn dùng app bình thường. Đây là hộp của hệ điều hành, chỉ dựng để thấy thứ tự (onboarding, hộp quà, ATT), designer không vẽ.',go:() => { base(); setFirstUse(true); S.coins = 0; reset('onboarding', { i: 0 }); later(() => tapSel('[data-act=obNext]'), 900); later(() => tapSel('[data-act=obNext]'), 1700); later(() => tapSel('[data-act=obNext]'), 2500); later(() => tapSel('[data-x=claim]'), 4200); },a:[{sel:'.alert',at:'above'}],tries:80},
+ {id:'DR12b',v:'d',only:1,nw:1,title:'Gift box right after onboarding: Your gift has arrived!, Claim 60 coins',req:'REQ-147, REQ-3',tag:'PM draft · REQ-147',ev:'Mục P2-11 (khoảng trống C1). Go chạy hết onboarding bằng cú bấm thật: hộp quà hiện ngay sau Get started, không đóng được, số dư vẫn 0 đến khi bấm Claim 60 coins (không cộng đôi). Câu chữ chỉ nêu công cụ có trong bản phát hành (Hairstyle).',go:() => { base(); setFirstUse(true); S.coins = 0; reset('onboarding', { i: 0 }); later(() => tapSel('[data-act=obNext]'), 900); later(() => tapSel('[data-act=obNext]'), 1700); later(() => tapSel('[data-act=obNext]'), 2500); later(() => tapSel('[data-x=open]'), 4500); },a:[{sel:'[data-x=claim]'}],tries:50},
+ {id:'DR12c',v:'d',only:1,nw:1,title:'Tracking box (iOS ATT) right after Claim',req:'REQ-5',tag:'PM draft · REQ-5',ev:'Mục P2-11. Sau khi bấm Claim 60 coins, trên iOS hiện hộp hệ điều hành hỏi theo dõi quảng cáo; từ chối vẫn dùng app bình thường. Đây là hộp của hệ điều hành, chỉ dựng để thấy thứ tự (onboarding, hộp quà, ATT), designer không vẽ.',go:() => { base(); setFirstUse(true); S.coins = 0; reset('onboarding', { i: 0 }); later(() => tapSel('[data-act=obNext]'), 900); later(() => tapSel('[data-act=obNext]'), 1700); later(() => tapSel('[data-act=obNext]'), 2500); later(() => tapSel('[data-x=open]'), 4500); later(() => tapSel('[data-x=claim]'), 6400); },a:[{sel:'.alert',at:'above'}],tries:80},
  {id:'DR13a',v:'d',only:1,nw:1,title:'Force update screen (cannot be closed, opens the store)',req:'REQ-6',tag:'PM draft · REQ-6',ev:'Mục P2-12. Màn toàn trang, không đóng được, một nút Update mở store. Ghi rõ lượt đang chờ và đang làm vẫn chạy tiếp. Bật từ xa, không cần bản mới.',go:() => { base(); reset('forceUpdate'); },a:[{sel:'[data-act=storeOpen]',scr:'forceUpdate'}]},
  {id:'DR13b',v:'d',only:1,nw:1,title:'Maintenance screen with the expected time',req:'REQ-6',tag:'PM draft · REQ-6',ev:'Mục P2-12. Màn toàn trang ghi giờ dự kiến quay lại (mẫu 3:00 PM), nút Check again. Lượt đang chờ và đang làm vẫn chạy tiếp.',go:() => { base(); reset('maintenance'); },a:[{sel:'[data-act=maintCheck]',scr:'maintenance'}]},
  {id:'DR14a',v:'d',only:1,nw:1,title:'Photo check failed: child in the photo',req:'REQ-105, REQ-23',tag:'PM draft · REQ-105',ev:'Mục P2-13. Viền đỏ, nhãn "Child in photo", một câu cách sửa, nút Change; Create xám, coin giữ nguyên. Go đặt ảnh ở trạng thái này trên màn Create.',go:chkGo('child'),a:[{sel:'.pill.bad',scr:'create'}]},
@@ -2500,10 +2649,10 @@ const ITEMS = [
  {id:'DR19d',v:'d',only:1,nw:1,title:'Link to something turned off: tell the user, land on Video',req:'REQ-70',tag:'PM draft · REQ-70',ev:'Mục P2-18. Đích đã tắt thì báo "That template isn\'t available anymore." và về home tab Video. Go mô phỏng: mở link, thấy đích đã tắt, về Video kèm thông báo.',go:() => { base(); reset('tab_video'); later(() => go('feed', { id: 'cosmic' }), 600); later(linkOff, 1700); },a:[{sel:'.toast'}],tries:60},
  {id:'DR19e',v:'d',only:1,nw:1,title:'Push notification: creation ready, tap opens the result',req:'REQ-70, REQ-42',tag:'PM draft · REQ-42',ev:'Mục P2-18. Thông báo "Neon Run is ready" (dạng banner đại diện cho push của hệ điều hành); chạm Open mở đúng màn kết quả. Chữ của push là mẫu, do mobile và backend đề xuất (REQ-42).',go:() => { base(); S.galleryTab = 'video'; reset('tab_gallery'); later(pushBanner, 700); },a:[{sel:'.toast'}],tries:40},
  {id:'DR20a',v:'d',only:1,nw:1,title:'Bookmarks: a template that was turned off stays, marked Not available',req:'REQ-11, REQ-114',tag:'PM draft · REQ-11',ev:'Mục P3-19. Template đã tắt vẫn nằm trong collection, mờ đi, ghi "Not available right now"; chạm thì báo, vẫn bỏ lưu được. Go: Default collection với "Cosmic" đã tắt.',go:() => { base(); S.offTpl = new Set(['cosmic']); S.galleryTab = 'bookmarks'; reset('tab_gallery'); go('collection', { id: 'default' }); },a:[{text:'Not available right now',scr:'collection'}],tries:40},
- {id:'DR20b',v:'d',only:1,nw:1,title:'Bookmarks: where a saved tool shows up',req:'REQ-11, REQ-114',tag:'PM draft · REQ-11',ev:'Mục P3-19. Quyết định tự đưa (PM chốt 10/12): công cụ bookmark ở màn preset (REQ-96) nằm trong Default collection cùng template, có nhãn "Tool", chạm mở lại màn preset; PRD chưa nói chỗ này. Go: mở Hairstyle, bấm Save, rồi vào Gallery › Bookmarks › Default collection.',go:() => { base(); reset('tab_tools'); go('hairDetail'); later(() => tapSel('[data-act=hairSave]'), 1200); later(() => { S.galleryTab = 'bookmarks'; reset('tab_gallery'); go('collection', { id: 'default' }); }, 2600); },a:[{sel:'[data-act=colTool]',scr:'collection'}],tries:60},
+ {id:'DR20b',v:'d',only:1,nw:1,title:'Bookmarks: where a saved Tools item shows up',req:'REQ-11, REQ-114',tag:'PM draft · REQ-11',ev:'Thiện chốt 17/12: Save ở màn preset lưu item đang chọn (ví dụ Pixie Cut), không lưu cả công cụ (đổi quyết định 04/12; PRD v1.9, REQ-96). Item nằm trong Default collection cùng template, có nhãn "Tool", chạm mở lại màn preset với item đó được chọn. Số đếm ghi "items". Go: mở Hairstyle, chọn Pixie Cut, bấm Save, rồi vào Gallery › Bookmarks › Default collection.',go:() => { base(); reset('tab_tools'); S.hairPreset = 'Pixie Cut'; go('hairDetail'); later(() => tapSel('[data-act=hairSave]'), 1200); later(() => { S.galleryTab = 'bookmarks'; reset('tab_gallery'); go('collection', { id: 'default' }); }, 2600); },a:[{sel:'[data-act=colTool]',scr:'collection'}],tries:60},
  {id:'DR21a',v:'d',only:1,nw:1,title:'Notification sheet when the phone has notifications off',req:'REQ-44',tag:'PM draft · REQ-44',ev:'Mục P3-20. Máy đã tắt thông báo: sheet chỉ cách bật trong cài đặt máy (nút Open Settings), ba công tắc mờ đi. Go: Profile › Notification.',go:() => { base(); S.notifOff = true; reset('tab_gallery'); go('profile'); later(() => tapSel('[data-act=notif]'), 900); },a:[{sel:'[data-act=openOsSettings]'}],tries:40},
  {id:'DR21b',v:'d',only:1,nw:1,title:'Notification toggles are saved',req:'REQ-44, REQ-42',tag:'PM draft · REQ-44',ev:'Mục P3-20. Ba công tắc When a creation is ready, New templates, Offers & gifts; mặc định chỉ cái đầu bật. Công tắc lưu: đóng sheet mở lại vẫn giữ trạng thái. Go bật New templates, đóng, mở lại. Lưu theo máy hay tài khoản do mobile và backend đề xuất.',go:() => { base(); reset('tab_gallery'); go('profile'); later(() => tapSel('[data-act=notif]'), 900); later(() => tapSel('[data-act=notifTog][data-k=tpl]'), 1700); later(() => closeSheet(), 2500); later(() => tapSel('[data-act=notif]'), 3200); },a:[{sel:'[data-act=notifTog][data-k=tpl]'}],tries:60},
- {id:'DR21c',v:'d',only:1,nw:1,title:'Notify me when ready: Turn on while notifications are off',req:'REQ-41',tag:'PM draft · REQ-41',ev:'Mục P3-20. Ở màn đang tạo bấm Turn on khi máy tắt thông báo: hộp "Notifications are off" hướng dẫn mở cài đặt máy (Open Settings), Not now để thôi. App chỉ xin quyền khi người dùng bấm Turn on.',go:() => { base(); S.notifOff = true; reset('tab_video'); go('making', { id: 'neon' }); later(() => tapSel('[data-act=notifyOn]'), 1000); },a:[{sel:'.alert',at:'above'}],tries:50},
+ {id:'DR21c',v:'d',only:1,nw:1,title:'Get notified when it’s ready: Notify me while notifications are off',req:'REQ-41',tag:'PM draft · REQ-41',ev:'Mục P3-20. Ở màn đang tạo bấm Notify me (trước 20/12 là Turn on) khi máy tắt thông báo: hộp "Notifications are off" hướng dẫn mở cài đặt máy (Open Settings), Not now để thôi. App chỉ xin quyền khi người dùng bấm Notify me.',go:() => { base(); S.notifOff = true; reset('tab_video'); go('making', { id: 'neon' }); later(() => tapSel('[data-act=notifyOn]'), 1000); },a:[{sel:'.alert',at:'above'}],tries:50},
  {id:'DR22a',v:'d',only:1,nw:1,title:'Help Center: questions that open, then Contact us',req:'REQ-145',tag:'PM draft · REQ-145',ev:'Mục P3-21. Màn trong app: sáu câu hỏi mở ra từng câu (coin, lượt lỗi, ảnh bị từ chối, huỷ gói, tìm tác phẩm, xoá dữ liệu), cuối trang nút Contact us mở form (DR10d). Nội dung là bản mẫu theo PRD; PM soạn chữ cuối.',go:() => { base(); reset('tab_gallery'); go('profile'); later(() => tapSel('[data-act=infoPage][data-v=help]'), 900); later(() => { const d = stack[stack.length - 1].el.querySelector('.pmfaq'); if (d) d.open = true; }, 1800); },a:[{sel:'.pmfaq',scr:'infoPage'}],tries:40},
  {id:'DR22b',v:'d',only:1,nw:1,title:'Trust Center: photos, consent, age, reporting, your data',req:'REQ-145',tag:'PM draft · REQ-145',ev:'Mục P3-21. Màn trong app gồm năm thẻ ngắn: ảnh của bạn (gửi cho nhà cung cấp AI bên thứ ba, xoá trong 24 giờ), đồng ý và rút lại, 18 tuổi trở lên, báo cáo, dữ liệu của bạn. Chữ mẫu theo REQ-20, REQ-61, REQ-148.',go:() => { base(); reset('tab_gallery'); go('profile'); later(() => tapSel('[data-act=infoPage][data-v=trust]'), 900); },a:[{text:'Who can use Spark',scr:'infoPage'}],tries:40},
  {id:'DR22c',v:'d',only:1,nw:1,title:'Terms and Policies: Terms of use and Privacy policy',req:'REQ-145',tag:'PM draft · REQ-145',ev:'Mục P3-21. Màn danh sách hai dòng Terms of use và Privacy policy, mỗi dòng mở một trang văn bản dài (chữ mẫu, bản thật gắn khi phát hành); dòng ngày cập nhật. Go: Profile › Terms and Policies.',go:() => { base(); reset('tab_gallery'); go('profile'); later(() => tapSel('[data-act=infoPage][data-v=terms]'), 900); },a:[{sel:'[data-act=legalDoc]',scr:'infoPage'}],tries:40},
@@ -2665,6 +2814,242 @@ window.PMJ = {
     sc.scrollTop = sc.scrollHeight; return true;
   }
 };
+})();
+
+/* PM 13/12/2026 · Categories v1 (anh Thiện uỷ quyền tự quyết a–e, 13/12).
+   Nguồn: pm-docs/2026-12-12-category-sitemap-v1-pm-ba-handoff/categories-seed-v2.csv (đã sửa 13/12), pm-docs/2026-12-13-categories-v1-quyet-dinh.md.
+   Lớp này nạp sau pm.js: thay 3 home tab (Video, Photo, Tools), lưới category và sheet Categories. Không sửa file của Long.
+   Ảnh và tên template là dữ liệu mẫu lấy lại từ prototype; điều cần xem là thứ tự hàng, hàng nào lên Home, mùa vụ nào bật.
+   Glance (actor + 2 giây): người dùng mở tab → thấy ngay hàng Trending và mùa đang chạy; Producer/Content xem để biết hàng nào lên Home theo ngày. */
+(function () {
+/* --- dữ liệu mẫu thêm (ảnh có sẵn) --- */
+Object.assign(T, {
+  hs_bob: { id: 'hs_bob', name: 'Soft Bob', kind: 'photo', tool: 'hair', img: '3e95598550', price: 30, cat: 'Hairstyle' },
+  hs_wave: { id: 'hs_wave', name: 'Beach Waves', kind: 'photo', tool: 'hair', img: '8fa2b1b0eb', price: 30, cat: 'Hairstyle' },
+  hs_fade: { id: 'hs_fade', name: 'Taper Fade', kind: 'photo', tool: 'hair', img: '93deccbe6a', price: 30, cat: 'Hairstyle' },
+  hs_crop: { id: 'hs_crop', name: 'Textured Crop', kind: 'photo', tool: 'hair', img: '61f1c491d9', price: 30, cat: 'Hairstyle' },
+  hc_pink: { id: 'hc_pink', name: 'Pastel Pink', kind: 'photo', tool: 'hair', img: '89c24bbb5c', price: 30, cat: 'Hair Color' },
+  hc_copper: { id: 'hc_copper', name: 'Copper Brown', kind: 'photo', tool: 'hair', img: '347b928c97', price: 30, cat: 'Hair Color' },
+  hc_ash: { id: 'hc_ash', name: 'Ash Blonde', kind: 'photo', tool: 'hair', img: '93deccbe6a', price: 30, cat: 'Hair Color' },
+  hc_lilac: { id: 'hc_lilac', name: 'Lilac Dream', kind: 'photo', tool: 'hair', img: '8fa2b1b0eb', price: 30, cat: 'Hair Color' },
+  cf_noir: { ...T.noir, id: 'cf_noir', name: 'Noir Film', tool: 'filter', price: 20, cat: 'Camera Filter' },
+  cf_candle: { ...T.candle, id: 'cf_candle', name: 'Warm Disposable', tool: 'filter', price: 20, cat: 'Camera Filter' },
+  cf_midnight: { ...T.midnight, id: 'cf_midnight', name: 'Night Flash', tool: 'filter', price: 20, cat: 'Camera Filter' },
+  cf_felt: { ...T.felt, id: 'cf_felt', name: 'Pastel Polaroid', tool: 'filter', price: 20, cat: 'Camera Filter' },
+  bd_stubble: { ...T.granny, id: 'bd_stubble', name: 'Light Stubble', tool: 'beard', price: 30, cat: 'Beard' },
+  bd_full: { ...T.billionaire, id: 'bd_full', name: 'Full Beard', tool: 'beard', price: 30, cat: 'Beard' },
+  bd_goatee: { ...T.street, id: 'bd_goatee', name: 'Goatee', tool: 'beard', price: 30, cat: 'Beard' },
+  bd_clean: { ...T.skyhero, id: 'bd_clean', name: 'Clean Shave', tool: 'beard', price: 30, cat: 'Beard' },
+  bg_studio: { ...T.dream, id: 'bg_studio', name: 'Studio Gray', tool: 'background', price: 30, cat: 'Background' },
+  bg_beach: { ...T.pool, id: 'bg_beach', name: 'Beach Sunset', tool: 'background', price: 30, cat: 'Background' },
+  bg_city: { ...T.neon, id: 'bg_city', name: 'City Night', tool: 'background', price: 30, cat: 'Background' },
+  bg_snow: { ...T.space, id: 'bg_snow', name: 'Snowy Cabin', tool: 'background', price: 30, cat: 'Background' },
+  lt_golden: { ...T.candle, id: 'lt_golden', name: 'Golden Hour', tool: 'relight', price: 30, cat: 'Relight' },
+  lt_neon: { ...T.midnight, id: 'lt_neon', name: 'Neon Glow', tool: 'relight', price: 30, cat: 'Relight' },
+  sk_aurora: { ...T.cosmic, id: 'sk_aurora', name: 'Aurora Sky', tool: 'sky', price: 30, cat: 'Sky' },
+  sk_sunset: { ...T.rain, id: 'sk_sunset', name: 'Sunset Sky', tool: 'sky', price: 30, cat: 'Sky' },
+  to_glasses: { ...T.pinkhair, id: 'to_glasses', name: 'Round Gold Frames', tool: 'tryon', price: 30, cat: 'Try-On' },
+  to_tattoo: { ...T.storm, id: 'to_tattoo', name: 'Fine-line Floral', tool: 'tryon', price: 30, cat: 'Try-On' },
+  to_eye: { ...T.noir, id: 'to_eye', name: 'Ice Blue Eyes', tool: 'tryon', price: 30, cat: 'Try-On' },
+  glow1: { id: 'glow1', name: 'Soft Glow Up', kind: 'photo', img: 'beauty_1', price: 30, cat: 'Glow Up' },
+  glow2: { id: 'glow2', name: 'Clean Girl', kind: 'photo', img: 'beauty_2', price: 30, cat: 'Glow Up' },
+  glow3: { id: 'glow3', name: 'Golden Hour', kind: 'photo', img: 'beauty_3', price: 30, cat: 'Glow Up' },
+});
+/* tag mẫu (seed v2: kebab-case; By tag = ANY, REQ-220) */
+const TAGS = {
+  granny: 'action funny', giant: 'fantasy transform', whale: 'funny', gameday: 'gameday sports', rain: 'dance', pool: 'love-couples', storm: 'fantasy xmas',
+  space: 'action luxury travel', moon: 'love-couples', nurse: 'funny dance', moss: 'fantasy xmas', melon: 'funny', snack: 'transform dance xmas', chefs: 'transform',
+  neon: 'action star newyear lunarnewyear', cosmic: 'fantasy star newyear lunarnewyear xmas', billionaire: 'luxury star newyear', street: 'star dance action gameday', skyhero: 'action fantasy lunarnewyear',
+  dream: 'luxury travel newyear', pinkhair: 'dance star',
+  lavender: 'birthday', cake: 'birthday', thirty: 'birthday luxury glam', candle: 'birthday xmas newyear lunarnewyear', papercut: 'couple', felt: 'cartoon chibi lunarnewyear',
+  midnight: 'glowup glam headshot newyear valentine winter', noir: 'headshot old-money film valentine', santa: 'xmas winter', snowp: 'xmas winter', retro: 'retro y2k anime', flash: 'y2k cartoon glam valentine gameday', film: 'film retro anime',
+  glow1: 'glowup beauty', glow2: 'glowup beauty headshot', glow3: 'glowup beauty luxury', wolf: 'hairstyle-women newlook',
+  hs_bob: 'hairstyle-women newlook', hs_wave: 'hairstyle-women', hs_fade: 'hairstyle-men newlook', hs_crop: 'hairstyle-men',
+  hc_pink: 'hair-color-fashion newlook', hc_copper: 'hair-color-natural', hc_ash: 'hair-color-natural newlook', hc_lilac: 'hair-color-fashion',
+  cf_noir: 'camera-filter', cf_candle: 'camera-filter', cf_midnight: 'camera-filter', cf_felt: 'camera-filter',
+  bd_stubble: 'beard', bd_full: 'beard', bd_goatee: 'beard', bd_clean: 'beard', bg_studio: 'background', bg_beach: 'background', bg_city: 'background', bg_snow: 'background', lt_golden: 'relight', lt_neon: 'relight', sk_aurora: 'sky', sk_sunset: 'sky', to_glasses: 'glasses', to_tattoo: 'tattoo', to_eye: 'eye-color',
+};
+Object.keys(TAGS).forEach(id => { if (T[id]) T[id].tags = TAGS[id].split(' '); });
+/* --- category registry (khớp categories-seed-v2.csv 13/12) ---
+   home: lên Home; p: priority; s/e: kỳ mùa vụ (giờ New York, NFR-7); rank: thứ tự ưu tiên mùa khi chồng nhau (nhỏ = ưu tiên);
+   gate: chặn bật (Dashboard OFF); pin: ghim tay (Producer) */
+const C = (tab, e, n, tags, o = {}) => ({ tab, e, n, tags: tags ? tags.split(' ') : [], ...o });
+const REG = [
+  C('video', '🔥', 'Trending AI Video', '', { home: 1, pin: ['chefs', 'neon', 'cosmic', 'billionaire', 'melon', 'giant', 'rain'] }),
+  C('video', '💃', 'Dance & Motion', 'dance', { home: 1 }),
+  C('video', '⚡️', 'Action Hero', 'action', { home: 1 }),
+  C('video', '🌟', 'Star Moments', 'star', { home: 1 }),
+  C('video', '🧚', 'Fantasy Worlds', 'fantasy', { home: 1 }),
+  C('video', '🛥', 'Dream Life', 'luxury travel cars', { home: 1 }),
+  C('video', '🏈', 'Sports', 'sports'),
+  C('video', '🪄', 'Magic Transform', 'transform', { home: 1 }),
+  C('video', '👟', 'Street Style', 'street-style'),
+  C('video', '😂', 'Funny Moments', 'funny'),
+  C('video', '🐶', 'Pets Video', 'pet', { gate: 'Chờ kiểm tra ảnh thú cưng' }),
+  C('video', '💞', 'Love & Couples', 'love-couples', { gate: 'REQ-21, REQ-23, O-184' }),
+  C('video', '🫂', 'Memories & Family', 'memories-family', { gate: 'REQ-21, REQ-23, O-184, tưởng niệm' }),
+  C('video', '🎄', 'Holiday Magic', 'xmas', { sea: 1, s: '2026-12-01', end: '2026-12-26', rank: 1 }),
+  C('video', '🥂', 'New Year 2027', 'newyear', { sea: 1, s: '2026-12-26', end: '2027-01-02', rank: 2 }),
+  C('video', '🏈', 'Game Day', 'gameday', { sea: 1, s: '2027-01-25', end: '2027-02-15', rank: 4 }),
+  C('video', '🧧', 'Lunar New Year', 'lunarnewyear', { sea: 1, s: '2027-01-25', end: '2027-02-21', rank: 5 }),
+
+  C('photo', '📸', 'Trending AI Photo', '', { home: 1, pin: ['candle', 'glow1', 'midnight', 'felt', 'flash', 'noir'] }),
+  C('photo', '✨', 'Glow Up', 'glowup beauty', { home: 1 }),
+  C('photo', '👶', 'Baby & Age', 'baby age-change', { home: 1, baby: 1 }),
+  C('photo', '🎂', 'Birthday', 'birthday zodiac', { fallback: 1 }),
+  C('photo', '🎨', 'Anime & Cartoon', 'anime cartoon chibi', { home: 1 }),
+  C('photo', '💎', 'Luxury & Glam', 'luxury old-money glam', { home: 1 }),
+  C('photo', '💼', 'Pro Headshots', 'headshot', { home: 1 }),
+  C('photo', '📼', 'Vintage & Retro', 'retro y2k film'),
+  C('photo', '🧚', 'Fantasy', 'fantasy'),
+  C('photo', '🖌', 'Art Styles', 'art'),
+  C('photo', '🐾', 'Pets', 'pet', { gate: 'Chờ kiểm tra ảnh thú cưng' }),
+  C('photo', '🧸', 'Kids & Avatars', 'kids avatar', { gate: 'HOLD-v1' }),
+  C('photo', '💞', 'Love & Couples', 'love-couples', { gate: 'REQ-21, REQ-23, O-184' }),
+  C('photo', '🫂', 'Memories & Family', 'memories-family', { gate: 'REQ-21, REQ-23, O-184, tưởng niệm' }),
+  C('photo', '🎄', 'Holiday Glow', 'xmas', { sea: 1, s: '2026-12-01', end: '2026-12-26', rank: 1 }),
+  C('photo', '🥂', 'New Year 2027', 'newyear', { sea: 1, s: '2026-12-26', end: '2027-01-02', rank: 2 }),
+  C('photo', '💌', 'Valentine Glow', 'valentine', { sea: 1, s: '2027-01-31', end: '2027-02-15', rank: 3 }),
+  C('photo', '🏈', 'Game Day', 'gameday', { sea: 1, s: '2027-01-25', end: '2027-02-15', rank: 4 }),
+  C('photo', '🧧', 'Lunar New Year', 'lunarnewyear', { sea: 1, s: '2027-01-25', end: '2027-02-21', rank: 5 }),
+  C('photo', '❄️', 'Snow Day', 'winter', { sea: 1, s: '2027-01-03', end: '2027-01-24', rank: 9, low: 1 }),
+
+  C('tools', '✨', 'Trending AI Tools', '', { home: 1, pin: ['wolf', 'hs_fade', 'hs_bob'] }), /* PM 20/12: Hair Color đã bỏ khỏi v1 (Thiện chốt 20/12), bỏ preset hc_* khỏi Trending */
+  C('tools', '💇', 'Hairstyles', 'hairstyle-women hairstyle-men', { home: 1, chips: [['Women', 'hairstyle-women'], ['Men', 'hairstyle-men']] }),
+  /* PM 20/12: hàng category Hair Colors đã bỏ (Hair Color tắt ở DEV, 0 preset bật) */
+  C('tools', '🎞', 'Camera Filters', 'camera-filter', { home: 1 }),
+  C('tools', '🧔', 'Beard & Grooming', 'beard', { home: 1 }),
+  C('tools', '🏝', 'Backgrounds', 'background', { home: 1 }),
+  C('tools', '🌅', 'Light & Sky', 'relight sky', { home: 1, chips: [['Light', 'relight'], ['Sky', 'sky']] }),
+  C('tools', '🕶', 'Try-On', 'glasses tattoo eye-color', { home: 1, chips: [['Glasses', 'glasses'], ['Tattoo', 'tattoo'], ['Eye Color', 'eye-color']] }),
+  C('tools', '🪞', 'New Year, New Look', 'newlook', { sea: 1, s: '2027-01-01', end: '2027-01-31', rank: 1 }),
+];
+Object.values(T).forEach(t => { if (t.tool) t.kind = 'photo'; t.price = priceFor(t); }); /* PM 20/12: item công cụ luôn là Photo (kết quả là ảnh), kể cả mẫu mượn từ video; */ /* PM 20/12: giá công cụ 15 (core.js COIN_PRICE) áp cho cả mẫu thêm ở đây */
+const SEA_MAX = 2, CAP = 9;
+S.catDate = S.catDate || '2026-12-13'; S.babyOn = !!S.babyOn;
+const inSeason = c => c.sea && S.catDate >= c.s && S.catDate <= c.end;
+const kindOk = (c, t) => c.tab === 'tools' ? !!t.tool : c.tab === 'video' ? t.kind === 'video' : (t.kind === 'photo' && !t.tool);
+const itemsOf = (c, tag) => c.pin ? c.pin : Object.keys(TAGS).filter(id => T[id] && kindOk(c, T[id]) && T[id].tags.some(t => tag ? t === tag : c.tags.includes(t)));
+const byName = (n, tab) => REG.find(c => c.n === n && (!tab || c.tab === tab)) || REG.find(c => c.n === n);
+/* Home lineup: Trending → mùa đang chạy (tối đa 2, theo rank; Snow Day nhường) → hàng P0 → Top 10 sau hàng thứ 3 → trần 9 hàng */
+function lineup(tab) {
+  const rows = REG.filter(c => c.tab === tab);
+  const seas = rows.filter(inSeason).sort((a, b) => a.rank - b.rank);
+  const peak = seas.filter(c => !c.low); const shownSea = (peak.length ? peak : seas).slice(0, SEA_MAX), yielded = seas.filter(c => !shownSea.includes(c));
+  let fixed = rows.filter(c => c.home && !c.pin && !(c.baby && !S.babyOn));
+  if (tab === 'photo' && !S.babyOn) { const fb = rows.find(c => c.fallback); const i = rows.filter(c => c.home && !c.pin).findIndex(c => c.baby); fixed.splice(i, 0, fb); }
+  const list = [rows.find(c => c.pin), ...shownSea, ...fixed];
+  if (tab !== 'tools') list.splice(Math.min(1 + shownSea.length + 3, list.length), 0, { top10: 1, n: 'Top 10', tab });
+  return { list: list.slice(0, CAP), yielded, cut: list.slice(CAP) };
+}
+const visibleCats = tab => REG.filter(c => c.tab === tab && !c.gate && (!c.sea || inSeason(c)) && !(c.baby && !S.babyOn));
+/* --- PM note (chỉ có ở prototype PM, không phải UI app) --- */
+const dd = s => s.slice(8) + '/' + s.slice(5, 7);
+function pmNote(tab) {
+  const L = lineup(tab); const off = REG.filter(c => c.tab === tab && !L.list.includes(c));
+  const why = c => c.gate ? 'chặn bật: ' + c.gate : c.sea ? (inSeason(c) ? (c.low ? 'nhường mùa cao điểm' : 'nhường chỗ (tối đa ' + SEA_MAX + ' mùa)') : 'mùa ' + dd(c.s) + '–' + dd(c.end)) : c.baby ? 'chờ G0-3 (REQ-23)' : c.fallback ? 'thay Baby & Age khi G0-3 chưa xong' : 'không lên Home, có trong Categories';
+  return '<div class="pmcatnote"><b>PM · Categories v1 (13/12)</b> · ngày ' + S.catDate.split('-').reverse().join('/') + ' · ' + L.list.length + '/' + CAP + ' hàng' + (tab === 'tools' ? '' : ' (gồm Top 10)') +
+    '<div>' + off.map(c => '<span>' + c.e + ' ' + c.n + ' · <i>' + why(c) + '</i></span>').join('') + '</div>' +
+    (tab === 'tools' ? '<div style="margin-top:6px">Category Tools (14/12, Thiện chốt làm v1.1 luôn; 20/12 bỏ Hair Colors, Relight và Sky gộp thành Light &amp;amp; Sky): Hairstyles, Camera Filters, Beard &amp; Grooming, Backgrounds, Light &amp; Sky (chip Light, Sky), Try-On (chip Glasses, Tattoo, Eye Color; 15/12 bỏ Nails). Lưới 9 công cụ (15/12: bỏ Face Slim, Body Slim, Remove BG, Expand, Eraser); Enhance chỉ ở lưới. Sau: Makeup Looks, Outfit Try-On. Chi tiết: pm-docs/2026-12-14-ai-tools-categories.md. Không công cụ chỉnh dáng người ở cả hai nền tảng (G0-4, REQ-38).</div>' : '') +
+    '<div style="margin-top:6px;color:#8a8a93">Đổi ngày và trạng thái ở cột trái, nhóm "Categories v1". Ảnh, tên mẫu là dữ liệu mẫu.</div></div>';
+}
+/* --- rows --- */
+const TOP10V = ['neon', 'rain', 'cosmic', 'granny', 'billionaire'];
+function catRow(c) {
+  if (c.top10) return top10(); /* REQ-91: Top 10 mẫu ảnh ở cả hai home */
+  const ids = itemsOf(c);
+  return '<section style="display:flex;flex-direction:column;gap:16px"><button class="sech" style="padding:0 16px" data-act="' + (c.tab === 'tools' && c.chips && c.tags[0].startsWith('hair') ? (c.tags[0].startsWith('hairstyle') ? 'hairstyle' : 'hairColor') : 'grid') + '" data-tab="' + c.tab + '" data-v="' + esc(c.e + ' ' + c.n) + '">' + c.e + ' ' + esc(c.n) + ' ' + ic('chev') + '</button>' +
+    (c.chips ? '<div class="hscroll" style="gap:8px;padding:0 16px">' + c.chips.map(([l, t], k) => '<button class="chip ' + ((S['chip_' + c.n] || c.chips[0][1]) === t ? 'on' : '') + '" style="height:32px;font-size:14px" data-act="catChip" data-c="' + esc(c.n) + '" data-v="' + t + '">' + l + '</button>').join('') + '</div>' : '') +
+    '<div class="hscroll" style="gap:12px;padding:0 16px">' + (c.chips ? itemsOf(c, S['chip_' + c.n] || c.chips[0][1]) : ids).map(id => card(T[id], 160, 252, T[id].tool ? 'toolCard2' : 'openTpl')).join('') + '</div></section>';
+}
+ACT.grid = el => go('grid', { title: el.dataset.v, tab: el.dataset.tab || S.tab }); /* tên trùng giữa Video và Photo (New Year, Game Day...) mở đúng tab */
+ACT.catChip = el => { S['chip_' + el.dataset.c] = el.dataset.v; rerender(); };
+ACT.toolCard2 = el => { const t = T[el.dataset.v]; T.wolf.name = t.name; setToolCtx(presetGrp(t.name) || (TOOL_GROUPS[t.tool] ? t.tool : 'hair'), t.name); if (!T.wolf.hero) T.wolf.hero = t.img; go('create', { id: 'wolf' }); };
+/* top 10: bỏ mẫu 2 ảnh (papercut, gate) */
+TOP10.splice(0, TOP10.length, 'candle', 'glow1', 'felt', 'midnight', 'noir');
+/* hero Video: bỏ slide Couple (gate), thay bằng Dance & Motion */
+HERO.splice(0, HERO.length, ['03', 'Trending AI Video', 'Ordinary, meet art.', 'chefs'], ['10', 'Dance & Motion', 'Your photo, on the beat.', 'rain'], ['12', 'Action Hero', 'Grandma goes full blockbuster.', 'granny'], ['14', 'Funny Moments', 'Wake up to something big.', 'whale'], ['05', 'Fantasy Worlds', 'Step into another world.', 'cosmic']);
+const origVideo = SCREENS.tab_video, origPhoto = SCREENS.tab_photo;
+SCREENS.tab_video = () => {
+  const r = origVideo(); const L = lineup('video').list; const cats = visibleCats('video').slice(0, 5);
+  const body = '<div class="hscroll" style="gap:8px;padding:0 16px">' + cats.map(c => '<button class="chip" data-act="grid" data-tab="video" data-v="' + esc(c.e + ' ' + c.n) + '">' + c.e + ' ' + esc(c.n) + '</button>').join('') + '</div>';
+  const rows = L.map((c, i) => catRow(c) + (i === 3 ? banner() : '')).join('');
+  const v0 = r.html; r.html = r.html.replace(/<div class="hscroll" style="gap:8px;padding:0 16px">[\s\S]*?<\/div>\s*<\/div>\s*<div style="display:flex;flex-direction:column;gap:40px">[\s\S]*?<\/div>\s*<\/div><\/div>/, () => body + '</div><div style="display:flex;flex-direction:column;gap:40px">' + rows + pmNote('video') + '</div></div></div>');
+  if (r.html === v0) console.warn('cats.js: Video home không thay được, kiểm lại tabs.js');
+  return r;
+};
+SCREENS.tab_photo = () => {
+  const r = origPhoto(); const L = lineup('photo').list;
+  const sc = [['sparkles', 'Glow Up'], ['brush', 'Anime & Cartoon'], ['crown', 'Luxury & Glam'], ['camera', 'Pro Headshots'], ['gift', 'Birthday']];
+  const styles = '<div style="padding:28px 16px 0"><div class="sech">✨ Styles</div><div style="display:flex;justify-content:space-between;margin-top:16px">' + sc.map(([i, l]) => { const c = byName(l, 'photo'); return '<button class="press" data-act="grid" data-tab="photo" data-v="' + esc(c.e + ' ' + c.n) + '" style="display:flex;flex-direction:column;align-items:center;gap:8px;width:66px"><span class="circ l glass" style="font-size:16px">' + ic(i) + '</span><span class="shs n5" style="text-align:center;font-size:12px;line-height:15px">' + esc(l) + '</span></button>'; }).join('') + '</div></div>';
+  const rows = L.map(c => '<div style="margin-top:36px">' + catRow(c) + '</div>').join('');
+  const i0 = r.html.indexOf('<div style="padding:28px 16px 0">'), i1 = r.html.lastIndexOf('</div></div>', r.html.indexOf(largeTitle('Photo')));
+  r.html = r.html.slice(0, i0) + styles + rows + '<div style="margin-top:36px">' + pmNote('photo') + '</div>' + r.html.slice(i1);
+  return r;
+};
+/* Tools: lưới 6 công cụ v1 (REQ-35), banner, Trending, Hairstyles (chip Women/Men), Hair Colors (chip Natural/Fashion), mùa vụ */
+/* PM 20/12 (REQ-152, Thiện chốt 20/12): 8 công cụ mở màn preset (Hairstyle, Hair Color, Camera Filter, Beard, Background, Relight, Sky, Try-On), chỉ Enhance mở thẳng Create. Preset theo bộ Content đang bật (docs concepts/categories-v1.md, mục "Preset đang dùng", 18/12); ảnh là dữ liệu mẫu có sẵn. Hair Color: Content ghi công cụ đang tắt, 0 preset; giữ 4 preset mẫu cũ để còn màn xem. Hairstyle: giữ 6 kiểu của Long (ảnh sprite khớp tên). */
+const TG = id => T[id].img;
+Object.assign(TOOL_GROUPS, {
+  filter: { title: 'Camera Filter', sub: 'Give your photo a film look', presets: ['Noir Film', 'Warm Disposable', 'Pastel Polaroid', 'Y2K Flash', 'VHS', 'Dream Bloom'], thumbs: ['noir', 'candle', 'felt', 'flash', 'film', 'midnight'].map(TG), ba: ['selfie1', TG('noir')] },
+  beard: { title: 'Beard', sub: 'Try a beard before you grow it', presets: ['Short Boxed Beard', 'Five O’Clock Shadow', 'Van Dyke', 'Ducktail', 'Classic Chevron', 'Clean Shave'], thumbs: ['bd_full', 'bd_stubble', 'bd_goatee', 'billionaire', 'street', 'bd_clean'].map(TG), ba: ['selfie1', TG('bd_full')] },
+  background: { title: 'Background', sub: 'Put yourself anywhere', presets: ['Warm Studio', 'Yacht Life', 'Midnight Tokyo', 'Swiss Escape', 'Red Carpet', 'Crystal Cave'], thumbs: ['bg_studio', 'bg_beach', 'bg_city', 'bg_snow', 'dream', 'space'].map(TG), ba: ['selfie1', TG('bg_beach')] },
+  relight: { title: 'Relight', sub: 'Change the light on your photo', presets: ['Sunlit Halo', 'Neon Duo', 'Softbox Glow', 'Split Light', 'Campfire Glow', 'Window Blinds'], thumbs: ['lt_golden', 'lt_neon', 'candle', 'midnight', 'storm', 'rain'].map(TG), ba: ['selfie1', TG('lt_golden')] },
+  sky: { title: 'Sky', sub: 'Swap the sky behind you', presets: ['Northern Lights', 'Peach Sunset', 'Milky Way', 'Cotton Clouds', 'Harvest Moon', 'Polar Blue'], thumbs: ['sk_aurora', 'sk_sunset', 'cosmic', 'rain', 'moon', 'space'].map(TG), ba: ['selfie1', TG('sk_aurora')] },
+  /* PM 20/12: một công cụ Light & Sky, preset của Relight rồi Sky (theo Content đang bật) */
+  lightsky: { title: 'Light & Sky', sub: 'Change the light or the sky in your photo', presets: ['Sunlit Halo', 'Neon Duo', 'Softbox Glow', 'Split Light', 'Campfire Glow', 'Window Blinds', 'Northern Lights', 'Peach Sunset', 'Milky Way', 'Cotton Clouds', 'Harvest Moon', 'Polar Blue'], thumbs: ['lt_golden', 'lt_neon', 'candle', 'midnight', 'storm', 'rain', 'sk_aurora', 'sk_sunset', 'cosmic', 'rain', 'moon', 'space'].map(TG), ba: ['selfie1', TG('lt_golden')] },
+  tryon: { title: 'Try-On', sub: 'Glasses, tattoos and eye colors', presets: ['Gold Wire', 'Bold Square', 'Wildflower Ink', 'Koi Sleeve', 'Olive Hazel', 'Slate Blue'], thumbs: ['to_glasses', 'pinkhair', 'to_tattoo', 'storm', 'to_eye', 'noir'].map(TG), ba: ['selfie1', TG('to_glasses')] },
+});
+/* PM 20/12 (Figma A8, Thiện chốt 20/12, REQ-94): lưới thu gọn còn 2 hàng (8 ô) + mũi tên mở rộng; mở ra có nút thu lại */
+/* PM 20/12: bỏ ô Hair Color (Thiện chốt 20/12): còn 8 công cụ, lưới thu gọn 8 ô không cần mũi tên mở rộng */
+/* PM 20/12 (bổ sung): Light & Sky là MỘT công cụ (slug light-sky), bỏ Relight và Sky tách riêng. Thứ tự theo DEFAULT_TOOL_ORDER: Hairstyle, Enhance, Camera Filter, Beard, Background, Light & Sky, Try-On. Lưới thu gọn 4 ô (1 hàng) + mũi tên; chính nút đó thu lại */
+const TOOLS_V1 = [['scissors', 'Hairstyle', 'hairstyle'], ['sparkles', 'Enhance', 'enhance'], ['camera', 'Camera Filter', 'toolOpen', 'filter'], ['brush', 'Beard', 'toolOpen', 'beard'], ['globe', 'Background', 'toolOpen', 'background'], ['sun', 'Light & Sky', 'toolOpen', 'lightsky'], ['selfie', 'Try-On', 'toolOpen', 'tryon']];
+S.toolsOpen = !!S.toolsOpen;
+const toolsGrid = () => { const shown = S.toolsOpen ? TOOLS_V1 : TOOLS_V1.slice(0, 4);
+  return '<div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 16px"><div style="display:grid;grid-template-columns:repeat(4,1fr);row-gap:20px;width:100%">' + shown.map(([i, l, a, g]) => '<button class="press" data-act="' + a + '" data-v="' + l + '"' + (g ? ' data-g="' + g + '"' : '') + ' style="display:flex;flex-direction:column;align-items:center;gap:8px"><span class="circ l glass" style="font-size:19px">' + ic(i) + '</span><span class="fns">' + l + '</span></button>').join('') + '</div>' +
+    (TOOLS_V1.length > 4 ? '<button class="press glass toolsmore" data-act="toolsMore" aria-expanded="' + S.toolsOpen + '" aria-label="' + (S.toolsOpen ? 'Show fewer tools' : 'Show all tools') + '" style="width:44px;height:24px;border-radius:12px;font-size:12px;display:flex;align-items:center;justify-content:center"><span style="display:flex;transform:rotate(' + (S.toolsOpen ? -90 : 90) + 'deg)">' + ic('chev') + '</span></button>' : '') + '</div>'; };
+ACT.toolsMore = () => { S.toolsOpen = !S.toolsOpen; const sc = stack[stack.length - 1].el.querySelector('.scroll'); const y = sc ? sc.scrollTop : 0; rerender({ instant: true }); const s2 = stack[stack.length - 1].el.querySelector('.scroll'); if (s2) s2.scrollTop = y; };
+ACT.toolOpen = el => go('hairDetail', { grp: el.dataset.g });
+ACT.enhance = () => { T.wolf.name = 'Enhance'; setToolCtx('enh'); go('create', { id: 'wolf' }); }; /* REQ-152: Enhance không có preset, mở thẳng Create */
+SCREENS.tab_tools = () => (T.wolf.name = 'Wolf Cut', setToolCtx('hair'), {
+  html: '<div class="scroll"><div style="padding:118px 0 140px;display:flex;flex-direction:column;gap:28px">' +
+    toolsGrid() +
+    banner('5a2e1764e8', 'toolCard', 'Short Hair to Long Hair', 'Short Hair to Long Hair') +
+    lineup('tools').list.map(catRow).join('') + pmNote('tools') +
+    '</div></div>' + largeTitle('Tools') + tabBar('tools')
+});
+/* PM 20/12: ACT.hairColor và màn preset Hair Color đã bỏ */
+ACT.soon1 = el => { T.wolf.name = el.dataset.v; setToolCtx('hair'); go('create', { id: 'wolf' }); }; /* còn lại cho đường cũ; 20/12: lưới không dùng nữa */
+/* lưới category: lấy mẫu theo tag (ANY), chip và sheet Categories chỉ của tab đang mở */
+const origGrid = SCREENS.grid;
+SCREENS.grid = (args = {}) => {
+  const clean = catName(args.title || '🔥 Trending AI Video'); const c = byName(clean, args.tab);
+  if (!c) return origGrid(args);
+  CATS.splice(0, CATS.length, ...['video', 'photo', 'tools'].flatMap(visibleCats).map(x => [x.e, x.n]));
+  const ids = itemsOf(c);
+  const r = origGrid(args);
+  r.html = r.html.replace(/(grid-template-columns:179px 179px;gap:12px">)[\s\S]*?(<\/div><\/div>\s*<div class="abs" style="left:0;top:0;width:100%;height:168px)/, (m, a, b) => a + ids.map(id => gridCard(T[id])).join('') + b);
+  return r;
+};
+/* --- cột trái: nhóm Categories v1 --- */
+const tabAt = (tab, d) => () => { S.catDate = d; S.tab = tab; reset('tab_' + tab); };
+JUMPS.push(['Categories v1 (PM 13/12)', [
+  ['Video · 13/12 (Holiday Magic)', tabAt('video', '2026-12-13')],
+  ['Photo · 13/12 (Birthday thay Baby & Age)', () => { S.babyOn = false; tabAt('photo', '2026-12-13')(); }],
+  ['Photo · 20/12 (Holiday Glow)', tabAt('photo', '2026-12-20')],
+  ['Photo · 28/12 (New Year 2027)', tabAt('photo', '2026-12-28')],
+  ['Photo · 10/01 (Snow Day, giữa hai mùa)', tabAt('photo', '2027-01-10')],
+  ['Photo · 01/02 (3 mùa chồng, Lunar nhường)', tabAt('photo', '2027-02-01')],
+  ['Video · 01/02 (Game Day, Lunar New Year)', tabAt('video', '2027-02-01')],
+  ['Tools · 13/12', tabAt('tools', '2026-12-13')],
+  ['Tools · 05/01 (New Year, New Look)', tabAt('tools', '2027-01-05')],
+  ['Photo · Baby & Age đã bật (G0-3 xong)', () => { S.babyOn = true; tabAt('photo', '2026-12-13')(); }],
+  ['Lưới · Dance & Motion', () => { S.catDate = '2026-12-13'; S.tab = 'video'; reset('tab_video'); go('grid', { title: '💃 Dance & Motion' }); }],
+  ['Lưới · Hairstyles', () => { S.tab = 'tools'; reset('tab_tools'); go('grid', { title: '💇 Hairstyles' }); }],
+]]);
+if (typeof buildJump === 'function') buildJump();
+const st = document.createElement('style'); st.textContent = '.pmcatnote{margin:0 16px;border:1px dashed #ff9f0a;border-radius:14px;padding:10px 12px;font-size:12px;line-height:17px;color:#ddd;background:rgba(255,159,10,.06)}.pmcatnote b{color:#ff9f0a}.pmcatnote>div{display:flex;flex-direction:column;gap:2px;margin-top:6px}.pmcatnote i{color:#a3a3ab;font-style:normal}'; document.head.appendChild(st);
+if (stack.length) reset(stack[0].name);
 })();
 </script>
 </body></html>

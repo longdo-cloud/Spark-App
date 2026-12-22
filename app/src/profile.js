@@ -11,7 +11,7 @@ function creditsCard() {
   const bg = `background:radial-gradient(70% 60% at 90% 0%,rgba(190,180,230,.45),transparent 70%),radial-gradient(80% 70% at 10% 100%,rgba(120,80,200,.45),transparent 70%),linear-gradient(160deg,#2b2638,#1c1828 60%,#2a1f45)`;
   const stars = [[300, 30], [250, 70], [60, 110], [330, 120], [190, 20]].map(([x, y]) => `<i style="position:absolute;left:${x}px;top:${y}px;width:2px;height:2px;border-radius:1px;background:rgba(255,255,255,.7)"></i>`).join('');
   if (S.pro) {
-    const pct = Math.round(S.planUsed / S.planTotal * 100);
+    const used = Math.min(S.planUsed, S.planTotal); const pct = Math.round(used / S.planTotal * 100); /* PM 15/12: plan coins are spent first (REQ-149), so used never passes the period total */
     // Figma 1222:117552 · Sheet · Credits (Pro): #1c1c1f 92% + violet radial, pearl glows, star art exported from Figma (img/credit_star.webp)
     const sp = [[301, 30], [251, 70], [61, 110], [331, 120], [191, 20], [105, 167], [61, 202], [9, 158]].map(([x, y]) => `<i style="position:absolute;left:${x}px;top:${y}px;width:2px;height:2px;border-radius:1px;background:rgba(255,255,255,.5)"></i>`).join('');
     return `<div style="position:relative;margin:20px 3px 0;border-radius:28px;padding:25px 21px 25px;background:radial-gradient(85% 75% at 12% 92%,rgba(140,77,242,.35),rgba(140,77,242,0) 100%),rgba(28,28,31,.92);-webkit-backdrop-filter:blur(40px);backdrop-filter:blur(40px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)">
@@ -20,25 +20,32 @@ function creditsCard() {
         <i style="position:absolute;left:61px;top:-100px;width:200px;height:110px;border-radius:50%;background:rgba(205,239,218,.28);filter:blur(72px)"></i>
         ${sp}<img src="img/credit_star.webp" alt="" class="credstar" style="position:absolute;left:201px;top:-21px;width:185px;height:185px;opacity:.85;mix-blend-mode:lighten;-webkit-mask:linear-gradient(#000 38%,rgba(0,0,0,.35) 62%,transparent 88%);mask:linear-gradient(#000 38%,rgba(0,0,0,.35) 62%,transparent 88%)"></div>
       <div style="position:relative;font-size:20px;line-height:25px;font-weight:600">Coins</div><div style="position:relative;font-size:13px;line-height:18px;color:rgba(255,255,255,.6);margin-top:4px;white-space:nowrap">You’re on the <b style="color:#fff;font-weight:600">${S.plan}</b> plan.<br>Plan coins reset each ${PLANS[S.plan].per}.</div>
-      <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px;line-height:18px"><span>Plan coins used this ${PLANS[S.plan].per}</span><b style="font-weight:600">${pct}% used</b></div>
-      <div style="display:flex;align-items:center;gap:8px;margin-top:12px;height:41px"><img src="img/coin.png" style="width:40px;height:40px" alt=""><span style="font-size:34px;font-weight:700;letter-spacing:-.4px">${fmt(S.planUsed)}</span><span style="margin-left:auto;font-size:17px;color:rgba(255,255,255,.6)">of ${fmt(S.planTotal)}</span></div>
-      <div style="height:8px;border-radius:4px;background:rgba(120,120,128,.32);margin-top:12px;overflow:hidden"><i style="display:block;height:100%;width:${pct}%;border-radius:4px;background:linear-gradient(90deg,#efcbea,#cecbf4,#cdefda,#f6f3cb)"></i></div>
-      <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px;line-height:18px;color:rgba(255,255,255,.6)"><span>Balance</span><span>Resets</span></div>
-      <div style="display:flex;justify-content:space-between;font-size:15px;line-height:20px;font-weight:600"><span>${fmt(S.coins)} coins</span><span>${S.planReset}</span></div>
+      ${(() => { const left = Math.max(0, S.planTotal - Math.min(S.planUsed, S.planTotal)), extra = Math.max(0, S.coins - left), xTot = Math.max(S.extraTotal || 0, extra), xUsed = xTot - extra, per = PLANS[S.plan].per === 'week' ? 'Weekly' : 'Monthly';
+        /* PM 15/12/2026 (REQ-135 draft): Figma layout kept. Block 1 = plan coins (left of the period, used, reset date). Block 2 = extra coins (packs, gift, refunds; never expire): left of all extra coins received, used. Block 2 shows only when the user has received extra coins. */
+        const stat = (l, v, r, rv) => `<div style="display:flex;justify-content:space-between;margin-top:10px;font-size:13px;line-height:18px;color:rgba(255,255,255,.6)"><span>${l}</span><span>${r}</span></div><div style="display:flex;justify-content:space-between;font-size:15px;line-height:20px;font-weight:600"><span>${v}</span><span>${rv}</span></div>`;
+        const barH = (f, c, h) => `<div style="height:${h}px;border-radius:${h / 2}px;background:rgba(120,120,128,.32);margin-top:10px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(Math.min(1, f) * 100)}%;border-radius:${h / 2}px;background:${c}"></i></div>`;
+        return `<div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px;line-height:18px"><span>${per} coins left</span><b style="font-weight:600">Total ${fmt(S.coins)}</b></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:12px;height:41px"><img src="img/coin.png" style="width:40px;height:40px" alt=""><span style="font-size:34px;font-weight:700;letter-spacing:-.4px">${fmt(left)}</span><span style="margin-left:auto;font-size:17px;color:rgba(255,255,255,.6)">of ${fmt(S.planTotal)}</span></div>
+      ${barH(left / Math.max(1, S.planTotal), 'linear-gradient(90deg,#efcbea,#cecbf4,#cdefda,#f6f3cb)', 8)}
+      ${stat('Used', fmt(S.planTotal - left), left ? 'Resets' : 'Refills', S.planReset)}
+      ${xTot ? `<div style="height:1px;background:rgba(255,255,255,.12);margin-top:16px"></div>
+      <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:13px;line-height:18px"><span>Extra coins left</span><b style="font-weight:600;color:#cdefda">Never expire</b></div>
+      <div style="display:flex;align-items:baseline;gap:6px;margin-top:6px"><span style="font-size:24px;font-weight:700">${fmt(extra)}</span><span style="margin-left:auto;font-size:15px;color:rgba(255,255,255,.6)">of ${fmt(xTot)}</span></div>
+      ${barH(extra / xTot, '#cdefda', 6)}
+      ${stat('Used', fmt(xUsed), '', '')}` : ''}`; })()}
       <button class="btn glass pastel" style="height:46px;margin-top:24px;font-weight:600" data-act="coins">${ic('plus')} Get more coins</button>
       <div style="text-align:center;font-size:13px;line-height:18px;color:rgba(255,255,255,.6);margin-top:12px">${fmt(PACKS[1][0] + PACKS[1][1])} coins for $${PACKS[1][2]}</div><button style="display:block;margin:4px auto 0;text-decoration:underline;font-size:13px;font-weight:600" data-act="coins">See all options</button></div>`;
   }
   const c = S.coins; const low = c > 0 && c < LOW_COINS; const wk = PLANS.Weekly.coins;
   /* REQ-134: the sentence follows the balance (some / running low under 100 / out); the coin count and period come from the plan the Paywall pre-selects (Weekly, 1,000) */
   const sub = c === 0 ? `You're out of coins. Go Pro for ${fmt(wk)} coins every week.` : low ? `Running low. Go Pro for ${fmt(wk)} coins every week.` : `Go Pro for ${fmt(wk)} coins every week.`;
-  const ph = Math.floor(c / COIN_PRICE.photo), vd = Math.floor(c / COIN_PRICE.short);
-  const hint = c === 0 ? `${fmt(wk)} coins a week is about ${Math.floor(wk / COIN_PRICE.short)} videos or ${Math.floor(wk / COIN_PRICE.photo)} photos.` : low ? (ph ? `Only enough for ${ph} photo${ph > 1 ? 's' : ''}. Videos need more coins.` : 'Not enough for a photo yet.') : `Enough for about ${vd} video${vd > 1 ? 's' : ''} or ${ph} photos`;
+  /* PM 20/12: bỏ hàm quy đổi "about N videos or N photos" (không hiện ở UI, không có REQ) */
   return `<div style="position:relative;margin:24px 1px 0;border-radius:28px;padding:21px 21px 21px;${bg};box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)">
     <div style="position:absolute;inset:0;border-radius:28px;overflow:hidden;pointer-events:none">${stars}</div>
     <img src="${BIGCOIN}" alt="" style="position:absolute;left:217px;top:-24px;width:137px;height:137px">
     <div style="position:relative;font-size:20px;line-height:25px;font-weight:600">Coins</div><div style="position:relative;font-size:13px;line-height:18px;color:rgba(255,255,255,.6);margin-top:4px;width:194px">${sub}</div>
     <div style="margin-top:12px;display:flex;align-items:baseline;gap:4px;height:41px"><span style="font-size:34px;line-height:41px;font-weight:700">${fmt(c)}</span><span style="font-size:15px;color:rgba(255,255,255,.7)">coins</span></div>
-    <div style="font-size:15px;line-height:20px;font-style:italic;color:rgba(255,255,255,.85);margin-top:8px">${hint}</div>
+    <!-- PM 15/12/2026: conversion line ("Enough for about…") removed from the Coins card -->
     <button class="btn glass pastel" style="height:46px;margin-top:36px;font-weight:600" data-act="paywall">${ic('sparkles')} Go Pro</button></div>`;
 }
 SCREENS.profile = () => {
@@ -54,26 +61,61 @@ SCREENS.profile = () => {
       <div style="display:flex;flex-direction:column;gap:24px;margin-top:${S.pro ? 20 : 24}px">
       ${sec('Preferences', `<button class="row" data-act="lang">App language${valR(S.lang)}</button><button class="row" data-act="notif">Notification${chevR}</button><button class="row" data-act="coinHistory">Coin history${chevR}</button><button class="row" data-act="shareApp">Share the app${chevR}</button><button class="row" data-act="deleteData">Delete my data${chevR}</button>${S.signedIn ? `<button class="row" data-act="deleteAccount" style="color:var(--red)">Delete account${chevR}</button>` : ''}`)}
       ${sec('Plan & privacy', `${S.pro ? `<button class="row" data-act="managePlan">Manage plan${valR(S.plan)}</button>` : ''}<button class="row" data-act="restore">Restore purchases${chevR}</button><button class="row" data-act="consent">AI photo sharing${valR(S.guideAgreed ? 'Agreed' : 'Not agreed')}</button>`)}
-      ${sec('Feedback & about', `<button class="row" data-act="contact">Contact us${chevR}</button><button class="row" data-act="infoPage" data-v="help">Help Center${chevR}</button><button class="row" data-act="infoPage" data-v="trust">Trust Center${chevR}</button><button class="row" data-act="infoPage" data-v="terms">Terms and Policies${chevR}</button><button class="row" data-act="clearCache">Clear cache<span class="r cache">2 MB</span></button><div class="row">Version<span class="r">1.0.0</span></div><button class="row" data-act="copySupportId">${S.signedIn ? 'Spark ID' : 'User ID'}<span class="r">${S.signedIn ? SPARK_ID : USER_ID} ${ic('doc')}</span></button>`)}
+      ${sec('Feedback & about', `<button class="row" data-act="contact">Contact us${chevR}</button><button class="row" data-act="infoPage" data-v="help">Help Center${chevR}</button><button class="row" data-act="rateUs">Rate Us${chevR}</button><button class="row" data-act="infoPage" data-v="trust">Trust Center${chevR}</button><button class="row" data-act="infoPage" data-v="terms">Terms and Policies${chevR}</button><button class="row" data-act="clearCache">Clear cache<span class="r cache">2 MB</span></button><div class="row">Version<span class="r">1.0.0</span></div><button class="row" data-act="copySupportId">${S.signedIn ? 'Spark ID' : 'User ID'}<span class="r">${S.signedIn ? SPARK_ID : USER_ID} ${ic('doc')}</span></button>`)}
     </div></div></div><div class="abs" style="left:0;top:0;width:100%;height:120px;background:linear-gradient(#000 60%,transparent);pointer-events:none;z-index:29"></div>
     <div class="tb">${backBtn()}<span class="sp"></span>${S.signedIn && S.pro ? `<button class="circ s glass" data-act="editProfile" aria-label="Settings">${ic('gearo')}</button>` : ''}</div>`
   };
 };
 ACT.lang = () => sheet({ title: 'App language', html: `<div class="grp noic">${['English', 'Tiếng Việt', '日本語', 'Español', 'Português'].map((l, i) => `<button class="row" data-act="closeSheet">${l}${i ? '' : `<span class="r" style="color:var(--lime)">${ic('check')}</span>`}</button>`).join('')}</div>` });
+/* PM 20/12 (Figma B3-12, Thiện chốt 20/12, REQ-60, REQ-64): dòng Rate Us thủ công trong Feedback & about, mở hộp đánh giá của hệ thống; không thêm FAQs (dùng Help Center) */
+ACT.rateUs = () => alertBox({ title: 'Enjoying Spark?', msg: 'Tap a star to rate it on the App Store.', h: true, acts: [{ t: 'Not now' }, { t: 'Rate Spark', cls: 'def', fn: () => toast('Thanks for rating Spark') }] });
 ACT.notif = () => sheet({ title: 'Notification', html: `<div class="grp noic"><div class="row">When a creation is ready<span class="r"><button class="tog on" onclick="this.classList.toggle('on')"></button></span></div><div class="row">New templates<span class="r"><button class="tog" onclick="this.classList.toggle('on')"></button></span></div><div class="row">Offers & gifts<span class="r"><button class="tog" onclick="this.classList.toggle('on')"></button></span></div></div>` });
 ACT.shareApp = () => ACT.more();
 ACT.clearCache = el => { el.querySelector('.cache').textContent = '0 KB'; toast('Cache cleared'); };
 ACT.deleteData = () => alertBox({ title: 'Delete my data?', msg: 'This removes your creations, uploads and saved templates from Spark. It can’t be undone.', acts: [{ t: 'Delete', cls: 'des', fn: () => toast('Your data will be deleted within 24 hours', { icon: '' }) }, { t: 'Cancel' }] });
 
-/* Sign in sheet (01c) */
-ACT.signIn = () => sheet({
-  title: 'Sign in', right: '', left: `<button class="circ s glass" data-act="closeSheet">${ic('close')}</button>`, html: `<div style="display:flex;flex-direction:column;gap:12px;padding-bottom:8px">
-  <div class="sh ctr n5" style="padding:0 8px 4px">Save your creations, coins and Pro plan across devices.</div>
-  <button class="btn" style="background:#fff;color:#000" data-act="doSignIn">${ic('apple')} Continue with Apple</button>
-  <button class="btn glass" data-act="doSignIn">${ic('google')} Continue with Google</button>
-  <div class="fns ctr n5" style="padding:4px 8px 0">By continuing you agree to Spark’s Terms and Privacy Policy. Coins on this device will move to your account.</div></div>`
+/* PM 20/12 (Figma 1698:33292 · 33347 · 33404 · 33454, Thiện chốt 20/12, REQ-136): sheet "Sign in" thay bằng màn toàn trang "Sign up or Log in": Email + Continue, Apple, Google (KHÔNG Facebook); Continue mở "Verify your email" nhập mã 6 số (mã mẫu đúng 123456), Resend code, lỗi "The code is incorrect". Giữ câu "Coins on this device will move to your account." */
+const SIGNIN_CODE = '123456';
+SCREENS.signin = () => ({
+  html: `<div class="scroll"><div style="padding:124px 16px 48px">
+  <div style="font-size:34px;line-height:41px;font-weight:700">Sign up or Log in</div>
+  <label style="display:block;margin-top:28px"><span class="fns" style="display:block;font-weight:600;color:rgba(255,255,255,.7);margin-bottom:8px">Email</span><span class="tf" id="siBox"><input id="siEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="Eg. my@gmail.com"></span></label>
+  <button class="btn glass" id="siGo" data-act="signinContinue" style="margin-top:20px" disabled>Continue</button>
+  <div style="display:flex;align-items:center;gap:12px;margin:24px 0;color:rgba(255,255,255,.6);font-size:13px"><i style="flex:1;height:1px;background:rgba(255,255,255,.2)"></i>or<i style="flex:1;height:1px;background:rgba(255,255,255,.2)"></i></div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+  <button class="btn glass" data-act="doSignIn">${ic('apple')} Continue with Apple</button>
+  <button class="btn glass" data-act="doSignIn">${ic('google')} Continue with Google</button></div>
+  <div class="fns ctr n5" style="padding:24px 8px 0">By continuing you agree to Spark’s Terms and Privacy Policy. Coins on this device will move to your account.</div>
+  </div></div><div class="tb">${backBtn()}</div>`,
+  mount(el) {
+    const i = el.querySelector('#siEmail'), g = el.querySelector('#siGo');
+    const ok = () => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(i.value.trim());
+    i.addEventListener('input', () => { g.disabled = !ok(); g.classList.toggle('prom', ok()); });
+    i.addEventListener('keydown', e => { if (e.key === 'Enter' && ok()) ACT.signinContinue(g); });
+  }
 });
-ACT.doSignIn = () => { closeSheet(); S.signedIn = true; setTimeout(() => { rerender(); toast(`Signed in as ${S.profile.name}`); }, 300); };
+ACT.signIn = () => { const c = stack[stack.length - 1]; if (c && (c.name === 'signin' || c.name === 'verify')) return; go('signin'); };
+ACT.signinContinue = el => { const i = document.querySelector('[data-screen=signin] #siEmail'); const v = i && i.value.trim(); if (!v || el.disabled) return; go('verify', { email: v }); };
+SCREENS.verify = ({ email }) => ({
+  html: `<div class="scroll"><div style="padding:124px 16px 48px">
+  <div style="font-size:34px;line-height:41px;font-weight:700">Verify your email</div>
+  <div class="sh n5" style="margin-top:12px">Enter the 6-digit code we sent to <b style="color:#fff;font-weight:600">${esc(email)}</b>.</div>
+  <label style="display:block;position:relative;margin-top:28px"><div id="vbox" style="display:flex;gap:8px">${[0, 1, 2, 3, 4, 5].map(k => `<span class="vc" style="flex:1;height:56px;border-radius:14px;background:var(--a100);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:600"></span>`).join('')}</div>
+  <input id="vcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;color:transparent;caret-color:transparent"></label>
+  <div id="verr" class="fns red" style="margin-top:12px;min-height:18px" role="alert"></div>
+  <div class="fns n5" style="margin-top:20px;display:flex;gap:6px;align-items:center">Didn’t get it? <button data-act="resendCode" style="text-decoration:underline;font-weight:600;color:#fff">Resend code</button></div>
+  <div class="fns" style="margin-top:16px;color:#ff9f0a">Prototype: the sample code is ${SIGNIN_CODE}.</div>
+  </div></div><div class="tb">${backBtn()}</div>`,
+  mount(el) {
+    const i = el.querySelector('#vcode'), cells = [...el.querySelectorAll('.vc')], err = el.querySelector('#verr');
+    const paint = (bad) => { cells.forEach((c, k) => { c.textContent = i.value[k] || ''; c.style.boxShadow = bad ? 'inset 0 0 0 1.5px var(--red)' : (k === Math.min(i.value.length, 5) ? 'inset 0 0 0 1.5px var(--lime)' : ''); }); err.textContent = bad ? 'The code is incorrect' : ''; };
+    i.addEventListener('input', () => { i.value = i.value.replace(/\D/g, '').slice(0, 6); paint(false);
+      if (i.value.length === 6) { if (i.value === SIGNIN_CODE) ACT.doSignIn(); else paint(true); } });
+    paint(false); setTimeout(() => i.focus(), 450);
+  }
+});
+ACT.resendCode = () => { const i = document.querySelector('[data-screen=verify] #vcode'); if (i) { i.value = ''; i.dispatchEvent(new Event('input')); i.focus(); } toast('New code sent'); };
+ACT.doSignIn = () => { closeSheet(); S.signedIn = true; const n = stack.filter(x => x.name === 'signin' || x.name === 'verify').length; if (n) back(n); setTimeout(() => { rerender(); toast(`Signed in as ${S.profile.name}`); }, n ? 480 : 300); };
 
 /* Coin history (03 / 03a) */
 /* PM 10/12 (REQ-57): sample lines; renew lines only for people with a plan; a guest sees the lines of this device (gift, spend, packs) */
@@ -177,20 +219,20 @@ ACT.switchAcc = () => sheet({
 ACT.otherAcc = () => { closeSheet(); toast('Switched to @linh.tr'); };
 ACT.signOut = () => alertBox({ title: 'Sign out of Spark?', msg: 'This device goes back to guest mode. You can’t use your plan or your account’s coins until you sign in again. Your creations stay safe in your account.', acts: [{ t: 'Sign out', cls: 'des', fn: () => { S.signedIn = false; S.pro = false; back(); setTimeout(() => toast('Signed out', { icon: '' }), 450); } }, { t: 'Cancel' }] });
 
-/* Refill coins (05) — PACKS and approxOf live in core.js (PM 10/12: $4.99 400, $9.99 750+50 Popular, $19.99 1,500+150) */
+/* Refill coins (05) — PACKS lives in core.js (PM 10/12: $4.99 400, $9.99 750+50 Popular, $19.99 1,500+150) */
 function raysBg() { return `<div class="abs" style="left:0;top:0;width:100%;height:560px;background:radial-gradient(60% 45% at 50% 34%,rgba(126,87,214,.75),transparent 70%),repeating-conic-gradient(from 0deg at 50% 30%,rgba(255,255,255,.05) 0 4deg,transparent 4deg 12deg),linear-gradient(180deg,#5b6b70 0%,#2b2440 40%,#000 100%);-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)"></div>`; }
 SCREENS.refill = ({ sel = 1 } = {}) => ({
   html: `<div class="scroll">${raysBg()}<div style="position:relative;padding:92px 16px 40px;display:flex;flex-direction:column;align-items:center">
     ${coinFx(282, 'cspin', 'margin:0 auto')}
     <div class="sh" style="color:rgba(255,255,255,.7);margin-top:24px">My current coins</div><div style="font-size:34px;font-weight:800;margin-top:4px">${fmt(S.coins)}</div>
     <div style="width:100%;display:flex;flex-direction:column;gap:12px;margin-top:24px">${PACKS.map(([c, b, p, pop], i) => `<button class="press" data-act="pack" data-i="${i}" style="height:64px;border-radius:20px;background:rgba(28,28,30,.9);display:flex;align-items:center;gap:12px;padding:0 16px;text-align:left;${i === sel ? 'box-shadow:inset 0 0 0 1.5px #e9f3c6,0 0 0 1px rgba(205,239,218,.35)' : ''}">
-      <span class="cbx ${i === sel ? 'on' : ''}" style="${i === sel ? 'background:#fff' : ''}">${ic('check')}</span><span style="flex:1"><span style="font-size:17px;font-weight:600">${fmt(c)}${b ? ` <span style="color:var(--lime)">+${b}</span>` : ''}${pop ? ' <span class="pill" style="height:18px;font-size:11px;background:linear-gradient(90deg,#efcbea,#cdefda);color:#000;vertical-align:2px">Popular</span>' : ''}</span><span class="fns n5" style="display:block">${approxOf(c + b)}</span></span><span style="font-size:17px;font-weight:700">$${p}</span></button>`).join('')}</div>
+      <span class="cbx ${i === sel ? 'on' : ''}" style="${i === sel ? 'background:#fff' : ''}">${ic('check')}</span><span style="flex:1"><span style="font-size:17px;font-weight:600">${fmt(c)}${b ? ` <span style="color:var(--lime)">+${b}</span>` : ''}${pop ? ' <span class="pill" style="height:18px;font-size:11px;background:linear-gradient(90deg,#efcbea,#cdefda);color:#000;vertical-align:2px">Popular</span>' : ''}</span></span><span style="font-size:17px;font-weight:700">$${p}</span></button>`).join('')}</div>
     <button class="btn glass pastel" style="margin-top:24px;height:50px" data-act="buyPack">Continue</button>
     <div class="fns n5" style="margin-top:12px">Coin packs never expire · <u>Privacy Policy</u></div></div></div>
     <div class="tb">${backBtn()}</div>`
 });
 ACT.pack = el => { stack[stack.length - 1].args.sel = +el.dataset.i; rerender(); };
-ACT.buyPack = () => storeOutcome(ACT.buyPack, () => { const [c, b, p] = PACKS[stack[stack.length - 1].args.sel ?? 1]; const add = c + b; S.coins += add; S.spent = true; S.histEmpty = false; replace('topup', { add, c, b, paid: '$' + p }, 'fade'); });
+ACT.buyPack = () => storeOutcome(ACT.buyPack, () => { const [c, b, p] = PACKS[stack[stack.length - 1].args.sel ?? 1]; const add = c + b; S.coins += add; S.extraTotal = (S.extraTotal || 0) + add; S.spent = true; S.histEmpty = false; replace('topup', { add, c, b, paid: '$' + p }, 'fade'); });
 
 /* Top-up success (06b) */
 SCREENS.topup = ({ add = 800, c = 750, b = 50 }) => ({ // Figma 1367:18953 · Gift · Claim offer · Option 1 – Spotlight
@@ -231,15 +273,33 @@ SCREENS.topup2 = ({ add = 800, c = 750, b = 50, paid = '$9.99' }) => ({
 });
 /* Reward / Gift received — Figma 1222:115339 (over the Tools tab) */
 function giftReceived() {
-  const p = $phone(); const d = document.createElement('div'); d.className = 'alertdim'; d.style.background = 'rgba(0,0,0,.72)'; d.style.backdropFilter = d.style.webkitBackdropFilter = 'blur(12px)';
-  d.innerHTML = `<div style="position:relative;width:338px;height:501px;border-radius:32px;background:#131417;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);overflow:hidden;animation:pop .35s var(--ease) both">
+  /* PM 20/12 (Figma A16: Reward Phase 1 2868:30, Phase 2 2864:7374; Thiện chốt 20/12, REQ-147, REQ-3): hộp quà xuất hiện, nhún lắc, "Tap to open"; chạm thì mở quà, coin bay, rồi hộp "Your gift has arrived!" + Claim. Số coin = NEW_GIFT (cấu hình, mẫu 60). Khi bật reduce motion: bỏ chuyển động, vào thẳng bản đứng yên (hộp đã mở). Vẫn không đóng được, coin chỉ cộng khi bấm Claim. */
+  const p = $phone(); const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const d = document.createElement('div'); d.className = 'alertdim pmgift'; d.style.background = 'rgba(0,0,0,.72)'; d.style.backdropFilter = d.style.webkitBackdropFilter = 'blur(12px)';
+  const card = `<div class="pmgift-card" style="position:relative;width:338px;height:501px;border-radius:32px;background:#131417;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);overflow:hidden;${calm ? '' : 'animation:pop .35s var(--ease) both'}">
     <div class="abs" style="left:-51px;top:-57px;width:440px;height:440px;border-radius:50%;background:radial-gradient(closest-side,rgba(237,237,237,.22),transparent);"></div>
     <div class="abs" style="left:24px;right:24px;top:196px;text-align:center"><div style="font-size:22px;line-height:28px;font-weight:700">Your gift has arrived!</div>
       <div style="font-size:13px;line-height:18px;color:#c4c6cb;margin-top:8px">Thanks for joining Spark. Try Hairstyle and other AI tools, or make your first video or photo.</div>
       <div style="height:78px;border-radius:20px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12);margin-top:24px;display:flex;align-items:center;justify-content:center;gap:10px"><img src="img/coin.png" style="width:40px;height:40px" alt=""><span style="font-size:34px;line-height:41px;font-weight:700">+${NEW_GIFT}</span><span style="font-size:17px;color:rgba(235,235,245,.7);margin-top:8px">coins</span></div>
       <button class="btn" style="margin-top:24px;height:52px;background:linear-gradient(90deg,#efcbea,#cecbf4 38%,#cdefda 72%,#f6f3cb);color:#0b0e0e;font-weight:600" data-x="claim">Claim ${NEW_GIFT} coins</button>
       <div style="font-size:13px;color:#979aa2;margin-top:12px">Coins never expire</div></div></div>`;
-  d.querySelector('[data-x=claim]').onclick = () => { d.remove(); S.coins += NEW_GIFT; S.histEmpty = false; toast(`${NEW_GIFT} coins added`); if (S.afterGift) { const nx = S.afterGift; S.afterGift = null; setTimeout(nx, 900); } /* PM 10/12 (REQ-5, REQ-147): the iOS tracking box comes right after Claim */ };
+  const claim = () => { d.remove(); S.coins += NEW_GIFT; S.histEmpty = false; toast(`${NEW_GIFT} coins added`); if (S.afterGift) { const nx = S.afterGift; S.afterGift = null; setTimeout(nx, 900); } /* PM 10/12 (REQ-5, REQ-147): the iOS tracking box comes right after Claim */ };
+  const showCard = () => { d.style.background = 'rgba(0,0,0,.72)'; d.style.backdropFilter = d.style.webkitBackdropFilter = 'blur(12px)'; d.innerHTML = card; d.querySelector('[data-x=claim]').onclick = claim; };
+  if (calm) { showCard(); p.appendChild(d); return; }
+  const dots = Array.from({ length: 22 }, (_, i) => `<i class="pmg-dot" style="left:${(i * 37 + 11) % 100}%;top:${(i * 53 + 7) % 90}%;background:${['#efcbea', '#cecbf4', '#cdefda', '#f6f3cb', '#f0fe65'][i % 5]};animation-delay:${(i % 7) * .35}s"></i>`).join('');
+  d.style.background = 'radial-gradient(ellipse at 50% 18%,#4a3b66 0%,#1b1426 45%,#050407 100%)'; d.style.backdropFilter = d.style.webkitBackdropFilter = 'none'; d.style.flexDirection = 'column';
+  d.innerHTML = `<div class="abs" style="inset:0;overflow:hidden;pointer-events:none">${dots}</div>
+    <button class="pmg-box" data-x="open" aria-label="Open your gift" style="position:relative;width:200px;height:190px;display:block"><svg viewBox="0 0 200 190" width="200" height="190" aria-hidden="true" style="overflow:visible">
+      <defs><linearGradient id="pmgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9a7f3" stop-opacity=".85"/><stop offset="1" stop-color="#5a3f9e" stop-opacity=".75"/></linearGradient></defs>
+      <rect x="22" y="78" width="156" height="104" rx="14" fill="url(#pmgb)" stroke="rgba(255,255,255,.45)" stroke-width="2"/><rect x="88" y="78" width="24" height="104" fill="rgba(200,190,255,.7)"/>
+      <g class="pmg-lid"><rect x="12" y="52" width="176" height="34" rx="12" fill="url(#pmgb)" stroke="rgba(255,255,255,.55)" stroke-width="2"/><rect x="88" y="52" width="24" height="34" fill="rgba(200,190,255,.85)"/>
+      <path d="M100 52 C70 14 40 22 62 44 C74 54 92 52 100 52Z M100 52 C130 14 160 22 138 44 C126 54 108 52 100 52Z" fill="none" stroke="rgba(220,212,255,.9)" stroke-width="7" stroke-linejoin="round"/></g></svg></button>
+    <div class="pmg-tap" style="margin-top:36px;font-size:15px;color:rgba(255,255,255,.75)">Tap to open</div>`;
+  d.querySelector('[data-x=open]').onclick = () => {
+    const box = d.querySelector('.pmg-box'); box.classList.add('open'); d.querySelector('.pmg-tap').style.opacity = 0;
+    for (let i = 0; i < 8; i++) { const c = document.createElement('img'); c.src = 'img/coin.png'; c.className = 'pmg-coin'; c.style.cssText = `left:calc(50% - 14px);top:calc(50% - 40px);--dx:${(Math.random() - .5) * 220}px;--dy:${-170 - Math.random() * 90}px;animation-delay:${i * .07}s`; d.appendChild(c); }
+    burst(); setTimeout(showCard, 1400);
+  };
   p.appendChild(d);
 }
 function burst() { const p = $phone(); for (let i = 0; i < 26; i++) { const s = document.createElement('i'); s.className = 'confetti'; s.style.cssText = `left:${50 + (Math.random() - .5) * 20}%;top:30%;--dx:${(Math.random() - .5) * 360}px;--dy:${-80 - Math.random() * 260}px;background:${['#efcbea', '#cecbf4', '#cdefda', '#f6f3cb', '#f0fe65'][i % 5]};animation-delay:${Math.random() * .2}s`; p.appendChild(s); setTimeout(() => s.remove(), 1800); } }

@@ -8,8 +8,23 @@ const TOOL_GROUPS = {
   beauty: { title: 'Beauty tools', sub: 'Retouch your face and skin in one tap', presets: ['Double Eyelids', 'V-Line Face', 'Brighten Skin'], thumbs: ['8495a865f8', 'db21aa5772', 'aae04f701a'], ba: ['8495a865f8', 'db21aa5772'] },
   makeup: { title: 'Makeup', sub: 'Try a look before you wear it', presets: ['Soft Glow', 'Soft Glow 2', 'Douyin Doll'], thumbs: ['3f38aee88d', 'd9d50e1ff3', 'f978d182a2'], ba: ['d9d50e1ff3', '3f38aee88d'] },
 };
+/* PM 17/12/2026 (Thiện chốt): Save ở màn này lưu item đang chọn (Pixie Cut), không lưu cả công cụ. Item vào Default collection cùng template. Trùng tên với item có sẵn trong T thì dùng chung id, để lưu ở lưới hay ở màn này là một. */
+const HAIR_IMG = ['hp_pixie', 'hp_bob', 'hp_wolf', 'hp_waves', 'hp_bangs', 'hp_buns'];
+T.wolf.pname = 'Wolf Cut'; // T.wolf.name đổi theo luồng Create dùng chung
+const presetName = t => t.pname || t.name;
+const presetGrp = n => Object.keys(TOOL_GROUPS).find(g => TOOL_GROUPS[g].presets.includes(n));
+const curPreset = grp => grp === 'hair' ? S.hairPreset : (S['preset_' + grp] || TOOL_GROUPS[grp].presets[0]);
+/* ảnh của item đã lưu = ảnh ở màn chọn kiểu, kể cả khi dùng chung id với lưới */
+const presetImg = t => { const g = t.tool && presetGrp(presetName(t)); if (!g) return t.img; const k = TOOL_GROUPS[g].presets.indexOf(presetName(t)); return g === 'hair' ? HAIR_IMG[k] : TOOL_GROUPS[g].thumbs[k]; };
+function presetId(grp, name) {
+  const hit = Object.keys(T).find(k => T[k].tool && presetName(T[k]) === name); if (hit) return hit;
+  const id = 'pst_' + grp + '_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+  if (!T[id]) { const G = TOOL_GROUPS[grp], k = G.presets.indexOf(name); Object.defineProperty(T, id, { enumerable: false, value: { id, name, kind: 'photo', tool: grp, cat: G.title, img: grp === 'hair' ? HAIR_IMG[k] : G.thumbs[k], price: T.wolf.price } }); }
+  return id;
+}
 SCREENS.hairDetail = ({ grp = 'hair' } = {}) => {
   const G = TOOL_GROUPS[grp] || TOOL_GROUPS.hair; const hairG = grp === 'hair'; const cur = hairG ? S.hairPreset : (S['preset_' + grp] || G.presets[0]);
+  setToolCtx(TOOL_GROUPS[grp] ? grp : 'hair', cur); /* PM 20/12: ngữ cảnh Create theo preset đang chọn, không rò từ lần trước */
   return {
     html: `<div id="hba" class="abs" style="left:0;top:0;width:402px;height:660px;overflow:hidden;touch-action:pan-y">
       ${hairG ? `<i class="abs" style="left:3px;top:0;width:402px;height:660px;background:url(${IMG('3e95598550')}) 0 -19.6px/804px 679.5px no-repeat"></i>` : `<img class="abs" src="${IMG(G.ba[1])}" alt="" style="left:0;top:0;width:402px;height:660px;object-fit:cover">`}
@@ -24,7 +39,7 @@ SCREENS.hairDetail = ({ grp = 'hair' } = {}) => {
     <div class="tb">${backBtn()}</div>
     <div class="abs" style="left:16px;top:544px;width:370px;height:202px;border-radius:24px;background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);overflow:hidden">
       <div style="display:flex;align-items:center;padding:16px 16px 0 18px"><div style="flex:1"><div style="font-size:22px;line-height:28px;font-weight:700">${G.title}</div><div style="font-size:13px;line-height:18px;color:rgba(255,255,255,.7)">${G.sub}</div></div>
-        <button class="circ s glass" data-act="hairSave" data-grp="${grp}" aria-label="Save" style="width:44px;height:44px">${ic(hairG ? (S.bookmarks.has('wolf') ? 'bookmarkf' : 'bookmark') : (S['saved_' + grp] ? 'bookmarkf' : 'bookmark'))}</button></div>
+        <button class="circ s glass" data-act="hairSave" data-grp="${grp}" aria-label="Save" style="width:44px;height:44px">${ic(S.bookmarks.has(presetId(TOOL_GROUPS[grp] ? grp : 'hair', cur)) ? 'bookmarkf' : 'bookmark')}</button></div>
       <div class="hscroll" style="gap:8px;padding:16px 16px 0;margin-top:0">${G.presets.map((p, k) => `<button class="press" data-act="hairPick" data-v="${p}" data-grp="${grp}" style="width:72px;flex:none;display:flex;flex-direction:column;gap:6px;align-items:center">
         <span style="width:72px;height:88px;border-radius:16px;overflow:hidden;display:block;position:relative">${hairG ? `<i style="position:absolute;inset:0;background:url(${IMG('2b00d32991')}) ${(-HAIR_CROP[k][0] * 263.93).toFixed(1)}px ${(-HAIR_CROP[k][1] * 176).toFixed(1)}px/263.93px 176px no-repeat"></i>` : `<img src="${IMG(G.thumbs[k])}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`}${p === cur ? '<i style="position:absolute;inset:0;border-radius:16px;box-shadow:inset 0 0 0 2.5px var(--lime)"></i>' : ''}</span>
         <span style="font-size:12px;line-height:16px;font-weight:700;color:${p === cur ? '#fff' : '#a3a3a3'};white-space:nowrap;width:72px;overflow:hidden;text-overflow:ellipsis;text-align:center">${p}</span></button>`).join('')}</div></div>
@@ -41,6 +56,16 @@ SCREENS.hairDetail = ({ grp = 'hair' } = {}) => {
 };
 ACT.hairstyle = () => go('hairDetail');
 ACT.hairPick = el => { if (el.dataset.grp && el.dataset.grp !== 'hair') S['preset_' + el.dataset.grp] = el.dataset.v; else S.hairPreset = el.dataset.v; const sc = stack[stack.length - 1].el.querySelector('.hscroll').scrollLeft; rerender(); stack[stack.length - 1].el.querySelector('.hscroll').scrollLeft = sc; };
-ACT.hairSave = el => { const grp = el.dataset.grp || 'hair'; if (grp !== 'hair') { S['saved_' + grp] = !S['saved_' + grp]; toast(S['saved_' + grp] ? 'Saved' : 'Removed from Saved', { icon: S['saved_' + grp] ? BMI : BMO, pos: 'bottom' }); el.innerHTML = ic(S['saved_' + grp] ? 'bookmarkf' : 'bookmark'); return; }
-  if (S.bookmarks.has('wolf')) { S.bookmarks.delete('wolf'); toolSaved(false); toast('Removed from Saved', { icon: BMO, pos: 'bottom' }); } else { S.bookmarks.add('wolf'); toolSaved(true); toast('Saved', { icon: BMI, pos: 'bottom' }); } el.innerHTML = ic(S.bookmarks.has('wolf') ? 'bookmarkf' : 'bookmark'); };
-ACT.hairUse = el => { const grp = el.dataset.grp || 'hair'; T.wolf.name = grp === 'hair' ? S.hairPreset : (S['preset_' + grp] || TOOL_GROUPS[grp].presets[0]); go('create', { id: 'wolf' }); };
+ACT.hairSave = el => { const grp = el.dataset.grp || 'hair', id = presetId(grp, curPreset(grp)), on = !S.bookmarks.has(id);
+  if (on) S.bookmarks.add(id); else S.bookmarks.delete(id); presetSaved(id, on);
+  if (on) toast('Saved', { icon: BMI, pos: 'bottom', act: 'Collections', fn: () => saveToCollection(id) }); /* PM 17/12: lưu ở đâu cũng có nút Collections, như feed và lưới */
+  else toast('Removed from Saved', { icon: BMO, pos: 'bottom' }); el.innerHTML = ic(on ? 'bookmarkf' : 'bookmark'); };
+/* PM 20/12 (REQ-16, REQ-36, Figma A12): gợi ý ảnh và hero của màn Create theo công cụ/preset; luồng Create dùng chung T.wolf nên ngữ cảnh đặt trên T.wolf */
+const TOOL_HINTS = { hair: 'A clear photo showing your face and hair works best', filter: 'Any clear photo works best', beard: 'A front-facing photo of your face works best', background: 'A clear photo of you works best', relight: 'A photo with a clear subject works best', lightsky: 'A photo with a clear subject works best', sky: 'Outdoor photos with sky work best', tryon: 'A front-facing photo with your eyes visible works best', enh: 'Old, blurry or low-light photos work best' };
+function setToolCtx(grp, name) {
+  const G = TOOL_GROUPS[grp]; let hint = TOOL_HINTS[grp] || TOOL_HINTS.hair;
+  if (grp === 'tryon' && /Ink|Koi|Tattoo/.test(name || '')) hint = 'A photo showing your arm or skin area works best';
+  T.wolf.hint = hint; T.wolf.enh = grp === 'enh';
+  const k = G && name ? G.presets.indexOf(name) : -1; T.wolf.hero = G && G.thumbs && k >= 0 ? G.thumbs[k] : null;
+}
+ACT.hairUse = el => { const grp = el.dataset.grp || 'hair'; T.wolf.name = grp === 'hair' ? S.hairPreset : (S['preset_' + grp] || TOOL_GROUPS[grp].presets[0]); setToolCtx(grp, T.wolf.name); go('create', { id: 'wolf' }); };

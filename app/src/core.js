@@ -56,7 +56,7 @@ const T = { // templates (video + photo)
 /* PM 10/12/2026 (PRD REQ-17, bảng giá pm-docs/prd/2026-12-07-confluence-mobile-v1/de-xuat-gia-coin.md): giá chỉ nhận 5/15/30/100/200.
    Ảnh 30, công cụ 30, video Short 100, Long 200. Số mẫu: Dashboard đặt giá từng tổ hợp độ dài + âm thanh theo template; ở đây cosmic và pool
    đắt hơn khi bật âm thanh (Short 100 → 200), các template còn lại giữ giá dù bật hay tắt âm thanh. */
-const COIN_PRICE = { photo: 30, tool: 30, short: 100, long: 200 };
+const COIN_PRICE = { photo: 30, tool: 15, short: 100, long: 200 }; /* PM 20/12 (Change Log PRD v1.6): giá công cụ 15 coin */
 const NEW_GIFT = 60, LOW_COINS = 100;
 const SOUND_PRICED = new Set(['cosmic', 'pool']);
 function priceFor(t, dur = 'Short', sound = true) {
@@ -71,7 +71,7 @@ const PLANS = {
   Monthly: { per: 'month', price: '$19.99', coins: 2500, perWeek: '$4.61' },
 };
 const PACKS = [[400, 0, '4.99'], [750, 50, '9.99', 1], [1500, 150, '19.99']]; // [coin, thưởng, giá, Popular]
-const approxOf = n => `≈ ${Math.floor(n / COIN_PRICE.photo)} photos or ${Math.floor(n / COIN_PRICE.short)} videos`;
+/* PM 20/12: bỏ approxOf (hàm quy đổi coin ra số ảnh/video, không dùng) */
 const SELFIE = '93c32947a2';           // full-body selfie used in flows
 const SELFIE2 = '9f43c6d6b2';          // second photo
 const AVATAR = '2a4f3e6bef';

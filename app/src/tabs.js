@@ -121,7 +121,7 @@ SCREENS.tab_tools = () => { // Figma 1607:87935
     </div></div>${largeTitle('Tools')}${tabBar('tools')}`
   };
 };
-ACT.toolCard = el => { T.wolf.name = el.dataset.v === 'Short Hair to Long Hair' ? S.hairPreset : el.dataset.v; go('create', { id: 'wolf' }); };
+ACT.toolCard = el => { setToolCtx('hair'); T.wolf.name = el.dataset.v === 'Short Hair to Long Hair' ? S.hairPreset : el.dataset.v; go('create', { id: 'wolf' }); };
 ACT.toolGroup = el => go('hairDetail', { grp: el.dataset.v });
 ACT.soon = () => toast('This tool has its own flow (not in this build)', { icon: '' });
 ACT.grid = el => go('grid', { title: el.dataset.v });

@@ -254,11 +254,15 @@ SCREENS.result = a => { const r = _result(a); if (a.failed && a.rejected) r.html
 const linkOff = () => { S.tab = 'video'; reset('tab_video'); setTimeout(() => toast('That template isn’t available anymore.', { icon: '', tall: true, ms: 5000 }), 500); };
 const pushBanner = () => toast('<b>Spark</b><br>Neon Run is ready. Tap to watch.', { icon: 'bell', act: 'Open', fn: () => go('result', { id: 'neon' }), tall: true, ms: 12000 });
 
-/* ---------- 19 · Bookmarks: turned-off template, bookmarked tool (REQ-11, REQ-114) ---------- */
+/* ---------- 19 · Bookmarks: turned-off template, saved Tools item (REQ-11, REQ-114) ---------- */
 ACT.colOff = () => toast('This template is turned off right now. You can remove it or keep it.', { icon: '', tall: true, ms: 4500 });
-ACT.colTool = () => go('hairDetail', {});
-function toolSaved(on) { /* PM 10/12 (REQ-11, REQ-114): a bookmarked tool goes into Default collection too, shown with a Tool label */
-  const d = S.collections.find(c => c.def); if (!d) return; const i = d.items.indexOf('wolf'); if (on && i < 0) d.items.unshift('wolf'); if (!on && i >= 0) d.items.splice(i, 1);
+ACT.colTool = el => { /* PM 17/12: mở màn của công cụ với đúng item đã lưu được chọn sẵn; item không có trong màn mẫu thì mở Create */
+  const t = T[el.dataset.v], n = presetName(t), grp = presetGrp(n);
+  if (!grp) { T.wolf.name = n; return go('create', { id: 'wolf' }); }
+  if (grp === 'hair') S.hairPreset = n; else S['preset_' + grp] = n; go('hairDetail', { grp });
+};
+function presetSaved(id, on) { /* PM 17/12 (REQ-11, REQ-114): the saved item goes into Default collection, shown with a Tool label */
+  const d = S.collections.find(c => c.def); if (!d) return; const i = d.items.indexOf(id); if (on && i < 0) d.items.unshift(id); if (!on && i >= 0) d.items.splice(i, 1);
 }
 
 /* ---------- 20 · Notification sheet: device off, saved toggles (REQ-44, REQ-41, REQ-42) ---------- */

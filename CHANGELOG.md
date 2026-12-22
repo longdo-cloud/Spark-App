@@ -1,5 +1,34 @@
 # Changelog
 
+## 2026-12-20 · PM: Figma nâng cấp (Thiện chốt 20/12) và sửa lệch PRD v1.11
+- Tools: 8 công cụ mở màn preset (REQ-152; chỉ Enhance mở thẳng Create); lưới thu gọn 2 hàng (8 ô) + mũi tên mở rộng / thu lại (Figma A8). Preset Camera Filter, Beard, Background, Relight, Sky, Try-On theo bộ Content đang bật (docs 18/12), ảnh là dữ liệu mẫu. Giá công cụ 15 coin (core.js).
+- Create: gợi ý ảnh theo công cụ/preset (REQ-16), Enhance có hero trước/sau; dòng "Add a photo to continue" dưới nút Create xám ở mọi Create (B1-8).
+- Making: dải "Get notified when it’s ready" / "No need to wait on this screen." / nút "Notify me" (B1-13).
+- Gallery: Report 3 lý do (REQ-31); Select All đổi thành Deselect All khi chọn hết (B3-6); trang riêng của ngày (B3-5): chạm tiêu đề ngày, lưới 2 cột, nhấn giữ để chọn nhiều ngay trên trang.
+- Bookmark collection: lọc All / Video / Photo, mỗi tab trống có câu riêng (B2-21); preset công cụ tính là Photo.
+- Hộp quà người mới có chuyển động (Tap to open, mở quà, coin bay, Claim); số coin từ NEW_GIFT; reduce motion thì vào thẳng bản đứng yên (A16).
+- Profile: dòng Rate Us trong Feedback & about (B3-12).
+- Ghi chú PM: A11, A18 ("refunded" là đúng), N1 (bookmark collection đã có REQ-114/115). Bỏ hàm quy đổi thừa ở profile.js.
+- Sign in (PM 20/12, Thiện chốt, REQ-136): sheet thay bằng màn toàn trang "Sign up or Log in" (Email + Continue, Apple, Google, không Facebook); Continue mở "Verify your email" (mã 6 số, mẫu 123456, Resend code, lỗi "The code is incorrect"); xong thì vào trạng thái đã đăng nhập như Apple/Google (profile.js).
+- Tools (PM 20/12, Thiện chốt bổ sung): bỏ Hair Color (ô lưới, hàng category, màn preset); Relight và Sky gộp thành một công cụ Light & Sky (12 preset: Relight rồi Sky); lưới thu gọn 4 ô + mũi tên, mở ra đủ 7 (Hairstyle, Enhance, Camera Filter, Beard, Background, Light & Sky, Try-On), chính nút mũi tên thu lại (cats.js).
+- Chưa làm (đã làm riêng mục Sign in ở trên): đăng nhập Email, Facebook, Create AI avatar (Thiện chưa chốt hoặc không làm).
+
+## 2026-12-17 · PM: Save ở Tools lưu item, không lưu công cụ (Thiện chốt)
+- Màn preset: **Save** lưu item đang chọn (Pixie Cut); đổi sang item khác thì nút Save theo trạng thái của item đó.
+- Item đã lưu nằm trong Default collection cùng template, có nhãn "Tool"; chạm mở lại màn preset với đúng item được chọn. Số đếm ở Bookmarks đổi từ "templates" thành "items".
+- Thêm 6 ảnh `img/hp_*.jpg` cắt từ sprite Figma có sẵn. PRD v1.9 và docs 4.40.0 đã sửa theo (REQ-11, REQ-96, REQ-114, REQ-115).
+- Sửa theo review opus: quay lại collection thì vẽ lại theo mục còn lưu (trước đó gỡ thẻ cũ xoá nhầm item cuối); bỏ lưu ở lưới hoặc feed cũng gỡ khỏi Default collection; ảnh thẻ đã lưu trùng ảnh ở màn chọn kiểu.
+
+- (chiều) Save ở màn preset cũng hiện nút **Collections** trên toast "Saved", mở sheet Save to collection như ở feed và lưới. PM chốt 17/12.
+
+## 2026-12-13 · PM: Categories v1 trên 3 home tab
+- Lớp mới `app/src/cats.js` (nạp sau pm.js, build.py thêm vào thứ tự): Video, Photo, Tools và lưới category lấy theo `categories-seed-v2.csv` 13/12 (By tag = ANY, REQ-220; chip và sheet Categories chỉ của tab đang mở). Quyết định: `pm-docs/2026-12-13-categories-v1-quyet-dinh.md` (repo cha).
+- Video: Trending, mùa vụ, Dance & Motion (vị trí 2, thay Sports), Action Hero, Star Moments, Top 10 (mẫu ảnh, REQ-91), Fantasy Worlds, Dream Life. Hero bỏ slide Couple (gate).
+- Photo: Styles thành 5 lối tắt (Glow Up, Anime & Cartoon, Luxury & Glam, Pro Headshots, Birthday); Birthday thay Baby & Age khi G0-3 chưa xong; Top 10 bỏ mẫu 2 ảnh.
+- Tools: lưới 4 cột, 6 công cụ v1, Hair Color có màn preset; hàng Hairstyles (chip Women, Men), Hair Colors (chip Natural, Fashion & Pastel), tên hàng mở màn preset (REQ-95).
+- Sửa theo review opus: tên category trùng giữa Video và Photo mở đúng tab; mẫu gate (felt, papercut) không lọt sang category khác; chip và sheet Categories dùng một danh sách chung (REQ-73, REQ-97).
+- Mùa vụ theo ngày: tối đa 2 hàng, Snow Day nhường mùa khác, trần 9 hàng. Cột trái có nhóm "Categories v1 (PM 13/12)" để đổi ngày và bật Baby & Age. Mỗi home có khung PM (viền cam) liệt kê category không lên Home và lý do. Ảnh, tên mẫu là dữ liệu mẫu.
+
 ## 2026-12-10 (đêm) · PM: feed bỏ hẳn giá coin (REQ-9)
 - PM chốt 10/12 (PRD VI 2.2, REQ-9): feed chi tiết không hiện giá coin ở mọi trạng thái; overlay đầy đủ chỉ còn tên template, Save, ⋯, Use This Style. Giá chỉ ở dòng dưới Create (và Save trong cài đặt). Đã bỏ dòng "N coins" ở flow.js SCREENS.feed (.fmeta); rà tabs.js, hair.js, gallery.js, bookmarks.js: hero, banner, card, thanh lướt (Use this) không có giá. Sửa ghi chú PM A32, F1, P2 trong pm.js.
 
