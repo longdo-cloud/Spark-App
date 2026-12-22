@@ -164,12 +164,12 @@ ACT.galDel = () => { const a = stack[stack.length - 1].args; const up = a.src ==
     if (a.kind === 'video') { if (GAL_VIDEO[a.g]) rm(GAL_VIDEO[a.g][1], a.i); } else if (up) rm(GAL_UPLOADS, a.i); else rm(GAL_IMAGE, a.i);
     back(); setTimeout(() => { const c = stack[stack.length - 1]; if (c && c.name === 'tab_gallery') rerender(); toast('Deleted 1 item'); }, 450); }); };
 /* PM 10/12 (REQ-31): Report a creation from the ⋯ menu; pick a reason, add a note if you want */
-ACT.galReport = () => { const m = stack[stack.length - 1].el.querySelector('.gmenu'); if (m) m.remove(); const rs = ['Offensive image', 'Distorted face', 'Uses someone else’s photo'] /* PM 20/12 (REQ-31, Thiện chốt 17/12): 3 lý do */;
-  const s = sheet({ title: stack[stack.length - 1].args.src === 'uploads' ? 'Report this photo' : 'Report this creation', html: `<div class="grp noic">${rs.map(r => `<button class="row" data-act="galRepPick">${r}<span class="r tick" style="color:var(--lime);visibility:hidden">${ic('check')}</span></button>`).join('')}</div>
-    <input id="repnote" placeholder="Add a note (optional)" maxlength="200" style="width:100%;height:50px;margin-top:12px;padding:0 16px;border-radius:16px;background:var(--a100);border:0;outline:0;color:#fff;font:inherit">
-    <button class="btn glass dis repsend" style="height:50px;margin:12px 0 8px" data-act="galRepSend">Send report</button>` }); };
+ACT.galReport = () => { const m = stack[stack.length - 1].el.querySelector('.gmenu'); if (m) m.remove(); const rs = ['Offensive image', 'Distorted face', 'Someone else’s photo used'] /* PM 20/12 (REQ-31, Thiện chốt 17/12): 3 lý do; PM 22/12: chữ theo Figma 3164:1204 */;
+  const s = sheet({ title: 'Report', html: `<div class="sh n5" style="margin-bottom:12px">Why are you reporting this?</div><div class="grp noic">${rs.map(r => `<button class="row" data-act="galRepPick">${r}<span class="r tick" style="color:var(--lime);visibility:hidden">${ic('check')}</span></button>`).join('')}</div>
+    <label for="repnote" class="shs" style="display:block;margin-top:16px">Note (optional)</label><input id="repnote" placeholder="Tell us what’s wrong" maxlength="200" style="width:100%;height:50px;margin-top:8px;padding:0 16px;border-radius:16px;background:var(--a100);border:0;outline:0;color:#fff;font:inherit">
+    <button class="btn glass dis repsend" style="height:50px;margin:12px 0 8px" data-act="galRepSend">Submit</button>` }); };
 ACT.galRepPick = el => { const s = el.closest('.sheet'); s.querySelectorAll('.row .tick').forEach(t => { t.style.visibility = 'hidden'; }); el.querySelector('.tick').style.visibility = 'visible'; s.dataset.picked = 1; const b = s.querySelector('.repsend'); b.classList.remove('dis'); b.classList.add('prom'); };
-ACT.galRepSend = el => { if (el.classList.contains('dis')) return; closeSheet(); toast('Thanks. We\'ll review it.'); };
+ACT.galRepSend = el => { if (el.classList.contains('dis')) return; closeSheet(); toast('Thanks. Our team will review it.'); }; /* PM 22/12 (REQ-31) */
 
 
 /* ---------- Trang riêng của một ngày (PM 20/12, Figma B3-5: 1887:26102 Video – Detail, 1917:399 Image – Detail; Thiện chốt 20/12, REQ-109, REQ-112) ----------

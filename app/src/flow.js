@@ -152,7 +152,7 @@ ACT.reportDone = () => { closeSheet(); toast('Thanks — we’ll review it'); };
 ACT.contact = () => { closeSheet(); setTimeout(() => go('contact', {}), 250); }; /* PM draft 10/12 (REQ-63): one in-app Contact us form (draft.js) */
 
 /* ---------- 03 · Create ---------- */
-const priceOf = st => priceFor(T[st.id], st.dur, st.sound); // PM 10/12 (REQ-17): price by length x sound
+const priceOf = st => priceFor(T[st.id], st.dur); // PM 22/12 (REQ-17): giá chỉ theo độ dài
 function newCreate(id, people) { const t = T[id]; return { id, people, photos: people === 2 ? [null, null] : [null], check: people === 2 ? ['', ''] : [''], sound: true, dur: 'Short', res: 'SD', quality: 'Standard', ratio: isVid(t) ? '9:16' : '4:5' }; }
 const SETUP = {}; // per create session
 function settingsBar(st) {
@@ -161,8 +161,8 @@ function settingsBar(st) {
   return `<button class="press" data-act="openSettings" style="height:52px;border-radius:16px;background:var(--a100);display:flex;align-items:center;padding:0 16px 0 14px;width:100%">${items.map(([i, l], k) => `${k ? '<span style="width:1px;height:20px;background:var(--a200);margin:0 14px"></span>' : ''}<span class="sh" style="display:flex;align-items:center;gap:6px;font-weight:600"><span class="n5" style="font-size:14px">${ic(i)}</span>${l}</span>`).join('')}<span class="n5" style="margin-left:auto;font-size:13px">${ic('chev')}</span></button>`;
 }
 function toolHero(t) {
-  /* PM 20/12 (REQ-36, Figma A12): Enhance có hero trước/sau riêng (nửa trái mờ, nửa phải nét); công cụ khác dùng ảnh của preset đang chọn (t.hero) */
-  const hero = t.enh ? `<img src="${IMG('3e95598550')}" alt="" style="position:absolute;left:-1px;top:-1px;width:404px;height:663px;object-fit:cover"><span class="abs" style="left:0;top:0;width:201px;height:660px;overflow:hidden"><img src="${IMG('3e95598550')}" alt="" style="position:absolute;left:-1px;top:-1px;width:404px;height:663px;object-fit:cover;filter:blur(7px) brightness(.8) saturate(.6)"></span><i class="abs" style="left:200px;top:0;width:2px;height:660px;background:rgba(255,255,255,.36)"></i><span class="abs shs" style="left:16px;top:130px;height:26px;padding:0 12px;border-radius:1000px;background:rgba(255,255,255,.12);display:flex;align-items:center;font-size:13px">Before</span><span class="abs shs" style="left:330px;top:130px;height:26px;padding:0 12px;border-radius:1000px;background:rgba(255,255,255,.12);display:flex;align-items:center;font-size:13px">After</span>` : `<img src="${IMG(t.hero || t.img)}" alt="" style="position:absolute;left:-1px;top:-1px;width:404px;height:663px;object-fit:cover">`;
+  /* PM 22/12 (REQ-36, REQ-152): Enhance đã bỏ, hero là ảnh của preset đang chọn (t.hero) */
+  const hero = `<img src="${IMG(t.hero || t.img)}" alt="" style="position:absolute;left:-1px;top:-1px;width:404px;height:663px;object-fit:cover">`;
   return `<div class="abs" style="left:0;top:0;width:402px;height:660px;overflow:hidden">${hero}
   <div class="abs" style="left:0;top:0;width:100%;height:140px;background:linear-gradient(rgba(0,0,0,.6),transparent)"></div>
   <div class="abs" style="left:0;top:487px;width:100%;height:173px;background:linear-gradient(rgba(10,10,13,0),#0a0a0d)"></div></div>
@@ -192,7 +192,7 @@ function photoCard(st) {
   return `<div style="height:152px;border-radius:24px;background:rgba(255,255,255,.08);padding:0 16px;display:flex;align-items:center;gap:16px;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)">${left}<div style="flex:1;min-width:0">${text}</div>${right}</div>`;
 }
 /* PM 01/12/2026 (anh Thiện): giá coin luôn nằm một chỗ, dòng ngay dưới nút chính (Create, Save trong cài đặt), kể cả Tools; nút không ghi giá */
-const priceLine = (t, price) => `<div class="fn ctr pmprice" style="color:rgba(255,255,255,.5);margin-top:12px;display:flex;align-items:center;justify-content:center;gap:4px"><img src="img/coin.png" style="width:16px;height:16px" alt="">${price} · ${isVid(t) ? (SOUND_PRICED.has(t.id) ? 'Price depends on length and sound.' : 'Price depends on length.') : 'Same price for every setting.'}</div>`;
+const priceLine = (t, price) => `<div class="fn ctr pmprice" style="color:rgba(255,255,255,.5);margin-top:12px;display:flex;align-items:center;justify-content:center;gap:4px"><img src="img/coin.png" style="width:16px;height:16px" alt="">${price} · ${isVid(t) ? 'Price changes with length.' : 'Same price for every setting.'}</div>`;
 SCREENS.create = ({ id = 'neon', people = 1, fresh = true }) => {
   const key = id + people; if (fresh || !SETUP[key]) SETUP[key] = SETUP[key] && !fresh ? SETUP[key] : newCreate(id, people);
   const st = SETUP[key]; const t = T[id]; const price = priceOf(st);
@@ -309,7 +309,7 @@ function refreshSoon() { setTimeout(refreshCreate, 430); }
 ACT.openSettings = () => { const st = curSetup(); go('settings', { key: Object.keys(SETUP).find(k => SETUP[k] === st) }); };
 SCREENS.settings = ({ key }) => {
   const st = SETUP[key]; const t = T[st.id]; const d = (st.draft = st.draft || { sound: st.sound, dur: st.dur, res: st.res, ratio: st.ratio, quality: st.quality });
-  const price = priceFor(t, d.dur, d.sound);
+  const price = priceFor(t, d.dur);
   const seg = (k, opts) => `<div class="seg">${opts.map(o => `<button class="${d[k] === o ? 'on' : ''}" data-act="setOpt" data-k="${k}" data-v="${o}">${o}</button>`).join('')}</div>`;
   const row = (icon, label, ctl) => `<div class="row" style="min-height:56px;padding:0 16px"><span class="icbox n5" style="width:32px;height:32px;font-size:18px">${ic(icon)}</span><span style="flex:1">${label}</span>${ctl}</div>`;
   const rows = t.tool ? [row('ratio', 'Ratio', seg('ratio', ['4:5', '1:1', '9:16'])), row('sparkles', 'Quality', seg('quality', ['Standard', 'HD']))] : isVid(t) ? [row('sound', 'Sound', `<button class="tog ${d.sound ? 'on' : ''}" data-act="setOpt" data-k="sound" data-v="${!d.sound}"></button>`), row('clock', 'Duration', seg('dur', ['Short', 'Long'])), row('film', 'Resolution', seg('res', ['SD', 'HD']))]
@@ -349,7 +349,7 @@ ACT.doCreate = () => {
   S.coins -= price; S.histEmpty = false; go('making', { id: st.id, photo: st.photos[0], price });
 };
 function notEnoughCoins(need) {
-  alertBox({ icon: `<img src="img/coin.png" style="width:56px;height:56px;margin:4px auto 12px" alt="">`, title: `You need ${need} more coins`, msg: 'Get more coins to make this.', h: true, acts: [{ t: 'Cancel' }, { t: 'Get coins', cls: 'def', fn: () => openRefill(true) }] });
+  alertBox({ icon: `<img src="img/coin.png" style="width:56px;height:56px;margin:4px auto 12px" alt="">`, title: `You need ${need} more coins`, msg: 'Get more coins to keep creating.' /* PM 22/12 (REQ-106) */, h: true, acts: [{ t: 'Cancel' }, { t: 'Get coins', cls: 'def', fn: () => openRefill(true) }] });
 }
 
 /* 08 · Making. PM 20/12 (Figma B1-13, Thiện chốt 20/12): dải "Get notified when it’s ready" / "No need to wait on this screen." + nút "Notify me" (trước là "Notify me when ready" + "Turn on") */

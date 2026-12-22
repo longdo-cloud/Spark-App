@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-22 · PM: đợt Figma "Enhance v1.0.0" (pm-docs/figma-sync-20261222-enhance)
+- Tools: gỡ Enhance, còn 6 công cụ đúng tên PRD: Hairstyles, Camera Filters, Beard & Grooming, Backgrounds, Light & Sky, Try-On (REQ-94, REQ-152); tên màn preset đổi theo.
+- Giá video chỉ theo độ dài, bật hay tắt âm thanh cùng giá; dòng giá "Price changes with length." (REQ-17, Thiện chốt 21/12).
+- Report ở Gallery: chữ theo Figma 3164 (Report, Why are you reporting this?, Note (optional), Submit), toast "Thanks. Our team will review it."; giữ 3 lý do và giới hạn ghi chú 200 (REQ-31).
+- Paywall: giữ slide tính năng Smart Enhance (bản 10/12 đã bỏ chữ này), không ghi "fixed to 4K" (REQ-49).
+- Hộp thiếu coin: câu "Get more coins to keep creating." (REQ-106).
+- Checklist PM: thêm C1-C3 (cần chốt) và G1-G13 (đợt 22/12); cập nhật A8, A9, A13, A25, A26, B10b, B12, N9, P2; sửa selector gãy ở A12, A15, L6, N3, B20.
+
 ## 2026-12-20 · PM: Figma nâng cấp (Thiện chốt 20/12) và sửa lệch PRD v1.11
 - Tools: 8 công cụ mở màn preset (REQ-152; chỉ Enhance mở thẳng Create); lưới thu gọn 2 hàng (8 ô) + mũi tên mở rộng / thu lại (Figma A8). Preset Camera Filter, Beard, Background, Relight, Sky, Try-On theo bộ Content đang bật (docs 18/12), ảnh là dữ liệu mẫu. Giá công cụ 15 coin (core.js).
 - Create: gợi ý ảnh theo công cụ/preset (REQ-16), Enhance có hero trước/sau; dòng "Add a photo to continue" dưới nút Create xám ở mọi Create (B1-8).
