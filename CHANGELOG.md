@@ -6,7 +6,8 @@
 - Report ở Gallery: chữ theo Figma 3164 (Report, Why are you reporting this?, Note (optional), Submit), toast "Thanks. Our team will review it."; giữ 3 lý do và giới hạn ghi chú 200 (REQ-31).
 - Paywall: giữ slide tính năng Smart Enhance (bản 10/12 đã bỏ chữ này), không ghi "fixed to 4K" (REQ-49).
 - Hộp thiếu coin: câu "Get more coins to keep creating." (REQ-106).
-- Checklist PM: thêm C1-C3 (cần chốt) và G1-G13 (đợt 22/12); cập nhật A8, A9, A13, A25, A26, B10b, B12, N9, P2; sửa selector gãy ở A12, A15, L6, N3, B20.
+- Offline (REQ-68): thêm màn "No internet connection" toàn màn (Figma 2861:156); hộp khi đang dùng đổi chữ, nút Settings / Try again (2861:518), giữ câu "Nothing was charged.".
+- Checklist PM: thêm C1-C3 (cần chốt) và G1-G14 (đợt 22/12); cập nhật A8, A9, A13, A25, A26, B10b, B12, N9, P2; sửa selector gãy ở A12, A15, A28, A32, L6, N3, B20.
 
 ## 2026-12-20 · PM: Figma nâng cấp (Thiện chốt 20/12) và sửa lệch PRD v1.11
 - Tools: 8 công cụ mở màn preset (REQ-152; chỉ Enhance mở thẳng Create); lưới thu gọn 2 hàng (8 ô) + mũi tên mở rộng / thu lại (Figma A8). Preset Camera Filter, Beard, Background, Relight, Sky, Try-On theo bộ Content đang bật (docs 18/12), ảnh là dữ liệu mẫu. Giá công cụ 15 coin (core.js).

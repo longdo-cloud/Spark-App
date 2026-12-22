@@ -310,6 +310,7 @@ ACT.legalDoc = el => go('legalDoc', { v: el.dataset.v });
 /* ---------- 22 · Loading, error, offline (REQ-67, REQ-68) ---------- */
 const sk = (w, h, r) => '<i style="width:' + w + ';height:' + h + 'px;border-radius:' + (r || 16) + 'px"></i>';
 function stateHtml(kind, shape) {
+  if (shape === 'net') return '<div class="pmstate pmnet abs" style="inset:0;z-index:20;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:0 32px 40px"><img src="img/lg_error.png" style="width:56px;height:56px;margin-bottom:8px" alt=""><div class="t3">No internet connection</div><div class="sh n5">Check your Wi‑Fi or cellular data and try again. Your coins and creations are safe.</div><button class="btn glass prom" style="width:auto;height:48px;padding:0 28px;margin-top:16px" data-act="stateRetry" data-v="home">Try again</button></div>'; /* PM 22/12 (REQ-68): Figma 2861:156, mở app hoặc đổi tab khi chưa tải được gì */
   if (kind === 'skel') {
     const card = '<div style="display:flex;flex-direction:column;gap:8px;flex:none">' + sk('160px', 252, 12) + sk('110px', 14, 7) + '</div>';
     if (shape === 'grid') return '<div class="pmstate pmskel abs" style="inset:0;z-index:20;background:#000;padding:124px 0 0"><div style="display:flex;gap:8px;padding:0 16px">' + sk('64px', 36, 18) + sk('72px', 36, 18) + sk('72px', 36, 18) + sk('96px', 36, 18) + '</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:24px">' + Array(12).fill(sk('100%', 160, 0)).join('') + '</div></div>';
@@ -326,7 +327,8 @@ function offlineBanner() {
   d.innerHTML = '<span style="color:var(--orange);font-size:18px;display:flex">' + ic('warn') + '</span><span style="flex:1">You’re offline. Showing what you loaded earlier.</span><button data-act="offRetry">Try again</button>'; p.appendChild(d);
 }
 ACT.offRetry = () => { const b = document.querySelector('#phone .pmoff button'); if (b) b.textContent = 'Checking…'; setTimeout(() => { document.querySelectorAll('#phone .pmoff').forEach(n => n.remove()); S.offline = false; toast('You’re back online', { icon: '', ms: 2500 }); }, 1100); };
-function offlineBox() { alertBox({ icon: ERR_IMG, title: 'You’re offline', msg: 'Connect to the internet to make this. Nothing was charged.', h: true, acts: [{ t: 'Close' }, { t: 'Try again', cls: 'def', fn: () => ACT.offRetry() }] }); }
+/* PM 22/12 (REQ-68, REQ-67): chữ và nút theo Figma 2861:518, giữ câu chưa bị trừ coin */
+function offlineBox() { alertBox({ icon: ERR_IMG, title: 'No internet connection', msg: 'Check your Wi‑Fi or cellular data, then try again. Nothing was charged.', h: true, acts: [{ t: 'Settings', fn: () => toast('Opening Settings…', { icon: '' }) }, { t: 'Try again', cls: 'def', fn: () => ACT.offRetry() }] }); }
 
 /* ---------- 24 · App language: the text really changes (REQ-143); hero Photo carousel lives in tabs.js ---------- */
 const I18N = {
