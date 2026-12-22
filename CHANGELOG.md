@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-22 · PM: đợt Figma "Enhance v1.0.0" (pm-docs/figma-sync-20261222-enhance)
+- Report: ghi chú tối đa 500 ký tự theo contract (trước 200); mở thẻ Queue thì kết quả giữ đúng ảnh của thẻ, Neon Corridor là video.
 - Công cụ: ô Quality ghi SD / HD thay Standard / HD (REQ-17, Thiện chốt 22/12); danh mục đổ từ DEV nên Figma lệch danh mục không tính lỗi.
 - Tools: gỡ Enhance, còn 6 công cụ đúng tên PRD: Hairstyles, Camera Filters, Beard & Grooming, Backgrounds, Light & Sky, Try-On (REQ-94, REQ-152); tên màn preset đổi theo.
 - Giá video chỉ theo độ dài, bật hay tắt âm thanh cùng giá; dòng giá "Price changes with length." (REQ-17, Thiện chốt 21/12).

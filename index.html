@@ -1283,7 +1283,7 @@ SCREENS.making = ({ id = 'neon', photo = SELFIE, price, img }) => {
       const msgs = ['Dreaming up your scene...', 'Adding final touches...'];
       let k = 0; const tt = el.querySelector('.mk-chipt');
       el._iv = setInterval(() => { k = (k + 1) % 2; tt.textContent = msgs[k]; }, 2600);
-      el._to = setTimeout(() => { clearInterval(el._iv); if (!el.isConnected) return; if ((stack[stack.length - 1] || {}).el === el) replace('result', { id, price }, 'fade'); else toast(`Your ${vid ? 'video' : 'photo'} is ready`, { act: 'View', fn: () => go('result', { id, price }) }); }, 7000);
+      el._to = setTimeout(() => { clearInterval(el._iv); if (!el.isConnected) return; if ((stack[stack.length - 1] || {}).el === el) replace('result', { id, price, img /* PM 22/12 (REQ-107): giữ ảnh của thẻ Queue */ }, 'fade'); else toast(`Your ${vid ? 'video' : 'photo'} is ready`, { act: 'View', fn: () => go('result', { id, price, img }) }); }, 7000);
     }
   };
 };
@@ -1539,7 +1539,7 @@ ACT.uploadDone = () => { closeSheet(); if (!GAL_UPLOADS.length) GAL_UPLOADS = ['
 ACT.qCancel = el => galAlert('Cancel this creation?', 'It hasn\'t started yet. The coins on hold go back to your balance and you are not charged.', 'Cancel creation', 'Keep it', () => { QUEUE.waiting.splice(+el.dataset.i, 1); rerender(); toast('Cancelled · coins returned'); });
 ACT.qRetry = el => { const it = QUEUE.failed.splice(+el.dataset.i, 1)[0]; QUEUE.waiting.push(it); rerender(); };
 /* PM 22/12 (REQ-107): thẻ Queue mở màn đang tạo của đúng template video/ảnh (có dải Notify me), không phải công cụ */
-const Q_TPL = { 'Moonlight Witch Cat': 'neon', 'Neon Corridor': 'lavender' };
+const Q_TPL = { 'Moonlight Witch Cat': 'neon', 'Neon Corridor': 'neon' };
 ACT.qOpen = el => { const it = QUEUE.making[+el.dataset.i]; go('making', { id: (it && Q_TPL[it.name]) || 'neon', img: it && it.img }); };
 ACT.openResult = el => go('result', { id: 'wolf' });
 
@@ -1580,7 +1580,7 @@ ACT.galDel = () => { const a = stack[stack.length - 1].args; const up = a.src ==
 /* PM 10/12 (REQ-31): Report a creation from the ⋯ menu; pick a reason, add a note if you want */
 ACT.galReport = () => { const m = stack[stack.length - 1].el.querySelector('.gmenu'); if (m) m.remove(); const rs = ['Offensive image', 'Distorted face', 'Someone else’s photo used'] /* PM 20/12 (REQ-31, Thiện chốt 17/12): 3 lý do; PM 22/12: chữ và bố cục theo ảnh Figma 3164:1204 (không nhãn Note, ô nhập nhiều dòng) */;
   const s = sheet({ title: 'Report', html: `<div class="shs" style="margin-bottom:12px">Why are you reporting this?</div><div class="grp noic">${rs.map(r => `<button class="row" data-act="galRepPick">${r}<span class="r"><span class="tick" style="width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:12px;color:#000"></span></span></button>`).join('')}</div>
-    <textarea id="repnote" aria-label="Tell us what’s wrong" placeholder="Tell us what’s wrong" maxlength="200" style="display:block;width:100%;height:114px;margin-top:12px;padding:16px;border-radius:16px;background:var(--a100);border:0;outline:0;resize:none;color:#fff;font:inherit"></textarea>
+    <textarea id="repnote" aria-label="Tell us what’s wrong" placeholder="Tell us what’s wrong" maxlength="500" style="display:block;width:100%;height:114px;margin-top:12px;padding:16px;border-radius:16px;background:var(--a100);border:0;outline:0;resize:none;color:#fff;font:inherit"></textarea>
     <button class="btn glass dis repsend" style="height:50px;margin:12px 0 8px" data-act="galRepSend">Submit</button>` }); };
 ACT.galRepPick = el => { const s = el.closest('.sheet'); s.querySelectorAll('.row .tick').forEach(t => { t.style.background = ''; t.innerHTML = ''; }); const tk = el.querySelector('.tick'); tk.style.background = 'var(--lime)'; tk.innerHTML = ic('check'); s.dataset.picked = 1; const b = s.querySelector('.repsend'); b.classList.remove('dis'); b.classList.add('prom'); };
 ACT.galRepSend = el => { if (el.classList.contains('dis')) return; closeSheet(); toast('Thanks. Our team will review it.'); }; /* PM 22/12 (REQ-31) */
