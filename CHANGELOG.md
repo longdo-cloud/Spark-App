@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-22 · PM: đợt Figma "Enhance v1.0.0" (pm-docs/figma-sync-20261222-enhance)
+- Công cụ: ô Quality ghi SD / HD thay Standard / HD (REQ-17, Thiện chốt 22/12); danh mục đổ từ DEV nên Figma lệch danh mục không tính lỗi.
 - Tools: gỡ Enhance, còn 6 công cụ đúng tên PRD: Hairstyles, Camera Filters, Beard & Grooming, Backgrounds, Light & Sky, Try-On (REQ-94, REQ-152); tên màn preset đổi theo.
 - Giá video chỉ theo độ dài, bật hay tắt âm thanh cùng giá; dòng giá "Price changes with length." (REQ-17, Thiện chốt 21/12).
 - Report ở Gallery: chữ theo Figma 3164 (Report, Why are you reporting this?, Submit; không nhãn cho ô ghi chú), toast "Thanks. Our team will review it."; giữ 3 lý do và giới hạn ghi chú 200 (REQ-31).
