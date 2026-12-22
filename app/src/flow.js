@@ -353,8 +353,8 @@ function notEnoughCoins(need) {
 }
 
 /* 08 · Making. PM 20/12 (Figma B1-13, Thiện chốt 20/12): dải "Get notified when it’s ready" / "No need to wait on this screen." + nút "Notify me" (trước là "Notify me when ready" + "Turn on") */
-SCREENS.making = ({ id = 'neon', photo = SELFIE, price }) => {
-  const t = T[id]; const vid = isVid(t); const mimg = t.res || t.img; if (t.tool && photo === SELFIE) photo = 'selfie1';
+SCREENS.making = ({ id = 'neon', photo = SELFIE, price, img }) => {
+  const t = T[id]; const vid = isVid(t); const mimg = img || t.res || t.img; if (t.tool && photo === SELFIE) photo = 'selfie1';
   const sp = [[48, 74, 1], [82, 118, 0], [133, 140, 0], [64, 214, 1], [252, 212, 0], [198, 230, 0], [38, 358, 0], [178, 324, 1], [251, 351, 1], [129, 408, 0], [223, 454, 0], [96, 30, 1]];
   return {
     html: `<div class="abs" style="inset:0;background:#000"><img src="${IMG(mimg)}" alt="" style="position:absolute;inset:-60px;width:calc(100% + 120px);height:calc(100% + 120px);object-fit:cover;filter:blur(60px) brightness(.35)"></div>

@@ -97,13 +97,13 @@ const REG = [
   C('photo', '❄️', 'Snow Day', 'winter', { sea: 1, s: '2027-01-03', end: '2027-01-24', rank: 9, low: 1 }),
 
   C('tools', '✨', 'Trending AI Tools', '', { home: 1, pin: ['wolf', 'hs_fade', 'hs_bob'] }), /* PM 20/12: Hair Color đã bỏ khỏi v1 (Thiện chốt 20/12), bỏ preset hc_* khỏi Trending */
-  C('tools', '💇', 'Hairstyles', 'hairstyle-women hairstyle-men', { home: 1, chips: [['Women', 'hairstyle-women'], ['Men', 'hairstyle-men']] }),
+  C('tools', '💇', 'Hairstyles', 'hairstyle-women hairstyle-men', { home: 1, grp: 'hair', chips: [['Women', 'hairstyle-women'], ['Men', 'hairstyle-men']] }),
   /* PM 20/12: hàng category Hair Colors đã bỏ (Hair Color tắt ở DEV, 0 preset bật) */
-  C('tools', '🎞', 'Camera Filters', 'camera-filter', { home: 1 }),
-  C('tools', '🧔', 'Beard & Grooming', 'beard', { home: 1 }),
-  C('tools', '🏝', 'Backgrounds', 'background', { home: 1 }),
-  C('tools', '🌅', 'Light & Sky', 'relight sky', { home: 1, chips: [['Light', 'relight'], ['Sky', 'sky']] }),
-  C('tools', '🕶', 'Try-On', 'glasses tattoo eye-color', { home: 1, chips: [['Glasses', 'glasses'], ['Tattoo', 'tattoo'], ['Eye Color', 'eye-color']] }),
+  C('tools', '🎞', 'Camera Filters', 'camera-filter', { home: 1, grp: 'filter' }),
+  C('tools', '🧔', 'Beard & Grooming', 'beard', { home: 1, grp: 'beard' }),
+  C('tools', '🏝', 'Backgrounds', 'background', { home: 1, grp: 'background' }),
+  C('tools', '🌅', 'Light & Sky', 'relight sky', { home: 1, grp: 'lightsky', chips: [['Light', 'relight'], ['Sky', 'sky']] }),
+  C('tools', '🕶', 'Try-On', 'glasses tattoo eye-color', { home: 1, grp: 'tryon', chips: [['Glasses', 'glasses'], ['Tattoo', 'tattoo'], ['Eye Color', 'eye-color']] }),
   C('tools', '🪞', 'New Year, New Look', 'newlook', { sea: 1, s: '2027-01-01', end: '2027-01-31', rank: 1 }),
 ];
 Object.values(T).forEach(t => { if (t.tool) t.kind = 'photo'; t.price = priceFor(t); }); /* PM 20/12: item công cụ luôn là Photo (kết quả là ảnh), kể cả mẫu mượn từ video; */ /* PM 20/12: giá công cụ 15 (core.js COIN_PRICE) áp cho cả mẫu thêm ở đây */
@@ -140,13 +140,13 @@ const TOP10V = ['neon', 'rain', 'cosmic', 'granny', 'billionaire'];
 function catRow(c) {
   if (c.top10) return top10(); /* REQ-91: Top 10 mẫu ảnh ở cả hai home */
   const ids = itemsOf(c);
-  return '<section style="display:flex;flex-direction:column;gap:16px"><button class="sech" style="padding:0 16px" data-act="' + (c.tab === 'tools' && c.chips && c.tags[0].startsWith('hair') ? (c.tags[0].startsWith('hairstyle') ? 'hairstyle' : 'hairColor') : 'grid') + '" data-tab="' + c.tab + '" data-v="' + esc(c.e + ' ' + c.n) + '">' + c.e + ' ' + esc(c.n) + ' ' + ic('chev') + '</button>' +
+  return '<section style="display:flex;flex-direction:column;gap:16px"><button class="sech" style="padding:0 16px" data-act="' + (c.grp ? 'toolOpen" data-g="' + c.grp /* PM 22/12 (REQ-95): tên hàng công cụ mở màn preset của nhóm */ : 'grid') + '" data-tab="' + c.tab + '" data-v="' + esc(c.e + ' ' + c.n) + '">' + c.e + ' ' + esc(c.n) + ' ' + ic('chev') + '</button>' +
     (c.chips ? '<div class="hscroll" style="gap:8px;padding:0 16px">' + c.chips.map(([l, t], k) => '<button class="chip ' + ((S['chip_' + c.n] || c.chips[0][1]) === t ? 'on' : '') + '" style="height:32px;font-size:14px" data-act="catChip" data-c="' + esc(c.n) + '" data-v="' + t + '">' + l + '</button>').join('') + '</div>' : '') +
     '<div class="hscroll" style="gap:12px;padding:0 16px">' + (c.chips ? itemsOf(c, S['chip_' + c.n] || c.chips[0][1]) : ids).map(id => card(T[id], 160, 252, T[id].tool ? 'toolCard2' : 'openTpl')).join('') + '</div></section>';
 }
 ACT.grid = el => go('grid', { title: el.dataset.v, tab: el.dataset.tab || S.tab }); /* tên trùng giữa Video và Photo (New Year, Game Day...) mở đúng tab */
 ACT.catChip = el => { S['chip_' + el.dataset.c] = el.dataset.v; rerender(); };
-ACT.toolCard2 = el => { const t = T[el.dataset.v]; T.wolf.name = t.name; setToolCtx(presetGrp(t.name) || (TOOL_GROUPS[t.tool] ? t.tool : 'hair'), t.name); if (!T.wolf.hero) T.wolf.hero = t.img; go('create', { id: 'wolf' }); };
+ACT.toolCard2 = el => { const t = T[el.dataset.v]; T.wolf.name = t.name; setToolCtx(presetGrp(t.name) || (t.tool === 'relight' || t.tool === 'sky' ? 'lightsky' : TOOL_GROUPS[t.tool] ? t.tool : 'hair'), t.name); if (!T.wolf.hero) T.wolf.hero = t.img; go('create', { id: 'wolf' }); };
 /* top 10: bỏ mẫu 2 ảnh (papercut, gate) */
 TOP10.splice(0, TOP10.length, 'candle', 'glow1', 'felt', 'midnight', 'noir');
 /* hero Video: bỏ slide Couple (gate), thay bằng Dance & Motion */
@@ -176,16 +176,11 @@ Object.assign(TOOL_GROUPS, {
   filter: { title: 'Camera Filters', sub: 'Give your photo a film look', presets: ['Noir Film', 'Warm Disposable', 'Pastel Polaroid', 'Y2K Flash', 'VHS', 'Dream Bloom'], thumbs: ['noir', 'candle', 'felt', 'flash', 'film', 'midnight'].map(TG), ba: ['selfie1', TG('noir')] },
   beard: { title: 'Beard & Grooming', /* PM 22/12 (REQ-152) */ sub: 'Try a beard before you grow it', presets: ['Short Boxed Beard', 'Five O’Clock Shadow', 'Van Dyke', 'Ducktail', 'Classic Chevron', 'Clean Shave'], thumbs: ['bd_full', 'bd_stubble', 'bd_goatee', 'billionaire', 'street', 'bd_clean'].map(TG), ba: ['selfie1', TG('bd_full')] },
   background: { title: 'Backgrounds', sub: 'Put yourself anywhere', presets: ['Warm Studio', 'Yacht Life', 'Midnight Tokyo', 'Swiss Escape', 'Red Carpet', 'Crystal Cave'], thumbs: ['bg_studio', 'bg_beach', 'bg_city', 'bg_snow', 'dream', 'space'].map(TG), ba: ['selfie1', TG('bg_beach')] },
-  relight: { title: 'Relight', sub: 'Change the light on your photo', presets: ['Sunlit Halo', 'Neon Duo', 'Softbox Glow', 'Split Light', 'Campfire Glow', 'Window Blinds'], thumbs: ['lt_golden', 'lt_neon', 'candle', 'midnight', 'storm', 'rain'].map(TG), ba: ['selfie1', TG('lt_golden')] },
-  sky: { title: 'Sky', sub: 'Swap the sky behind you', presets: ['Northern Lights', 'Peach Sunset', 'Milky Way', 'Cotton Clouds', 'Harvest Moon', 'Polar Blue'], thumbs: ['sk_aurora', 'sk_sunset', 'cosmic', 'rain', 'moon', 'space'].map(TG), ba: ['selfie1', TG('sk_aurora')] },
-  /* PM 20/12: một công cụ Light & Sky, preset của Relight rồi Sky (theo Content đang bật) */
+  /* PM 22/12 (REQ-152): một công cụ Light & Sky, preset Relight rồi Sky; không còn nhóm relight / sky riêng */
   lightsky: { title: 'Light & Sky', sub: 'Change the light or the sky in your photo', presets: ['Sunlit Halo', 'Neon Duo', 'Softbox Glow', 'Split Light', 'Campfire Glow', 'Window Blinds', 'Northern Lights', 'Peach Sunset', 'Milky Way', 'Cotton Clouds', 'Harvest Moon', 'Polar Blue'], thumbs: ['lt_golden', 'lt_neon', 'candle', 'midnight', 'storm', 'rain', 'sk_aurora', 'sk_sunset', 'cosmic', 'rain', 'moon', 'space'].map(TG), ba: ['selfie1', TG('lt_golden')] },
   tryon: { title: 'Try-On', sub: 'Glasses, tattoos and eye colors', presets: ['Gold Wire', 'Bold Square', 'Wildflower Ink', 'Koi Sleeve', 'Olive Hazel', 'Slate Blue'], thumbs: ['to_glasses', 'pinkhair', 'to_tattoo', 'storm', 'to_eye', 'noir'].map(TG), ba: ['selfie1', TG('to_glasses')] },
 });
-/* PM 20/12 (Figma A8, Thiện chốt 20/12, REQ-94): lưới thu gọn còn 2 hàng (8 ô) + mũi tên mở rộng; mở ra có nút thu lại */
-/* PM 20/12: bỏ ô Hair Color (Thiện chốt 20/12): còn 8 công cụ, lưới thu gọn 8 ô không cần mũi tên mở rộng */
-/* PM 20/12 (bổ sung): Light & Sky là MỘT công cụ (slug light-sky), bỏ Relight và Sky tách riêng. Lưới thu gọn 4 ô (1 hàng) + mũi tên; chính nút đó thu lại */
-/* PM 22/12 (REQ-94, REQ-152): 6 ô theo đúng tên và thứ tự PRD */
+/* PM 22/12 (REQ-94, REQ-152): 6 công cụ theo đúng tên và thứ tự PRD; lưới thu gọn 1 hàng (4 ô) + mũi tên, chính nút đó thu lại */
 const TOOLS_V1 = [['scissors', 'Hairstyles', 'hairstyle'], ['camera', 'Camera Filters', 'toolOpen', 'filter'], ['brush', 'Beard & Grooming', 'toolOpen', 'beard'], ['globe', 'Backgrounds', 'toolOpen', 'background'], ['sun', 'Light & Sky', 'toolOpen', 'lightsky'], ['selfie', 'Try-On', 'toolOpen', 'tryon']];
 S.toolsOpen = !!S.toolsOpen;
 const toolsGrid = () => { const shown = S.toolsOpen ? TOOLS_V1 : TOOLS_V1.slice(0, 4);

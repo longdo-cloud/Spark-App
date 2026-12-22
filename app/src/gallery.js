@@ -126,7 +126,9 @@ ACT.uploadPick = () => {
 ACT.uploadDone = () => { closeSheet(); if (!GAL_UPLOADS.length) GAL_UPLOADS = ['beauty_1', '1b0f2344af', 'beauty_3', '06ccfcec0c', '412b08d966', '6bf99536b9', '84470c5150', 'beauty_2']; setTimeout(() => { S.galleryTab = 'uploads'; rerender(); toast('Photo uploaded'); }, 320); };
 ACT.qCancel = el => galAlert('Cancel this creation?', 'It hasn\'t started yet. The coins on hold go back to your balance and you are not charged.', 'Cancel creation', 'Keep it', () => { QUEUE.waiting.splice(+el.dataset.i, 1); rerender(); toast('Cancelled · coins returned'); });
 ACT.qRetry = el => { const it = QUEUE.failed.splice(+el.dataset.i, 1)[0]; QUEUE.waiting.push(it); rerender(); };
-ACT.qOpen = () => go('making', { id: 'wolf' });
+/* PM 22/12 (REQ-107): thẻ Queue mở màn đang tạo của đúng template video/ảnh (có dải Notify me), không phải công cụ */
+const Q_TPL = { 'Moonlight Witch Cat': 'neon', 'Neon Corridor': 'lavender' };
+ACT.qOpen = el => { const it = QUEUE.making[+el.dataset.i]; go('making', { id: (it && Q_TPL[it.name]) || 'neon', img: it && it.img }); };
 ACT.openResult = el => go('result', { id: 'wolf' });
 
 /* 03b/04b · Viewer (full screen) + 03c/04c · More menu — Figma 1607:89711, 1607:89757, 1612:76472, 1612:76486 */

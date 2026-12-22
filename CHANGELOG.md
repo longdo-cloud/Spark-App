@@ -7,6 +7,7 @@
 - Paywall: giữ slide tính năng Smart Enhance (bản 10/12 đã bỏ chữ này), không ghi "fixed to 4K" (REQ-49).
 - Hộp thiếu coin: câu "Get more coins to keep creating." (REQ-106).
 - Offline (REQ-68): thêm màn "No internet connection" toàn màn (Figma 2861:156); hộp khi đang dùng đổi chữ, nút Settings / Try again (2861:518), giữ câu "Nothing was charged.".
+- Sau review: thẻ Queue mở màn đang tạo của template video/ảnh, có Notify me (REQ-107); bỏ nhóm preset Relight và Sky cũ; tên hàng công cụ mở màn preset (REQ-95); hộp Delete my data nói coin còn và gói vẫn chạy (REQ-62); Rate Us đứng đầu Feedback & about, dòng mã ghi "Support code" (REQ-60, REQ-150); ghi chú A7, B11, B14, B16, C3 cập nhật.
 - Checklist PM: thêm C1-C3 (cần chốt) và G1-G14 (đợt 22/12); cập nhật A8, A9, A13, A25, A26, B10b, B12, N9, P2; sửa selector gãy ở A12, A15, A28, A32, L6, N3, B20.
 
 ## 2026-12-20 · PM: Figma nâng cấp (Thiện chốt 20/12) và sửa lệch PRD v1.11

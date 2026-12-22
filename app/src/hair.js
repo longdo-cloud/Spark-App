@@ -61,7 +61,7 @@ ACT.hairSave = el => { const grp = el.dataset.grp || 'hair', id = presetId(grp, 
   if (on) toast('Saved', { icon: BMI, pos: 'bottom', act: 'Collections', fn: () => saveToCollection(id) }); /* PM 17/12: lưu ở đâu cũng có nút Collections, như feed và lưới */
   else toast('Removed from Saved', { icon: BMO, pos: 'bottom' }); el.innerHTML = ic(on ? 'bookmarkf' : 'bookmark'); };
 /* PM 20/12 (REQ-16, REQ-36, Figma A12): gợi ý ảnh và hero của màn Create theo công cụ/preset; luồng Create dùng chung T.wolf nên ngữ cảnh đặt trên T.wolf */
-const TOOL_HINTS = { hair: 'A clear photo showing your face and hair works best', filter: 'Any clear photo works best', beard: 'A front-facing photo of your face works best', background: 'A clear photo of you works best', relight: 'A photo with a clear subject works best', lightsky: 'A photo with a clear subject works best', sky: 'Outdoor photos with sky work best', tryon: 'A front-facing photo with your eyes visible works best' };
+const TOOL_HINTS = { hair: 'A clear photo showing your face and hair works best', filter: 'Any clear photo works best', beard: 'A front-facing photo of your face works best', background: 'A clear photo of you works best', lightsky: 'A photo with a clear subject works best', tryon: 'A front-facing photo with your eyes visible works best' };
 function setToolCtx(grp, name) {
   const G = TOOL_GROUPS[grp]; let hint = TOOL_HINTS[grp] || TOOL_HINTS.hair;
   if (grp === 'tryon' && /Ink|Koi|Tattoo/.test(name || '')) hint = 'A photo showing your arm or skin area works best';

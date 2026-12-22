@@ -100,7 +100,7 @@ ACT.withdraw = () => alertBox({ title: 'Withdraw consent?', msg: 'You can’t ma
 ACT.agreeAgain = () => { closeSheet(); setTimeout(() => guidelinesSheet(() => { rerender(); toast('Thanks. You can create again.', { icon: '' }); }), 350); };
 
 /* ---------- support code row (REQ-150) ---------- */
-ACT.copySupportId = () => toast((S.signedIn ? 'Spark ID' : 'User ID') + ' copied', { icon: '' });
+ACT.copySupportId = () => toast('ID copied', { icon: '' });
 
 /* ---------- Contact us form (REQ-63) ---------- */
 SCREENS.contact = () => {
