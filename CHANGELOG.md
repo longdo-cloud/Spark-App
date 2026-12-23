@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23 · PM: bookmark collection thêm tab Tool (Thiện chốt 23/12)
+- Màn một collection lọc All / Video / Photo / Tool, Tool đứng cuối (app/src/bookmarks.js). Preset công cụ chỉ ở tab Tool, không còn ở Photo; tab All giữ nhãn Tool trên card.
+- Tab Tool trống: "No tools yet", nút "Browse tools" mở tab Tools.
+
 ## 2026-12-22 · PM: đợt Figma "Enhance v1.0.0" (pm-docs/figma-sync-20261222-enhance)
 - Report: ghi chú tối đa 500 ký tự theo contract (trước 200); mở thẻ Queue thì kết quả giữ đúng ảnh của thẻ, Neon Corridor là video.
 - Công cụ: ô Quality ghi SD / HD thay Standard / HD (REQ-17, Thiện chốt 22/12); danh mục đổ từ DEV nên Figma lệch danh mục không tính lỗi.

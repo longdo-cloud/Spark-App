@@ -1985,10 +1985,11 @@ SCREENS.collection = (args) => {
   const { id } = args; const c = colById(id); if (!c) return { html: '' };
   if (!args._tabInit) { args._tabInit = 1; S.colTab = 'all'; } /* PM 20/12: mỗi lần mở collection bắt đầu ở tab All, kể cả vào từ toast View */
   /* PM 20/12 (Figma B2-21, Thiện chốt 20/12, REQ-115): lọc All / Video / Photo trong collection; preset công cụ tính là Photo (kết quả là ảnh); mỗi tab trống có câu riêng */
-  const tab = S.colTab || 'all'; const isVidItem = i => T[i].kind === 'video' && !T[i].tool;
-  const shown = tab === 'video' ? c.items.filter(isVidItem) : tab === 'photo' ? c.items.filter(i => !isVidItem(i)) : c.items;
-  const tabs = c.items.length ? `<div style="display:flex;gap:8px;padding:0 0 16px">${[['all', 'All'], ['video', 'Video'], ['photo', 'Photo']].map(([k, l]) => `<button class="chip ${tab === k ? 'on' : ''}" style="height:32px;font-size:14px" data-act="colTab" data-v="${k}">${l}</button>`).join('')}</div>` : '';
-  const emptyTab = tab === 'video' ? ['No videos yet', 'video', 'Browse videos', 'browseTpl'] : ['No photos yet', 'photo', 'Browse photos', 'browsePhoto'];
+  /* PM 23/12 (Thiện chốt): thêm tab Tool, cuối cùng; preset công cụ (T[i].tool) chỉ nằm ở tab Tool, không còn ở Photo; tab All vẫn giữ nhãn Tool trên card */
+  const tab = S.colTab || 'all'; const isToolItem = i => !!T[i].tool, isVidItem = i => T[i].kind === 'video' && !T[i].tool;
+  const shown = tab === 'video' ? c.items.filter(isVidItem) : tab === 'photo' ? c.items.filter(i => !isVidItem(i) && !isToolItem(i)) : tab === 'tool' ? c.items.filter(isToolItem) : c.items;
+  const tabs = c.items.length ? `<div style="display:flex;gap:8px;padding:0 0 16px">${[['all', 'All'], ['video', 'Video'], ['photo', 'Photo'], ['tool', 'Tool']].map(([k, l]) => `<button class="chip ${tab === k ? 'on' : ''}" style="height:32px;font-size:14px" data-act="colTab" data-v="${k}">${l}</button>`).join('')}</div>` : '';
+  const emptyTab = tab === 'video' ? ['No videos yet', 'video', 'Browse videos', 'browseTpl'] : tab === 'tool' ? ['No tools yet', 'tool', 'Browse tools', 'browseTools'] : ['No photos yet', 'photo', 'Browse photos', 'browsePhoto'];
   const body = c.items.length && !shown.length ? tabs + `<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:110px 32px 0"><img src="img/635d00c78a.jpg" style="width:160px;height:160px;mix-blend-mode:screen" alt=""><div style="margin-top:16px;font-size:22px;line-height:28px;font-weight:700">${emptyTab[0]}</div><div class="sh n5">Tap ${ic('bookmark')} Save on any ${emptyTab[1]} template to keep it in this collection.</div><button class="btn glass prom" style="width:auto;height:50px;padding:0 20px;margin-top:20px;font-weight:500" data-act="${emptyTab[3]}">${emptyTab[2]}</button></div>`
     : c.items.length ? tabs + `<div class="fns n5" style="padding:0 0 12px">${plural(shown.length)}</div><div style="display:grid;grid-template-columns:179px 179px;gap:12px">${shown.map(i => colCard(T[i], c)).join('')}</div>`
     : `<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:178px 32px 0"><img src="img/635d00c78a.jpg" style="width:160px;height:160px;mix-blend-mode:screen" alt=""><div style="margin-top:16px;font-size:22px;line-height:28px;font-weight:700">No templates yet</div><div class="sh n5">Tap ${ic('bookmark')} Save on any template and choose ${esc(c.name)} to keep it here.</div><button class="btn glass prom" style="width:auto;height:50px;padding:0 20px;margin-top:20px;font-weight:500" data-act="browseTpl">Browse templates</button></div>`;
@@ -2009,6 +2010,7 @@ function colCard(t, c) {
 ACT.colFeed = el => go('feed', { id: el.dataset.v });
 ACT.browseTpl = () => reset('tab_video');
 ACT.browsePhoto = () => { S.tab = 'photo'; reset('tab_photo'); };
+ACT.browseTools = () => { S.tab = 'tools'; reset('tab_tools'); }; /* PM 23/12 */
 ACT.colTab = el => { S.colTab = el.dataset.v; rerender({ instant: true }); };
 ACT.unsave = (el, e) => { e.stopPropagation(); const c = colById(el.dataset.c), id = el.dataset.v; const idx = c.items.indexOf(id); if (idx < 0) return rerender(); c.items.splice(idx, 1); if (c.def) S.bookmarks.delete(id); rerender();
   toast(`Removed from ${c.name}`, { icon: '', act: 'Undo', fn: () => { c.items.splice(idx, 0, id); if (c.def) S.bookmarks.add(id); rerender(); } }); };
