@@ -622,7 +622,8 @@ function toast(text, { act = '', fn = null, icon = 'check', ms = 3200, pos = 'to
   const iconHtml = icon === 'check' ? `<img src="img/lg_check.png" alt="">` : icon === 'bell' ? `<span class="icbox bellring" style="width:20px;height:20px">${ic('bell')}</span>` : icon;
   t.innerHTML = `${iconHtml}<span>${text}</span>${act ? `<button class="act">${act} ${ic('chev')}</button>` : ''}`;
   if (fn) t.querySelector('.act').onclick = () => { t.remove(); fn(); };
-  p.appendChild(t); toastT = setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 350); }, ms);
+  p.appendChild(t); if (pos === 'bottom' && typeof toastAbovePanel === 'function') { const hb = stack.length && stack[stack.length - 1].el.querySelector('[data-act="hairSave"]'); if (hb) toastAbovePanel(hb); } /* PM 23/12: ở màn preset, toast nổi trên panel (Figma S1, S3) */
+  toastT = setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 350); }, ms);
 }
 
 /* ---------- shared chrome ---------- */
@@ -1397,10 +1398,11 @@ SCREENS.hairDetail = ({ grp = 'hair' } = {}) => {
 };
 ACT.hairstyle = () => go('hairDetail');
 ACT.hairPick = el => { if (el.dataset.grp && el.dataset.grp !== 'hair') S['preset_' + el.dataset.grp] = el.dataset.v; else S.hairPreset = el.dataset.v; const sc = stack[stack.length - 1].el.querySelector('.hscroll').scrollLeft; rerender(); stack[stack.length - 1].el.querySelector('.hscroll').scrollLeft = sc; };
+function toastAbovePanel(el) { const p = $phone(), t = p.querySelector('.toast'); if (!t) return; let pan = el; while (pan && pan !== p && pan.offsetHeight < 150) pan = pan.parentElement; if (!pan || pan === p) return; const pr = p.getBoundingClientRect(), k = pr.height / p.offsetHeight; t.style.bottom = ((pr.bottom - pan.getBoundingClientRect().top) / k + 10) + 'px'; }
 ACT.hairSave = el => { const grp = el.dataset.grp || 'hair', id = presetId(grp, curPreset(grp)), on = !S.bookmarks.has(id);
   if (on) S.bookmarks.add(id); else S.bookmarks.delete(id); presetSaved(id, on);
   if (on) toast('Saved', { icon: BMI, pos: 'bottom', act: 'Collections', fn: () => saveToCollection(id) }); /* PM 17/12: lưu ở đâu cũng có nút Collections, như feed và lưới */
-  else toast('Removed from Saved', { icon: BMO, pos: 'bottom' }); el.innerHTML = ic(on ? 'bookmarkf' : 'bookmark'); };
+  else toast('Removed from Saved', { icon: BMO, pos: 'bottom' }); /* PM 23/12: toast nổi trên panel theo Figma S1 (3022:490), xử lý trong toast() */ el.innerHTML = ic(on ? 'bookmarkf' : 'bookmark'); };
 /* PM 20/12 (REQ-16, REQ-36, Figma A12): gợi ý ảnh và hero của màn Create theo công cụ/preset; luồng Create dùng chung T.wolf nên ngữ cảnh đặt trên T.wolf */
 const TOOL_HINTS = { hair: 'A clear photo showing your face and hair works best', filter: 'Any clear photo works best', beard: 'A front-facing photo of your face works best', background: 'A clear photo of you works best', lightsky: 'A photo with a clear subject works best', tryon: 'A front-facing photo with your eyes visible works best' };
 function setToolCtx(grp, name) {

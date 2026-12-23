@@ -161,7 +161,8 @@ function toast(text, { act = '', fn = null, icon = 'check', ms = 3200, pos = 'to
   const iconHtml = icon === 'check' ? `<img src="img/lg_check.png" alt="">` : icon === 'bell' ? `<span class="icbox bellring" style="width:20px;height:20px">${ic('bell')}</span>` : icon;
   t.innerHTML = `${iconHtml}<span>${text}</span>${act ? `<button class="act">${act} ${ic('chev')}</button>` : ''}`;
   if (fn) t.querySelector('.act').onclick = () => { t.remove(); fn(); };
-  p.appendChild(t); toastT = setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 350); }, ms);
+  p.appendChild(t); if (pos === 'bottom' && typeof toastAbovePanel === 'function') { const hb = stack.length && stack[stack.length - 1].el.querySelector('[data-act="hairSave"]'); if (hb) toastAbovePanel(hb); } /* PM 23/12: ở màn preset, toast nổi trên panel (Figma S1, S3) */
+  toastT = setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 350); }, ms);
 }
 
 /* ---------- shared chrome ---------- */
