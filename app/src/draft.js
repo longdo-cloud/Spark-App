@@ -261,7 +261,7 @@ ACT.colTool = el => { /* PM 17/12: mở màn của công cụ với đúng item 
   if (!grp) { T.wolf.name = n; return go('create', { id: 'wolf' }); }
   if (grp === 'hair') S.hairPreset = n; else S['preset_' + grp] = n; go('hairDetail', { grp });
 };
-function presetSaved(id, on) { /* PM 17/12 (REQ-11, REQ-114): the saved item goes into Default collection, shown with a Tool label */
+function presetSaved(id, on) { /* PM 17/12 (REQ-11, REQ-114): the saved item goes into Default collection, (PM 23/12: nhãn Tool Đã bỏ, chỉ có tab Tool trong collection) */
   const d = S.collections.find(c => c.def); if (!d) return; const i = d.items.indexOf(id); if (on && i < 0) d.items.unshift(id); if (!on && i >= 0) d.items.splice(i, 1);
 }
 

@@ -29,7 +29,7 @@ SCREENS.collection = (args) => {
   const { id } = args; const c = colById(id); if (!c) return { html: '' };
   if (!args._tabInit) { args._tabInit = 1; S.colTab = 'all'; } /* PM 20/12: mỗi lần mở collection bắt đầu ở tab All, kể cả vào từ toast View */
   /* PM 20/12 (Figma B2-21, Thiện chốt 20/12, REQ-115): lọc All / Video / Photo trong collection; preset công cụ tính là Photo (kết quả là ảnh); mỗi tab trống có câu riêng */
-  /* PM 23/12 (Thiện chốt): thêm tab Tool, cuối cùng; preset công cụ (T[i].tool) chỉ nằm ở tab Tool, không còn ở Photo; tab All vẫn giữ nhãn Tool trên card */
+  /* PM 23/12 (Thiện chốt): thêm tab Tool, cuối cùng; preset công cụ (T[i].tool) chỉ nằm ở tab Tool, không còn ở Photo; nhãn Tool trên card: Đã bỏ (Thiện sửa 23/12), chỉ còn tab Tool */
   const tab = S.colTab || 'all'; const isToolItem = i => !!T[i].tool, isVidItem = i => T[i].kind === 'video' && !T[i].tool;
   const shown = tab === 'video' ? c.items.filter(isVidItem) : tab === 'photo' ? c.items.filter(i => !isVidItem(i) && !isToolItem(i)) : tab === 'tool' ? c.items.filter(isToolItem) : c.items;
   const tabs = c.items.length ? `<div style="display:flex;gap:8px;padding:0 0 16px">${[['all', 'All'], ['video', 'Video'], ['photo', 'Photo'], ['tool', 'Tool']].map(([k, l]) => `<button class="chip ${tab === k ? 'on' : ''}" style="height:32px;font-size:14px" data-act="colTab" data-v="${k}">${l}</button>`).join('')}</div>` : '';
@@ -45,10 +45,10 @@ SCREENS.collection = (args) => {
 };
 /* PM 2026-11-30 (REQ-73, REQ-74): no coin price on grid cards */
 function colCard(t, c) {
-  /* PM 10/12 (REQ-11, REQ-114): a template that was turned off stays here, dimmed, with "Not available right now"; a saved Tools item (PM 17/12: Pixie Cut, not the whole tool) shows a Tool label and opens its preset screen with that item selected */
+  /* PM 10/12 (REQ-11, REQ-114): a template that was turned off stays here, dimmed, with "Not available right now"; a saved Tools item (PM 17/12: Pixie Cut, not the whole tool) opens its preset screen with that item selected */
   const off = S.offTpl && S.offTpl.has(t.id), tool = !!t.tool;
   return `<div class="mcard press" style="width:179px;height:262px;border-radius:20px" data-act="${off ? 'colOff' : tool ? 'colTool' : 'colFeed'}" data-v="${t.id}"><img src="${IMG(presetImg(t))}" alt="" loading="lazy">${off ? '<span class="abs" style="inset:0;background:rgba(0,0,0,.62)"></span>' : ''}
-  <div class="scrim" style="padding:40px 12px 12px;display:flex;flex-direction:column;gap:2px"><span class="shs">${presetName(t)}</span>${off ? '<span class="fns" style="color:var(--orange)">Not available right now</span>' : tool ? '<span class="fns n5">Tool</span>' : ''}</div>
+  <div class="scrim" style="padding:40px 12px 12px;display:flex;flex-direction:column;gap:2px"><span class="shs">${presetName(t)}</span>${off ? '<span class="fns" style="color:var(--orange)">Not available right now</span>' : ''}</div>
   <button class="abs circ xs glass" style="right:8px;top:8px;color:var(--lime)" data-act="unsave" data-v="${t.id}" data-c="${c.id}" aria-label="Remove">${ic('bookmarkf')}</button></div>`;
 }
 ACT.colFeed = el => go('feed', { id: el.dataset.v });

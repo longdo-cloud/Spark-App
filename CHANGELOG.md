@@ -1,7 +1,7 @@
 # Changelog
 
 ## 2026-12-23 · PM: bookmark collection thêm tab Tool (Thiện chốt 23/12)
-- Màn một collection lọc All / Video / Photo / Tool, Tool đứng cuối (app/src/bookmarks.js). Preset công cụ chỉ ở tab Tool, không còn ở Photo; tab All giữ nhãn Tool trên card.
+- Màn một collection lọc All / Video / Photo / Tool, Tool đứng cuối (app/src/bookmarks.js). Preset công cụ chỉ ở tab Tool, không còn ở Photo. Nhãn Tool trên card: Đã bỏ (Thiện sửa 23/12), ở mọi tab.
 - Tab Tool trống: "No tools yet", nút "Browse tools" mở tab Tools.
 
 ## 2026-12-22 · PM: đợt Figma "Enhance v1.0.0" (pm-docs/figma-sync-20261222-enhance)
