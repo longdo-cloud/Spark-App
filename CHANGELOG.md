@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-24 · PM: lưới công cụ 5 cột ở tab Tools (REQ-94, Thiện chốt 24/12)
+- Thu gọn: 4 công cụ + ô "Expand" ở cột 5; mở rộng: ô đó thành "Collapse", công cụ còn lại xuống hàng dưới. Bỏ nút mũi tên dưới lưới. Từ 5 công cụ trở xuống hiện hết, không có ô (app/src/cats.js).
+- Nhãn công cụ 12px/16px để "Backgrounds" vừa một dòng; "Camera Filters", "Beard & Grooming" xuống hai dòng.
+- Menu flow: "Tools grid · collapsed / expanded" (?flow=tools-grid-collapsed, ?flow=tools-grid-expanded); checklist A13, G1 trỏ lại đúng lưới.
+- Độ dài video: đã ghi Short / Long, không có số giây (REQ-17), không đổi code.
+- Cỡ ô và khoảng cách chưa đối chiếu được với Figma "After · Tab · Tools · Expanded · Compact": plugin đang gắn bản (Copy), không có frame này.
+
 ## 2026-12-23 · PM: bookmark collection thêm tab Tool (Thiện chốt 23/12)
 - Màn một collection lọc All / Video / Photo / Tool, Tool đứng cuối (app/src/bookmarks.js). Preset công cụ chỉ ở tab Tool, không còn ở Photo. Nhãn Tool trên card: Đã bỏ (Thiện sửa 23/12), ở mọi tab.
 - Tab Tool trống: "No tools yet", nút "Browse tools" mở tab Tools.
