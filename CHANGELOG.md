@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-24 · PM: AI Photo có Quality SD/HD như công cụ (REQ-17, Thiện chốt 24/12)
+- Generation settings của template ảnh: Ratio + Quality (SD / HD); thanh thông số màn Create ghi "4:5 · SD". Video giữ Sound / Duration / Resolution (app/src/flow.js).
+- Menu flow: "Photo · Generation settings" (?flow=photo-generation-settings); checklist A9, G6, N9 cập nhật.
+- Giá theo SD/HD chưa chốt: giá ảnh không đổi.
+
 ## 2026-12-24 · PM: lưới công cụ 5 cột ở tab Tools (REQ-94, Thiện chốt 24/12)
 - Thu gọn: 4 công cụ + ô "Expand" ở cột 5; mở rộng: ô đó thành "Collapse", công cụ còn lại xuống hàng dưới. Bỏ nút mũi tên dưới lưới. Từ 5 công cụ trở xuống hiện hết, không có ô (app/src/cats.js).
 - Nhãn công cụ 12px/16px để "Backgrounds" vừa một dòng; "Camera Filters", "Beard & Grooming" xuống hai dòng.
