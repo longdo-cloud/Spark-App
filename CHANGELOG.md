@@ -5,6 +5,7 @@
 - Dòng giá "Price changes with your settings."; công cụ không có lựa chọn đổi giá (Camera Filters) ghi "Same price for every setting.".
 - Try again giữ lựa chọn của lượt trước, ghi và trừ giá hiện hành; "refunded" ghi số đã giữ.
 - Số mẫu: video Short 200 (HD +110), Long 400 (HD +220); ảnh 30 (HD +70); công cụ 15 (HD +10; Light & Sky, Try-On +5; Camera Filters +0). Long và công cụ là số prototype tự đặt.
+- Sau review: phụ phí HD đi theo đúng công cụ đang mở (mọi công cụ dùng chung Create); Try again giữ ảnh đã chọn; DR17c đổi đúng giá công cụ; Coin history mẫu Color Change -15.
 - Coin history mẫu: video -200. Menu flow: "Video · Generation settings", "Tool · Generation settings", "Camera Filter · same price"; checklist A8, A9, G4, N9, P2 cập nhật.
 
 ## 2026-12-24 · PM: AI Photo có Quality SD/HD như công cụ (REQ-17, Thiện chốt 24/12)
