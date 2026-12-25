@@ -119,8 +119,8 @@ ACT.doSignIn = () => { closeSheet(); S.signedIn = true; const n = stack.filter(x
 
 /* Coin history (03 / 03a) */
 /* PM 10/12 (REQ-57): sample lines; renew lines only for people with a plan; a guest sees the lines of this device (gift, spend, packs) */
-const HIST = [['TODAY', [['Neon Corridor', 'Video', '11:42 AM', -100, '3188779628'], ['Coin pack · 750 coins', 'Purchase', '8:05 PM', 750, 'cart'], ['Bonus · Coin pack', 'Bonus', '8:05 PM', 50, 'gift'], ['Plan coins expired · Weekly', 'Expired', '12:00 AM', -310, 'clock', 'pro'], ['Renew · Weekly plan', 'Renew', '8:05 PM', 1000, 'retry', 'pro'], ['Lavender Birthday', 'Image', '10:15 AM', -30, '0e4cddc53b'], ['Color Change', 'Photo', '9:03 AM', -30, '8495a865f8']]],
-['NOV 24, 2026', [['Neon Corridor', 'Video', '11:42 AM', -100, '3188779628'], ['Refund · Failed render', 'Photo', '8:05 PM', 30, 'refund']]],
+const HIST = [['TODAY', [['Neon Corridor', 'Video', '11:42 AM', -200, '3188779628'], ['Coin pack · 750 coins', 'Purchase', '8:05 PM', 750, 'cart'], ['Bonus · Coin pack', 'Bonus', '8:05 PM', 50, 'gift'], ['Plan coins expired · Weekly', 'Expired', '12:00 AM', -310, 'clock', 'pro'], ['Renew · Weekly plan', 'Renew', '8:05 PM', 1000, 'retry', 'pro'], ['Lavender Birthday', 'Image', '10:15 AM', -30, '0e4cddc53b'], ['Color Change', 'Photo', '9:03 AM', -30, '8495a865f8']]],
+['NOV 24, 2026', [['Neon Corridor', 'Video', '11:42 AM', -200, '3188779628'], ['Refund · Failed render', 'Photo', '8:05 PM', 30, 'refund']]],
 ['NOV 16, 2026', [['Support credit', 'Adjustment', '2:10 PM', 30, 'sparkles'], ['Welcome gift', 'Gift', '9:41 AM', 60, 'gift']]]]; /* PM 10/12 (REQ-57): Expired (plan only), Bonus, Gift, Adjustment lines */
 SCREENS.coinHistory = ({ filter = 'All' } = {}) => {
   const empty = S.histEmpty && !S.pro && !S.spent; /* PM 10/12 (REQ-57): a guest sees the history of this device; only a device with no activity yet is empty */

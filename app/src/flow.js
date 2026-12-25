@@ -152,7 +152,8 @@ ACT.reportDone = () => { closeSheet(); toast('Thanks — we’ll review it'); };
 ACT.contact = () => { closeSheet(); setTimeout(() => go('contact', {}), 250); }; /* PM draft 10/12 (REQ-63): one in-app Contact us form (draft.js) */
 
 /* ---------- 03 · Create ---------- */
-const priceOf = st => priceFor(T[st.id], st.dur); // PM 22/12 (REQ-17): giá chỉ theo độ dài
+const priceOf = st => priceFor(T[st.id], st); // PM 25/12 (REQ-17): giá theo lựa chọn (core.js)
+const pickSel = st => ({ dur: st.dur, sound: st.sound, res: st.res, ratio: st.ratio, quality: st.quality }); // PM 25/12 (REQ-30): Try again giữ lựa chọn
 function newCreate(id, people) { const t = T[id]; return { id, people, photos: people === 2 ? [null, null] : [null], check: people === 2 ? ['', ''] : [''], sound: true, dur: 'Short', res: 'SD', quality: 'SD' /* PM 22/12 (REQ-17): nhãn SD, không ghi Standard */, ratio: isVid(t) ? '9:16' : '4:5' }; }
 const SETUP = {}; // per create session
 function settingsBar(st) {
@@ -192,7 +193,7 @@ function photoCard(st) {
   return `<div style="height:152px;border-radius:24px;background:rgba(255,255,255,.08);padding:0 16px;display:flex;align-items:center;gap:16px;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)">${left}<div style="flex:1;min-width:0">${text}</div>${right}</div>`;
 }
 /* PM 01/12/2026 (anh Thiện): giá coin luôn nằm một chỗ, dòng ngay dưới nút chính (Create, Save trong cài đặt), kể cả Tools; nút không ghi giá */
-const priceLine = (t, price) => `<div class="fn ctr pmprice" style="color:rgba(255,255,255,.5);margin-top:12px;display:flex;align-items:center;justify-content:center;gap:4px"><img src="img/coin.png" style="width:16px;height:16px" alt="">${price} · ${isVid(t) ? 'Price changes with length.' : 'Same price for every setting.'}</div>`;
+const priceLine = (t, price) => `<div class="fn ctr pmprice" style="color:rgba(255,255,255,.5);margin-top:12px;display:flex;align-items:center;justify-content:center;gap:4px"><img src="img/coin.png" style="width:16px;height:16px" alt="">${price} · ${isVid(t) || hdFee(t) > 0 /* PM 25/12 (REQ-17) */ ? 'Price changes with your settings.' : 'Same price for every setting.'}</div>`;
 SCREENS.create = ({ id = 'neon', people = 1, fresh = true }) => {
   const key = id + people; if (fresh || !SETUP[key]) SETUP[key] = SETUP[key] && !fresh ? SETUP[key] : newCreate(id, people);
   const st = SETUP[key]; const t = T[id]; const price = priceOf(st);
@@ -309,7 +310,7 @@ function refreshSoon() { setTimeout(refreshCreate, 430); }
 ACT.openSettings = () => { const st = curSetup(); go('settings', { key: Object.keys(SETUP).find(k => SETUP[k] === st) }); };
 SCREENS.settings = ({ key }) => {
   const st = SETUP[key]; const t = T[st.id]; const d = (st.draft = st.draft || { sound: st.sound, dur: st.dur, res: st.res, ratio: st.ratio, quality: st.quality });
-  const price = priceFor(t, d.dur);
+  const price = priceFor(t, d); // PM 25/12 (REQ-17): tính lại theo lựa chọn đang đổi
   const seg = (k, opts) => `<div class="seg">${opts.map(o => `<button class="${d[k] === o ? 'on' : ''}" data-act="setOpt" data-k="${k}" data-v="${o}">${o}</button>`).join('')}</div>`;
   const row = (icon, label, ctl) => `<div class="row" style="min-height:56px;padding:0 16px"><span class="icbox n5" style="width:32px;height:32px;font-size:18px">${ic(icon)}</span><span style="flex:1">${label}</span>${ctl}</div>`;
   const rows = !t.tool && isVid(t) ? [row('sound', 'Sound', `<button class="tog ${d.sound ? 'on' : ''}" data-act="setOpt" data-k="sound" data-v="${!d.sound}"></button>`), row('clock', 'Duration', seg('dur', ['Short', 'Long'])), row('film', 'Resolution', seg('res', ['SD', 'HD']))]
@@ -346,14 +347,14 @@ function discardDialog(onDiscard) {
 ACT.doCreate = () => {
   const st = curSetup(); const price = priceOf(st);
   if (S.coins < price) { notEnoughCoins(price - S.coins); return; }
-  S.coins -= price; S.histEmpty = false; go('making', { id: st.id, photo: st.photos[0], price });
+  S.coins -= price; S.histEmpty = false; go('making', { id: st.id, photo: st.photos[0], price, sel: pickSel(st) /* PM 25/12 (REQ-30) */ });
 };
 function notEnoughCoins(need) {
   alertBox({ icon: `<img src="img/coin.png" style="width:56px;height:56px;margin:4px auto 12px" alt="">`, title: `You need ${need} more coins`, msg: 'Get more coins to keep creating.' /* PM 22/12 (REQ-106) */, h: true, acts: [{ t: 'Cancel' }, { t: 'Get coins', cls: 'def', fn: () => openRefill(true) }] });
 }
 
 /* 08 · Making. PM 20/12 (Figma B1-13, Thiện chốt 20/12): dải "Get notified when it’s ready" / "No need to wait on this screen." + nút "Notify me" (trước là "Notify me when ready" + "Turn on") */
-SCREENS.making = ({ id = 'neon', photo = SELFIE, price, img }) => {
+SCREENS.making = ({ id = 'neon', photo = SELFIE, price, img, sel }) => {
   const t = T[id]; const vid = isVid(t); const mimg = img || t.res || t.img; if (t.tool && photo === SELFIE) photo = 'selfie1';
   const sp = [[48, 74, 1], [82, 118, 0], [133, 140, 0], [64, 214, 1], [252, 212, 0], [198, 230, 0], [38, 358, 0], [178, 324, 1], [251, 351, 1], [129, 408, 0], [223, 454, 0], [96, 30, 1]];
   return {
@@ -377,7 +378,7 @@ SCREENS.making = ({ id = 'neon', photo = SELFIE, price, img }) => {
       const msgs = ['Dreaming up your scene...', 'Adding final touches...'];
       let k = 0; const tt = el.querySelector('.mk-chipt');
       el._iv = setInterval(() => { k = (k + 1) % 2; tt.textContent = msgs[k]; }, 2600);
-      el._to = setTimeout(() => { clearInterval(el._iv); if (!el.isConnected) return; if ((stack[stack.length - 1] || {}).el === el) replace('result', { id, price, img /* PM 22/12 (REQ-107): giữ ảnh của thẻ Queue */ }, 'fade'); else toast(`Your ${vid ? 'video' : 'photo'} is ready`, { act: 'View', fn: () => go('result', { id, price, img }) }); }, 7000);
+      el._to = setTimeout(() => { clearInterval(el._iv); if (!el.isConnected) return; if ((stack[stack.length - 1] || {}).el === el) replace('result', { id, price, sel, img /* PM 22/12 (REQ-107): giữ ảnh của thẻ Queue */ }, 'fade'); else toast(`Your ${vid ? 'video' : 'photo'} is ready`, { act: 'View', fn: () => go('result', { id, price, sel, img }) }); }, 7000);
     }
   };
 };
@@ -387,10 +388,10 @@ ACT.keepBrowsing = () => { const vid = stack[stack.length - 1].args && T[stack[s
 ACT.goQueue = () => { S.galleryTab = 'queue'; reset('tab_gallery'); };
 
 /* 09 · Result */
-/* PM 10/12 (REQ-30): Try again costs what the last run cost (same template, same settings), so the price on the button equals the price charged */
-SCREENS.result = ({ id = 'neon', img, failed = false, kind, price: paid }) => {
-  const t = T[id] || T.neon; const vid = kind ? kind === 'video' : isVid(t); const price = paid || priceFor(t); const src = img || t.res || t.img;
-  if (t.tool) return toolResult(t, src, failed, price);
+/* PM 25/12 (REQ-30): Try again giữ lựa chọn của lượt trước (sel), ghi và trừ giá hiện hành; "refunded" ghi số đã giữ của lượt đó (paid) */
+SCREENS.result = ({ id = 'neon', img, failed = false, kind, price: paid, sel }) => {
+  const t = T[id] || T.neon; const vid = kind ? kind === 'video' : isVid(t); const price = priceFor(t, sel); const held = paid || price; const src = img || t.res || t.img;
+  if (t.tool) return toolResult(t, src, failed, price, held);
   const w = vid ? (failed ? 304 : 266) : 320, h = vid ? (failed ? 540 : 472) : 400;
   const actsTop = 720; const y = vid ? (failed ? 144 : 132) : (failed ? 216 : 168);
   const soc = [['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['facebook', 'Facebook'], ['whatsapp', 'WhatsApp'], ['more', 'Other']];
@@ -399,7 +400,7 @@ SCREENS.result = ({ id = 'neon', img, failed = false, kind, price: paid }) => {
     ? `<div class="abs" style="left:${(402 - w) / 2}px;top:${y}px;width:${w}px;height:${h}px;border-radius:24px;overflow:hidden"><img src="${IMG(src)}" style="position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(32px)" alt=""><div class="abs" style="inset:0;background:rgba(0,0,0,.55)"></div>
        <div class="abs" style="left:24px;right:24px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center"><img src="img/lg_error.png" style="width:64px;height:64px" alt="">
        <div><div class="t3">Couldn't make your ${vid ? 'video' : 'photo'}</div><div class="sh" style="color:rgba(255,255,255,.7);margin-top:8px">Something went wrong on our side. Please try again.</div></div>
-       <span class="pill" style="background:var(--yellow20);color:var(--yellow);height:28px;padding:0 12px">${ic('shield')} ${price} <img src="img/coin.png" style="width:16px;height:16px" alt=""> refunded</span></div></div>`
+       <span class="pill" style="background:var(--yellow20);color:var(--yellow);height:28px;padding:0 12px">${ic('shield')} ${held} <img src="img/coin.png" style="width:16px;height:16px" alt=""> refunded</span></div></div>`
     : `<button class="abs" style="left:${(402 - w) / 2}px;top:${y}px;width:${w}px;height:${h}px;border-radius:24px;overflow:hidden" data-act="${vid ? 'playToggle' : ''}">${t.v && vid ? `<video src="v/${t.v}.mp4" poster="${IMG(src)}" playsinline loop style="width:100%;height:100%;object-fit:cover"></video>` : `<img src="${IMG(src)}" style="width:100%;height:100%;object-fit:cover" alt="">`}
        ${vid ? `<span class="abs playbtn glass dark circ" style="width:64px;height:64px;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px">${ic('play')}</span>` : ''}</button>`;
   return {
@@ -411,14 +412,14 @@ SCREENS.result = ({ id = 'neon', img, failed = false, kind, price: paid }) => {
   };
 };
 /* Tools / 09 · Photo result (+ Failed) — Figma 1030:47252, 1390:149779 */
-function toolResult(t, src, failed, price) {
+function toolResult(t, src, failed, price, held) {
   const soc = [['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['facebook', 'Facebook'], ['whatsapp', 'WhatsApp'], ['more', 'Other']];
   return {
     html: `<div class="tb">${closeBtn('resultBack')}<div class="ttl" style="font-size:20px;font-weight:600">${t.name}</div></div>
     <div class="abs" style="left:77px;top:144px;width:248px;height:440px;border-radius:17.5px;overflow:hidden"><img src="${IMG(src)}" style="width:100%;height:100%;object-fit:cover${failed ? ';filter:blur(24px);transform:scale(1.15)' : ''}" alt="">${failed ? `<div class="abs" style="inset:0;background:rgba(0,0,0,.55)"></div>
       <div class="abs" style="left:-12px;right:-12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:0 12px"><img src="img/lg_error.png" style="width:56px;height:56px" alt="">
       <div><div class="t3">Couldn't make your photo</div><div class="fn" style="color:rgba(255,255,255,.7);margin-top:6px">Something went wrong on our side. Please try again.</div></div>
-      <span class="pill" style="background:var(--yellow20);color:var(--yellow);height:28px;padding:0 12px">${ic('shield')} ${price} <img src="img/coin.png" style="width:16px;height:16px" alt=""> refunded</span></div>` : ''}</div>
+      <span class="pill" style="background:var(--yellow20);color:var(--yellow);height:28px;padding:0 12px">${ic('shield')} ${held} <img src="img/coin.png" style="width:16px;height:16px" alt=""> refunded</span></div>` : ''}</div>
     ${failed ? '' : `<div class="abs" style="left:16px;right:16px;top:628px;display:flex;justify-content:center;gap:4px">${soc.map(([k, l]) => `<button class="press" data-act="shareTo" style="width:70px;display:flex;flex-direction:column;align-items:center;gap:4px"><img src="img/soc_${k}.png" style="width:48px;height:48px" alt=""><span class="c1" style="font-weight:700">${l}</span></button>`).join('')}</div>`}
     <div class="abs" style="left:16px;right:16px;top:720px;display:flex;flex-direction:column;gap:12px">
       ${failed ? `<button class="btn glass prom" data-act="tryAgain" data-v="${t.id}" data-price="${price}" style="height:54px;font-weight:600">Try again · ${COIN} ${price}</button><button class="btn glass" style="height:54px;font-weight:600" data-act="anotherPhoto" data-v="${t.id}">Use another photo</button>`
@@ -429,6 +430,6 @@ ACT.resultBack = () => { const prev = stack[stack.length - 2]; if (prev && (prev
 /* PM 10/12 (REQ-29): Share after Save sends the creation itself, not the template link (that sheet, with Copy link and Report, stays in the feed) */
 function shareWorkSheet() { const soc = [['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['facebook', 'Facebook'], ['whatsapp', 'WhatsApp'], ['more', 'Other']]; sheet({ title: 'Share', html: `<div style="display:flex;gap:2px;padding-bottom:16px;justify-content:center">${soc.map(([k, l]) => `<button class="press" data-act="shareTo" style="width:70px;display:flex;flex-direction:column;align-items:center;gap:4px"><img src="img/soc_${k}.png" style="width:48px;height:48px" alt=""><span class="c1" style="font-weight:700">${l}</span></button>`).join('')}</div>` }); }
 ACT.saveAlbum = () => toast('Saved to Album', { act: 'Share', fn: shareWorkSheet });
-ACT.tryAgain = el => { const id = el.dataset.v; const price = +el.dataset.price || priceFor(T[id]); if (S.coins < price) { notEnoughCoins(price - S.coins); return; } S.coins -= price; S.histEmpty = false; replace('making', { id, price }, 'fade'); };
+ACT.tryAgain = el => { const id = el.dataset.v; const sel = (stack[stack.length - 1].args || {}).sel; const price = +el.dataset.price || priceFor(T[id], sel); if (S.coins < price) { notEnoughCoins(price - S.coins); return; } S.coins -= price; S.histEmpty = false; replace('making', { id, price, sel }, 'fade'); };
 ACT.anotherPhoto = el => { const id = el.dataset.v; reset(T[id].tool ? 'tab_tools' : isVid(T[id]) ? 'tab_video' : 'tab_photo'); go('create', { id }, 'none'); };
 ACT.playToggle = el => { const v = el.querySelector('video'), b = el.querySelector('.playbtn'); if (!v) { b.style.opacity = b.style.opacity === '0' ? 1 : 0; return; } if (v.paused) { v.play(); b.style.opacity = 0; } else { v.pause(); b.style.opacity = 1; } };

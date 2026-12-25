@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-25 · PM: giá coin theo lựa chọn (REQ-17, REQ-9, REQ-30; docs 4.56)
+- Giá dưới Create và Save = giá gốc (SD; video mỗi độ dài một số) + phụ phí HD (video mỗi độ dài một số) + phụ phí Sound (0), tính lại ngay khi đổi lựa chọn (app/src/core.js, flow.js). Mặc định SD.
+- Dòng giá "Price changes with your settings."; công cụ không có lựa chọn đổi giá (Camera Filters) ghi "Same price for every setting.".
+- Try again giữ lựa chọn của lượt trước, ghi và trừ giá hiện hành; "refunded" ghi số đã giữ.
+- Số mẫu: video Short 200 (HD +110), Long 400 (HD +220); ảnh 30 (HD +70); công cụ 15 (HD +10; Light & Sky, Try-On +5; Camera Filters +0). Long và công cụ là số prototype tự đặt.
+- Coin history mẫu: video -200. Menu flow: "Video · Generation settings", "Tool · Generation settings", "Camera Filter · same price"; checklist A8, A9, G4, N9, P2 cập nhật.
+
 ## 2026-12-24 · PM: AI Photo có Quality SD/HD như công cụ (REQ-17, Thiện chốt 24/12)
 - Generation settings của template ảnh: Ratio + Quality (SD / HD); thanh thông số màn Create ghi "4:5 · SD". Video giữ Sound / Duration / Resolution (app/src/flow.js).
 - Menu flow: "Photo · Generation settings" (?flow=photo-generation-settings); checklist A9, G6, N9 cập nhật.

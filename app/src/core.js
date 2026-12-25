@@ -53,13 +53,17 @@ const T = { // templates (video + photo)
   flash: { id: 'flash', name: '2000s Flashback', kind: 'photo', img: 'y2k_2', price: 100, cat: '2000s Vibe' },
   film: { id: 'film', name: 'Film Dream', kind: 'photo', img: 'y2k_3', price: 100, cat: '2000s Vibe' },
 };
-/* PM 22/12 (REQ-17, Thiện chốt 21/12): giá chỉ đổi theo độ dài video, bật hay tắt âm thanh cùng một giá.
-   Số mẫu: Ảnh 30, công cụ 15, video Short 100, Long 200; Dashboard đặt giá thật theo từng template. */
-const COIN_PRICE = { photo: 30, tool: 15, short: 100, long: 200 }; /* PM 20/12 (Change Log PRD v1.6): giá công cụ 15 coin */
+/* PM 25/12 (REQ-17, Thiện chốt 24-25/12): giá đi theo lựa chọn = giá gốc (SD, tắt Sound; video mỗi độ dài một số) + phụ phí HD (video mỗi độ dài một số) + phụ phí Sound (tạm 0).
+   Tất cả là số mẫu; Dashboard đặt giá thật theo từng template. Khoá phẳng để DR17c (draft.js) đổi giá và p23reset trả lại được. */
+const COIN_PRICE = { photo: 30, hdPhoto: 70, tool: 15, short: 200, hdShort: 110, long: 400, hdLong: 220, sound: 0 };
+const TOOL_HD = { filter: 0, relight: 5, sky: 5, lightsky: 5, tryon: 5 }; // công cụ khác: 10; filter 0 = không có lựa chọn đổi giá
 const NEW_GIFT = 60, LOW_COINS = 100;
-function priceFor(t, dur = 'Short') {
-  if (t.kind !== 'video') return t.tool ? COIN_PRICE.tool : COIN_PRICE.photo;
-  return dur === 'Long' ? COIN_PRICE.long : COIN_PRICE.short;
+function hdFee(t, dur) { if (t.tool) return TOOL_HD[t.tool] ?? 10; if (t.kind !== 'video') return COIN_PRICE.hdPhoto; return dur === 'Long' ? COIN_PRICE.hdLong : COIN_PRICE.hdShort; }
+/* sel = { dur, sound, res (video), quality (ảnh, công cụ) }; bỏ trống thì SD, Short. Tỉ lệ không đổi giá. */
+function priceFor(t, sel = {}) {
+  const vid = t.kind === 'video';
+  const base = vid ? (sel.dur === 'Long' ? COIN_PRICE.long : COIN_PRICE.short) : t.tool ? COIN_PRICE.tool : COIN_PRICE.photo;
+  return base + ((vid ? sel.res : sel.quality) === 'HD' ? hdFee(t, sel.dur) : 0) + (vid && sel.sound ? COIN_PRICE.sound : 0);
 }
 Object.values(T).forEach(t => { t.price = priceFor(t); });
 /* PM 10/12/2026 (PRD REQ-49, REQ-51; PM chốt 10/12): hai gói và ba coin pack */
