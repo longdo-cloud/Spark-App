@@ -58,7 +58,7 @@ const T = { // templates (video + photo)
 const COIN_PRICE = { photo: 30, hdPhoto: 70, tool: 15, short: 200, hdShort: 110, long: 400, hdLong: 220, sound: 0 };
 const TOOL_HD = { filter: 0, relight: 5, sky: 5, lightsky: 5, tryon: 5 }; // công cụ khác: 10; filter 0 = không có lựa chọn đổi giá
 const NEW_GIFT = 60, LOW_COINS = 100;
-function hdFee(t, dur) { if (t.tool) return TOOL_HD[t.tool] ?? 10; if (t.kind !== 'video') return COIN_PRICE.hdPhoto; return dur === 'Long' ? COIN_PRICE.hdLong : COIN_PRICE.hdShort; }
+function hdFee(t, dur) { if (t.tool) return TOOL_HD[t.priceTool || t.tool] ?? 10; if (t.kind !== 'video') return COIN_PRICE.hdPhoto; return dur === 'Long' ? COIN_PRICE.hdLong : COIN_PRICE.hdShort; }
 /* sel = { dur, sound, res (video), quality (ảnh, công cụ) }; bỏ trống thì SD, Short. Tỉ lệ không đổi giá. */
 function priceFor(t, sel = {}) {
   const vid = t.kind === 'video';

@@ -66,6 +66,6 @@ const TOOL_HINTS = { hair: 'A clear photo showing your face and hair works best'
 function setToolCtx(grp, name) {
   const G = TOOL_GROUPS[grp]; let hint = TOOL_HINTS[grp] || TOOL_HINTS.hair;
   if (grp === 'tryon' && /Ink|Koi|Tattoo/.test(name || '')) hint = 'A photo showing your arm or skin area works best';
-  T.wolf.hint = hint;  const k = G && name ? G.presets.indexOf(name) : -1; T.wolf.hero = G && G.thumbs && k >= 0 ? G.thumbs[k] : null;
+  T.wolf.hint = hint; T.wolf.priceTool = grp; /* PM 25/12 (REQ-40): mọi công cụ dùng chung T.wolf, giá theo công cụ đang mở */ const k = G && name ? G.presets.indexOf(name) : -1; T.wolf.hero = G && G.thumbs && k >= 0 ? G.thumbs[k] : null;
 }
 ACT.hairUse = el => { const grp = el.dataset.grp || 'hair'; T.wolf.name = grp === 'hair' ? S.hairPreset : (S['preset_' + grp] || TOOL_GROUPS[grp].presets[0]); setToolCtx(grp, T.wolf.name); go('create', { id: 'wolf' }); };

@@ -153,7 +153,7 @@ ACT.contact = () => { closeSheet(); setTimeout(() => go('contact', {}), 250); };
 
 /* ---------- 03 · Create ---------- */
 const priceOf = st => priceFor(T[st.id], st); // PM 25/12 (REQ-17): giá theo lựa chọn (core.js)
-const pickSel = st => ({ dur: st.dur, sound: st.sound, res: st.res, ratio: st.ratio, quality: st.quality }); // PM 25/12 (REQ-30): Try again giữ lựa chọn
+const pickSel = st => ({ photo: st.photos[0], dur: st.dur, sound: st.sound, res: st.res, ratio: st.ratio, quality: st.quality }); // PM 25/12 (REQ-30): Try again giữ lựa chọn
 function newCreate(id, people) { const t = T[id]; return { id, people, photos: people === 2 ? [null, null] : [null], check: people === 2 ? ['', ''] : [''], sound: true, dur: 'Short', res: 'SD', quality: 'SD' /* PM 22/12 (REQ-17): nhãn SD, không ghi Standard */, ratio: isVid(t) ? '9:16' : '4:5' }; }
 const SETUP = {}; // per create session
 function settingsBar(st) {
@@ -430,6 +430,6 @@ ACT.resultBack = () => { const prev = stack[stack.length - 2]; if (prev && (prev
 /* PM 10/12 (REQ-29): Share after Save sends the creation itself, not the template link (that sheet, with Copy link and Report, stays in the feed) */
 function shareWorkSheet() { const soc = [['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['facebook', 'Facebook'], ['whatsapp', 'WhatsApp'], ['more', 'Other']]; sheet({ title: 'Share', html: `<div style="display:flex;gap:2px;padding-bottom:16px;justify-content:center">${soc.map(([k, l]) => `<button class="press" data-act="shareTo" style="width:70px;display:flex;flex-direction:column;align-items:center;gap:4px"><img src="img/soc_${k}.png" style="width:48px;height:48px" alt=""><span class="c1" style="font-weight:700">${l}</span></button>`).join('')}</div>` }); }
 ACT.saveAlbum = () => toast('Saved to Album', { act: 'Share', fn: shareWorkSheet });
-ACT.tryAgain = el => { const id = el.dataset.v; const sel = (stack[stack.length - 1].args || {}).sel; const price = +el.dataset.price || priceFor(T[id], sel); if (S.coins < price) { notEnoughCoins(price - S.coins); return; } S.coins -= price; S.histEmpty = false; replace('making', { id, price, sel }, 'fade'); };
+ACT.tryAgain = el => { const id = el.dataset.v; const sel = (stack[stack.length - 1].args || {}).sel; const price = +el.dataset.price || priceFor(T[id], sel); if (S.coins < price) { notEnoughCoins(price - S.coins); return; } S.coins -= price; S.histEmpty = false; replace('making', { id, price, sel, photo: (sel || {}).photo /* PM 25/12 (REQ-30): cùng ảnh */ }, 'fade'); };
 ACT.anotherPhoto = el => { const id = el.dataset.v; reset(T[id].tool ? 'tab_tools' : isVid(T[id]) ? 'tab_video' : 'tab_photo'); go('create', { id }, 'none'); };
 ACT.playToggle = el => { const v = el.querySelector('video'), b = el.querySelector('.playbtn'); if (!v) { b.style.opacity = b.style.opacity === '0' ? 1 : 0; return; } if (v.paused) { v.play(); b.style.opacity = 0; } else { v.pause(); b.style.opacity = 1; } };
