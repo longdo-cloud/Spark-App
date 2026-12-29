@@ -29,7 +29,7 @@ const OB_VIEW = {
   tools: () => `<div class="ob-media ob-ba" style="height:620px"><img class="bf" alt="Before"><img class="af" alt="After"><span class="tag l">Before</span><span class="tag r">After</span><div class="ln"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M3 12h18"/></svg></i></div></div><div class="ob-foot"><div class="ob-h" style="font-size:28px;line-height:34px">Try a new look</div><div class="ob-chips">${OB_TOOLS.map((n, k) => `<button data-act="obTool" data-i="${k}"><i style="-webkit-mask-image:url(${OBI}ic${k}.png);mask-image:url(${OBI}ic${k}.png)"></i>${n}</button>`).join('')}</div>${obGo}</div>`
 };
 SCREENS.onboarding = ({ i = 0 } = {}) => ({
-  html: `<div class="ob" data-step="${OB_STEPS[i]}">${OB_VIEW[OB_STEPS[i]]()}<div class="tb">${i ? `<button class="circ s glass" data-act="back" aria-label="Back">${ic('back')}</button>` : ''}<span class="sp"></span><button class="ob-skip" data-act="obSkip">Skip</button></div><div class="ob-dots" aria-label="Step ${i + 1} of 6">${OB_STEPS.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div></div>`,
+  html: `<div class="ob" data-step="${OB_STEPS[i]}">${OB_VIEW[OB_STEPS[i]]()}<div class="tb">${i ? `<button class="circ s glass" data-act="obBack" aria-label="Back">${ic('back')}</button>` : ''}<span class="sp"></span><button class="ob-skip" data-act="obSkip">Skip</button></div><div class="ob-dots" aria-label="Step ${i + 1} of 6">${OB_STEPS.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div></div>`,
   mount(el) {
     const calm = obCalm(), step = OB_STEPS[i];
     if (step === 'welcome') { const m = el.querySelector('.ob-wel'); calm ? m.classList.add('go', 'still') : setTimeout(() => m.classList.add('go'), 1100); }
@@ -57,9 +57,11 @@ SCREENS.onboarding = ({ i = 0 } = {}) => ({
     /* vuốt ngang ở màn giới thiệu */
     if (step !== 'gender' && step !== 'age') { let x0 = null; const o = el.querySelector('.ob');
       o.addEventListener('pointerdown', e => { x0 = e.clientX; });
-      o.addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (dx < -60) ACT.obNext(); else if (dx > 60 && i) back(); }); }
+      o.addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (dx < -60) ACT.obNext(); else if (dx > 60 && i) ACT.obBack(); }); }
   }
 });
+/* mở thẳng một màn từ menu thì chưa có màn trước trong ngăn xếp */
+ACT.obBack = () => { const c = stack[stack.length - 1]; if (busy || c.name !== 'onboarding') return; const i = c.args.i || 0; if (stack.length > 1) back(); else if (i) replace('onboarding', { i: i - 1 }); };
 ACT.obNext = () => { const c = stack[stack.length - 1]; if (busy || c.name !== 'onboarding') return; const i = c.args.i || 0; if (i < 5) go('onboarding', { i: i + 1 }, 'fade'); else finishOnboarding(); };
 ACT.obSkip = () => { if (!busy) finishOnboarding(); };
 ACT.obTool = b => b.closest('.scr').querySelector('.ob-ba')._pick(+b.dataset.i);

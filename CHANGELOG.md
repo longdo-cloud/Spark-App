@@ -6,6 +6,7 @@
 - Hộp quà toàn màn, quà 30 coin (trước 60, Thiện chốt 28/12). Chữ ATT theo Figma.
 - Giữ theo kịch bản Thiện chốt 29/12 ở chỗ Figma khác: Continue, Skip ở cả sáu màn, chữ màn AI Video, tên và thứ tự công cụ. Danh sách: pm-docs/figma-sync-20261229-onboarding/figma-delta.md.
 - Video màn AI Video là clip minh hoạ, chờ video thật của designer.
+- Back và vuốt phải chạy cả khi mở thẳng một màn từ menu.
 - Menu: nhóm "Onboarding (29/12)"; checklist B9, N3, N19, DR12a-c cập nhật.
 
 ## 2026-12-25 · PM: giá coin theo lựa chọn (REQ-17, REQ-9, REQ-30; docs 4.56)
