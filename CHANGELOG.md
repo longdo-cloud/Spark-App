@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-29 · PM: onboarding mới, hộp quà, ATT (REQ-1, REQ-3, REQ-5, REQ-147)
+- Sáu màn theo Figma "Spark - Onboarding" 1129:9089 (Thái Thiện): mở đầu, giới tính, AI Photo, khung tuổi, AI Video, AI Tools (app/src/onb.js, onb.css, hình ở img/ob/). Thay ba slide cũ.
+- Màn hỏi: chạm một lựa chọn thì tô vàng, 0,55 giây sau sang màn kế; Back giữ câu đã chọn. AI Tools: kéo vạch trước/sau, chạm từng công cụ.
+- Hộp quà toàn màn, quà 30 coin (trước 60, Thiện chốt 28/12). Chữ ATT theo Figma.
+- Giữ theo kịch bản Thiện chốt 29/12 ở chỗ Figma khác: Continue, Skip ở cả sáu màn, chữ màn AI Video, tên và thứ tự công cụ. Danh sách: pm-docs/figma-sync-20261229-onboarding/figma-delta.md.
+- Video màn AI Video là clip minh hoạ, chờ video thật của designer.
+- Menu: nhóm "Onboarding (29/12)"; checklist B9, N3, N19, DR12a-c cập nhật.
+
 ## 2026-12-25 · PM: giá coin theo lựa chọn (REQ-17, REQ-9, REQ-30; docs 4.56)
 - Giá dưới Create và Save = giá gốc (SD; video mỗi độ dài một số) + phụ phí HD (video mỗi độ dài một số) + phụ phí Sound (0), tính lại ngay khi đổi lựa chọn (app/src/core.js, flow.js). Mặc định SD.
 - Dòng giá "Price changes with your settings."; công cụ không có lựa chọn đổi giá (Camera Filters) ghi "Same price for every setting.".

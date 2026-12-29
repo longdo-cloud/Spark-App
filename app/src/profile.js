@@ -271,37 +271,7 @@ SCREENS.topup2 = ({ add = 800, c = 750, b = 50, paid = '$9.99' }) => ({
   <button class="btn glass" style="height:54px;font-weight:600" data-act="histFromTopup">View coin history</button></div>`,
   mount() { burst(); }
 });
-/* Reward / Gift received — Figma 1222:115339 (over the Tools tab) */
-function giftReceived() {
-  /* PM 20/12 (Figma A16: Reward Phase 1 2868:30, Phase 2 2864:7374; Thiện chốt 20/12, REQ-147, REQ-3): hộp quà xuất hiện, nhún lắc, "Tap to open"; chạm thì mở quà, coin bay, rồi hộp "Your gift has arrived!" + Claim. Số coin = NEW_GIFT (cấu hình, mẫu 60). Khi bật reduce motion: bỏ chuyển động, vào thẳng bản đứng yên (hộp đã mở). Vẫn không đóng được, coin chỉ cộng khi bấm Claim. */
-  const p = $phone(); const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const d = document.createElement('div'); d.className = 'alertdim pmgift'; d.style.background = 'rgba(0,0,0,.72)'; d.style.backdropFilter = d.style.webkitBackdropFilter = 'blur(12px)';
-  const card = `<div class="pmgift-card" style="position:relative;width:338px;height:501px;border-radius:32px;background:#131417;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);overflow:hidden;${calm ? '' : 'animation:pop .35s var(--ease) both'}">
-    <div class="abs" style="left:-51px;top:-57px;width:440px;height:440px;border-radius:50%;background:radial-gradient(closest-side,rgba(237,237,237,.22),transparent);"></div>
-    <div class="abs" style="left:24px;right:24px;top:196px;text-align:center"><div style="font-size:22px;line-height:28px;font-weight:700">Your gift has arrived!</div>
-      <div style="font-size:13px;line-height:18px;color:#c4c6cb;margin-top:8px">Thanks for joining Spark. Try Hairstyle and other AI tools, or make your first video or photo.</div>
-      <div style="height:78px;border-radius:20px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12);margin-top:24px;display:flex;align-items:center;justify-content:center;gap:10px"><img src="img/coin.png" style="width:40px;height:40px" alt=""><span style="font-size:34px;line-height:41px;font-weight:700">+${NEW_GIFT}</span><span style="font-size:17px;color:rgba(235,235,245,.7);margin-top:8px">coins</span></div>
-      <button class="btn" style="margin-top:24px;height:52px;background:linear-gradient(90deg,#efcbea,#cecbf4 38%,#cdefda 72%,#f6f3cb);color:#0b0e0e;font-weight:600" data-x="claim">Claim ${NEW_GIFT} coins</button>
-      <div style="font-size:13px;color:#979aa2;margin-top:12px">Coins never expire</div></div></div>`;
-  const claim = () => { d.remove(); S.coins += NEW_GIFT; S.histEmpty = false; toast(`${NEW_GIFT} coins added`); if (S.afterGift) { const nx = S.afterGift; S.afterGift = null; setTimeout(nx, 900); } /* PM 10/12 (REQ-5, REQ-147): the iOS tracking box comes right after Claim */ };
-  const showCard = () => { d.style.background = 'rgba(0,0,0,.72)'; d.style.backdropFilter = d.style.webkitBackdropFilter = 'blur(12px)'; d.innerHTML = card; d.querySelector('[data-x=claim]').onclick = claim; };
-  if (calm) { showCard(); p.appendChild(d); return; }
-  const dots = Array.from({ length: 22 }, (_, i) => `<i class="pmg-dot" style="left:${(i * 37 + 11) % 100}%;top:${(i * 53 + 7) % 90}%;background:${['#efcbea', '#cecbf4', '#cdefda', '#f6f3cb', '#f0fe65'][i % 5]};animation-delay:${(i % 7) * .35}s"></i>`).join('');
-  d.style.background = 'radial-gradient(ellipse at 50% 18%,#4a3b66 0%,#1b1426 45%,#050407 100%)'; d.style.backdropFilter = d.style.webkitBackdropFilter = 'none'; d.style.flexDirection = 'column';
-  d.innerHTML = `<div class="abs" style="inset:0;overflow:hidden;pointer-events:none">${dots}</div>
-    <button class="pmg-box" data-x="open" aria-label="Open your gift" style="position:relative;width:200px;height:190px;display:block"><svg viewBox="0 0 200 190" width="200" height="190" aria-hidden="true" style="overflow:visible">
-      <defs><linearGradient id="pmgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9a7f3" stop-opacity=".85"/><stop offset="1" stop-color="#5a3f9e" stop-opacity=".75"/></linearGradient></defs>
-      <rect x="22" y="78" width="156" height="104" rx="14" fill="url(#pmgb)" stroke="rgba(255,255,255,.45)" stroke-width="2"/><rect x="88" y="78" width="24" height="104" fill="rgba(200,190,255,.7)"/>
-      <g class="pmg-lid"><rect x="12" y="52" width="176" height="34" rx="12" fill="url(#pmgb)" stroke="rgba(255,255,255,.55)" stroke-width="2"/><rect x="88" y="52" width="24" height="34" fill="rgba(200,190,255,.85)"/>
-      <path d="M100 52 C70 14 40 22 62 44 C74 54 92 52 100 52Z M100 52 C130 14 160 22 138 44 C126 54 108 52 100 52Z" fill="none" stroke="rgba(220,212,255,.9)" stroke-width="7" stroke-linejoin="round"/></g></svg></button>
-    <div class="pmg-tap" style="margin-top:36px;font-size:15px;color:rgba(255,255,255,.75)">Tap to open</div>`;
-  d.querySelector('[data-x=open]').onclick = () => {
-    const box = d.querySelector('.pmg-box'); box.classList.add('open'); d.querySelector('.pmg-tap').style.opacity = 0;
-    for (let i = 0; i < 8; i++) { const c = document.createElement('img'); c.src = 'img/coin.png'; c.className = 'pmg-coin'; c.style.cssText = `left:calc(50% - 14px);top:calc(50% - 40px);--dx:${(Math.random() - .5) * 220}px;--dy:${-170 - Math.random() * 90}px;animation-delay:${i * .07}s`; d.appendChild(c); }
-    burst(); setTimeout(showCard, 1400);
-  };
-  p.appendChild(d);
-}
+/* Gift received: xem onb.js (29/12/2026, Figma 1167:17256) */
 function burst() { const p = $phone(); for (let i = 0; i < 26; i++) { const s = document.createElement('i'); s.className = 'confetti'; s.style.cssText = `left:${50 + (Math.random() - .5) * 20}%;top:30%;--dx:${(Math.random() - .5) * 360}px;--dy:${-80 - Math.random() * 260}px;background:${['#efcbea', '#cecbf4', '#cdefda', '#f6f3cb', '#f0fe65'][i % 5]};animation-delay:${Math.random() * .2}s`; p.appendChild(s); setTimeout(() => s.remove(), 1800); } }
 ACT.continueCreating = () => { const i = stack.findIndex(s => s.name === 'create'); if (i >= 0) back(stack.length - 1 - i); else back(); };
 ACT.histFromTopup = () => { S.signedIn = true; replace('coinHistory', {}); };

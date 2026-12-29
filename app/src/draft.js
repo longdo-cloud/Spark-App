@@ -154,27 +154,7 @@ function p23reset() {
 }
 
 /* ---------- 11 · Onboarding, gift box, ATT (REQ-1, REQ-3, REQ-147, REQ-5) ---------- */
-const OB = [
-  ['AI Video', 'Turn one photo into a short video', 'Pick a template, add your photo, and watch it move.', 'p/12.jpg'],
-  ['AI Photo', 'Restyle your selfie in one tap', 'Birthday, portrait, holiday looks and more.', 'img/photo_after.jpg'],
-  ['AI Tools', 'Try a new look before you commit', 'Hairstyle, makeup and other tools made for you.', IMG('5a2e1764e8')],
-];
-SCREENS.onboarding = ({ i = 0 }) => {
-  const [k, t, s, img] = OB[i];
-  return {
-    html: '<div class="abs" style="inset:0;background:#000"><img src="' + img + '" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><div class="abs" style="left:0;top:0;width:100%;height:150px;background:linear-gradient(rgba(0,0,0,.6),transparent)"></div><div class="abs" style="left:0;top:360px;width:100%;bottom:0;background:linear-gradient(transparent,#000 58%)"></div></div>' +
-      '<div class="tb"><span class="sp"></span><button class="btn glass" style="height:36px;width:auto;padding:0 16px;font-size:15px;font-weight:600" data-act="obSkip">Skip</button></div>' +
-      '<div class="abs" style="left:24px;right:24px;top:556px;text-align:center"><div class="c1" style="font-weight:700;color:var(--n3)">' + k + '</div><div class="t1" style="margin-top:6px">' + t + '</div><div class="sh n5" style="margin-top:8px">' + s + '</div></div>' +
-      '<div class="dots abs" style="left:0;right:0;top:722px">' + OB.map((_, j) => '<i class="' + (j === i ? 'on' : '') + '"></i>').join('') + '</div>' +
-      '<div class="abs" style="left:16px;right:16px;top:762px"><button class="btn glass prom" style="height:50px;font-weight:600" data-act="obNext">' + (i < 2 ? 'Next' : 'Get started') + '</button></div>'
-  };
-};
-ACT.obNext = () => { const c = stack[stack.length - 1]; if (c.args.i < 2) { c.args.i = (c.args.i || 0) + 1; rerender({ instant: true }); } else finishOnboarding(); };
-ACT.obSkip = () => finishOnboarding();
-function finishOnboarding() { S.coins = 0; S.afterGift = attBox; S.tab = 'video'; reset('tab_video'); setTimeout(giftReceived, 550); } /* the gift box opens at once and cannot be closed; coins are added only by Claim (REQ-147) */
-function attBox() { /* iOS system box (REQ-5): shown only to fix the order, not drawn by the designer */
-  alertBox({ title: '“Spark” would like permission to track you across apps and websites owned by other companies', msg: 'Your data will be used to deliver personalized ads to you.', acts: [{ t: 'Ask App Not to Track' }, { t: 'Allow', cls: 'def' }] });
-}
+/* 29/12/2026: đã chuyển sang onb.js, dựng theo Figma của Thái Thiện */
 
 /* ---------- 12 · Force update and maintenance (REQ-6) ---------- */
 const fullState = (img, title, msg, note, btn, act) => ({ html: '<div class="abs" style="inset:0;background:#000"></div><div class="abs" style="left:32px;right:32px;top:250px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px"><img src="' + img + '" style="width:72px;height:72px;margin-bottom:4px" alt=""><div class="t2">' + title + '</div><div class="sh n5">' + msg + '</div><div class="fn n5">' + note + '</div></div><div class="abs" style="left:16px;right:16px;top:762px"><button class="btn glass prom" style="height:50px;font-weight:600" data-act="' + act + '">' + btn + '</button></div>' });

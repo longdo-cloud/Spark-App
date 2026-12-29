@@ -57,7 +57,7 @@ const T = { // templates (video + photo)
    Tất cả là số mẫu; Dashboard đặt giá thật theo từng template. Khoá phẳng để DR17c (draft.js) đổi giá và p23reset trả lại được. */
 const COIN_PRICE = { photo: 30, hdPhoto: 70, tool: 15, short: 200, hdShort: 110, long: 400, hdLong: 220, sound: 0 };
 const TOOL_HD = { filter: 0, relight: 5, sky: 5, lightsky: 5, tryon: 5 }; // công cụ khác: 10; filter 0 = không có lựa chọn đổi giá
-const NEW_GIFT = 60, LOW_COINS = 100;
+const NEW_GIFT = 30, LOW_COINS = 100;
 function hdFee(t, dur) { if (t.tool) return TOOL_HD[t.priceTool || t.tool] ?? 10; if (t.kind !== 'video') return COIN_PRICE.hdPhoto; return dur === 'Long' ? COIN_PRICE.hdLong : COIN_PRICE.hdShort; }
 /* sel = { dur, sound, res (video), quality (ảnh, công cụ) }; bỏ trống thì SD, Short. Tỉ lệ không đổi giá. */
 function priceFor(t, sel = {}) {

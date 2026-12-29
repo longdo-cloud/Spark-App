@@ -312,6 +312,68 @@ html.mobile .status,html.mobile .island{visibility:hidden}
 @keyframes pmbreath{0%,100%{box-shadow:0 0 0 0 rgba(240,254,101,.0),0 0 10px rgba(240,254,101,.35)}50%{box-shadow:0 0 0 1.5px rgba(240,254,101,.25),0 0 22px 4px rgba(240,254,101,.6)}}
 @media (prefers-reduced-motion:reduce){.btn.pmglow,.btn.pmglow::after{animation:none}}
 
+/* Onboarding, hộp quà: Figma "Spark - Onboarding" 1129:9089 */
+.ob{position:absolute;inset:0;background:#000;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.ob-media{position:absolute;left:0;top:0;width:100%;height:683px;overflow:hidden}
+.ob-media img,.ob-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;pointer-events:none}
+.ob-media{-webkit-mask-image:linear-gradient(#000 58%,transparent 95%);mask-image:linear-gradient(#000 58%,transparent 95%)}
+.ob::before{content:"";position:absolute;left:0;right:0;top:0;height:120px;background:linear-gradient(rgba(0,0,0,.45),transparent);z-index:2;pointer-events:none}
+.ob .tb{z-index:5}
+.ob-skip{height:44px;padding:0 8px;font-size:17px;font-weight:600;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.ob-foot{position:absolute;left:24px;right:24px;bottom:64px;z-index:3}
+.ob-h{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.4px;text-wrap:balance}
+.ob-s{font-size:17px;line-height:22px;color:#b4b4b8;margin-top:8px;text-wrap:balance}
+.ob-h2{font-size:28px;line-height:34px;font-weight:700}
+.ob-s2{font-size:17px;line-height:22px;color:#a3a3a3;margin-top:8px}
+.ob-btn{height:54px;background:var(--lime);color:#000;margin-top:24px}
+.ob-btn:active,.ob-opt:active{transform:scale(.98)}
+.ob-q{position:absolute;left:16px;right:16px;z-index:3}
+.ob-opts{display:flex;flex-direction:column;gap:12px}
+.ob-opt{height:56px;border-radius:28px;background:#1c1c1e;color:#fff;font-size:17px;font-weight:600;padding:0 20px;display:flex;align-items:center;justify-content:space-between;transition:background .15s,color .15s}
+.ob-opts.big .ob-opt{height:80px;border-radius:32px;font-size:22px;font-weight:700;padding:0 24px}
+.ob-opt>i{width:24px;height:24px;border-radius:50%;background:#000;color:var(--lime);display:none;align-items:center;justify-content:center;font-size:12px}
+.ob-opt.on{background:var(--lime);color:#000}.ob-opt.on>i{display:flex}
+.ob-dots{position:absolute;left:0;right:0;top:834px;display:flex;gap:8px;justify-content:center;align-items:center;z-index:3}
+.ob-dots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.4)}.ob-dots i.on{width:26px;background:#fff}
+/* mở đầu: ảnh gốc tràn màn thu về đúng ô giữa của tường ảnh */
+.ob-wel .hero{transition:transform 1.2s var(--ease),border-radius 1.2s var(--ease),opacity .3s 1.1s}
+.ob-wel .wall{transform:scale(1.18);transition:transform 1.4s var(--ease)}
+.ob-wel.go .wall{transform:none}
+.ob-wel.go .hero{transform:translate(0,25px) rotate(7deg) scale(.38);border-radius:44px;opacity:0}
+.ob-wel.still img{transition:none!important}
+/* ảnh gốc và kết quả */
+.ob-pair .out{opacity:0;transition:opacity .45s}.ob-pair .out.on{opacity:1}
+.ob-pair .pan.on{animation:obPan 5s linear both}@keyframes obPan{from{transform:scale(1)}to{transform:scale(1.08)}}
+.ob-your{position:absolute;right:20px;top:124px;width:104px;z-index:4;text-align:center;opacity:0;transform:translate(-120px,120px) scale(2.4);transition:transform .6s var(--ease),opacity .3s;pointer-events:none}
+.ob-your.on{opacity:1;transform:none}
+.ob-your img{width:104px;height:104px;border-radius:50%;object-fit:cover;object-position:50% 20%;box-shadow:0 0 0 3px #e9e2d8;display:block}
+.ob-your b{display:block;font-size:13px;line-height:18px;font-weight:600;margin-top:8px;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.ob-your svg{position:absolute;left:-12px;top:132px;fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
+.ob.still .ob-your,.ob.still .out{transition:none}.ob.still .pan.on{animation:none}
+/* trước và sau */
+.ob-ba{--x:50%}.ob-ba .af{clip-path:inset(0 0 0 var(--x))}
+.ob-ba .ln{position:absolute;top:0;bottom:0;left:var(--x);width:44px;margin-left:-22px;z-index:3;cursor:ew-resize;touch-action:none}
+.ob-ba .ln::before{content:"";position:absolute;left:21px;top:0;bottom:90px;width:2px;background:rgba(255,255,255,.85)}
+.ob-ba .ln i{position:absolute;left:0;top:294px;width:44px;height:44px;border-radius:50%;background:rgba(60,40,30,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center}
+.ob-ba .ln svg{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ob-ba .tag{position:absolute;top:124px;z-index:2;font-size:13px;line-height:18px;font-weight:600;padding:4px 12px;border-radius:100px;background:rgba(0,0,0,.5)}.ob-ba .tag.l{left:16px}.ob-ba .tag.r{right:16px}
+.ob-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.ob-chips button{height:44px;border-radius:22px;background:#1c1c1e;color:#fff;font-size:15px;font-weight:600;padding:0 14px 0 10px;display:flex;align-items:center;gap:4px;transition:background .15s,color .15s}
+.ob-chips i{width:28px;height:22px;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.ob-chips button.on{background:#fff;color:#000}
+/* hộp quà */
+.obg{background:#000;overflow:hidden}.obg>*{position:absolute;pointer-events:none}.obg>.box{pointer-events:auto}
+.obg .bg{inset:0;width:100%;height:100%;object-fit:cover}
+.obg .bits{inset:0}.obg .bits i{position:absolute;width:4px;height:10px;border-radius:2px;animation:pmgDot 3.2s ease-in-out infinite}
+.obg .box{left:85px;top:369px;width:232px;height:263px;animation:pmgIn .9s cubic-bezier(.2,.9,.3,1) both,pmgBob 2.2s ease-in-out 1.2s infinite;transform-origin:50% 90%}
+.obg .box img{position:absolute;left:0;bottom:0;width:100%;transition:opacity .25s}.obg .box .o{opacity:0}
+.obg.open .box{animation:pmgPop .5s ease-out both}.obg.open .box .c{opacity:0}.obg.open .box .o{opacity:1}
+.obg .coin{left:126px;top:250px;width:150px;opacity:0;transform:translateY(170px) scale(.3);transition:transform .8s cubic-bezier(.2,.9,.3,1) .15s,opacity .2s .15s}
+.obg.open .coin{opacity:1;transform:none}
+.obg .hint{left:0;right:0;top:700px;text-align:center;font-size:17px;line-height:22px;font-weight:600;color:rgba(255,255,255,.8)}.obg.open .hint{display:none}
+.obg .amt{left:0;right:0;top:690px;text-align:center;font-size:34px;line-height:41px;font-weight:700;opacity:0;transition:opacity .3s .6s}.obg.open .amt{opacity:1}
+.obg .claim{left:16px;right:16px;width:auto;top:770px;background:linear-gradient(90deg,#efcbea,#cecbf4 38%,#cdefda 72%,#f6f3cb);color:#000;opacity:0;pointer-events:none;transition:opacity .3s .8s}.obg.open .claim{opacity:1;pointer-events:auto}
+.obg.calm *{animation:none!important;transition:none!important}.obg.calm .bits{display:none}
 /* PM layer (pm.js). Everything is prefixed pm / #pm so it cannot touch Long's styles. */
 #pmlayer{position:absolute;inset:0;pointer-events:none;z-index:9990;overflow:hidden;border-radius:inherit}
 .pm-tag{position:absolute;height:16px;padding:0 7px;border-radius:8px;background:#ff9f0a;color:#1a1000;font:700 10px/16px -apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;letter-spacing:0;white-space:nowrap;max-width:300px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 4px rgba(0,0,0,.55);box-sizing:border-box}
@@ -518,7 +580,7 @@ const T = { // templates (video + photo)
    Tất cả là số mẫu; Dashboard đặt giá thật theo từng template. Khoá phẳng để DR17c (draft.js) đổi giá và p23reset trả lại được. */
 const COIN_PRICE = { photo: 30, hdPhoto: 70, tool: 15, short: 200, hdShort: 110, long: 400, hdLong: 220, sound: 0 };
 const TOOL_HD = { filter: 0, relight: 5, sky: 5, lightsky: 5, tryon: 5 }; // công cụ khác: 10; filter 0 = không có lựa chọn đổi giá
-const NEW_GIFT = 60, LOW_COINS = 100;
+const NEW_GIFT = 30, LOW_COINS = 100;
 function hdFee(t, dur) { if (t.tool) return TOOL_HD[t.priceTool || t.tool] ?? 10; if (t.kind !== 'video') return COIN_PRICE.hdPhoto; return dur === 'Long' ? COIN_PRICE.hdLong : COIN_PRICE.hdShort; }
 /* sel = { dur, sound, res (video), quality (ảnh, công cụ) }; bỏ trống thì SD, Short. Tỉ lệ không đổi giá. */
 function priceFor(t, sel = {}) {
@@ -1886,37 +1948,7 @@ SCREENS.topup2 = ({ add = 800, c = 750, b = 50, paid = '$9.99' }) => ({
   <button class="btn glass" style="height:54px;font-weight:600" data-act="histFromTopup">View coin history</button></div>`,
   mount() { burst(); }
 });
-/* Reward / Gift received — Figma 1222:115339 (over the Tools tab) */
-function giftReceived() {
-  /* PM 20/12 (Figma A16: Reward Phase 1 2868:30, Phase 2 2864:7374; Thiện chốt 20/12, REQ-147, REQ-3): hộp quà xuất hiện, nhún lắc, "Tap to open"; chạm thì mở quà, coin bay, rồi hộp "Your gift has arrived!" + Claim. Số coin = NEW_GIFT (cấu hình, mẫu 60). Khi bật reduce motion: bỏ chuyển động, vào thẳng bản đứng yên (hộp đã mở). Vẫn không đóng được, coin chỉ cộng khi bấm Claim. */
-  const p = $phone(); const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const d = document.createElement('div'); d.className = 'alertdim pmgift'; d.style.background = 'rgba(0,0,0,.72)'; d.style.backdropFilter = d.style.webkitBackdropFilter = 'blur(12px)';
-  const card = `<div class="pmgift-card" style="position:relative;width:338px;height:501px;border-radius:32px;background:#131417;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);overflow:hidden;${calm ? '' : 'animation:pop .35s var(--ease) both'}">
-    <div class="abs" style="left:-51px;top:-57px;width:440px;height:440px;border-radius:50%;background:radial-gradient(closest-side,rgba(237,237,237,.22),transparent);"></div>
-    <div class="abs" style="left:24px;right:24px;top:196px;text-align:center"><div style="font-size:22px;line-height:28px;font-weight:700">Your gift has arrived!</div>
-      <div style="font-size:13px;line-height:18px;color:#c4c6cb;margin-top:8px">Thanks for joining Spark. Try Hairstyle and other AI tools, or make your first video or photo.</div>
-      <div style="height:78px;border-radius:20px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12);margin-top:24px;display:flex;align-items:center;justify-content:center;gap:10px"><img src="img/coin.png" style="width:40px;height:40px" alt=""><span style="font-size:34px;line-height:41px;font-weight:700">+${NEW_GIFT}</span><span style="font-size:17px;color:rgba(235,235,245,.7);margin-top:8px">coins</span></div>
-      <button class="btn" style="margin-top:24px;height:52px;background:linear-gradient(90deg,#efcbea,#cecbf4 38%,#cdefda 72%,#f6f3cb);color:#0b0e0e;font-weight:600" data-x="claim">Claim ${NEW_GIFT} coins</button>
-      <div style="font-size:13px;color:#979aa2;margin-top:12px">Coins never expire</div></div></div>`;
-  const claim = () => { d.remove(); S.coins += NEW_GIFT; S.histEmpty = false; toast(`${NEW_GIFT} coins added`); if (S.afterGift) { const nx = S.afterGift; S.afterGift = null; setTimeout(nx, 900); } /* PM 10/12 (REQ-5, REQ-147): the iOS tracking box comes right after Claim */ };
-  const showCard = () => { d.style.background = 'rgba(0,0,0,.72)'; d.style.backdropFilter = d.style.webkitBackdropFilter = 'blur(12px)'; d.innerHTML = card; d.querySelector('[data-x=claim]').onclick = claim; };
-  if (calm) { showCard(); p.appendChild(d); return; }
-  const dots = Array.from({ length: 22 }, (_, i) => `<i class="pmg-dot" style="left:${(i * 37 + 11) % 100}%;top:${(i * 53 + 7) % 90}%;background:${['#efcbea', '#cecbf4', '#cdefda', '#f6f3cb', '#f0fe65'][i % 5]};animation-delay:${(i % 7) * .35}s"></i>`).join('');
-  d.style.background = 'radial-gradient(ellipse at 50% 18%,#4a3b66 0%,#1b1426 45%,#050407 100%)'; d.style.backdropFilter = d.style.webkitBackdropFilter = 'none'; d.style.flexDirection = 'column';
-  d.innerHTML = `<div class="abs" style="inset:0;overflow:hidden;pointer-events:none">${dots}</div>
-    <button class="pmg-box" data-x="open" aria-label="Open your gift" style="position:relative;width:200px;height:190px;display:block"><svg viewBox="0 0 200 190" width="200" height="190" aria-hidden="true" style="overflow:visible">
-      <defs><linearGradient id="pmgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9a7f3" stop-opacity=".85"/><stop offset="1" stop-color="#5a3f9e" stop-opacity=".75"/></linearGradient></defs>
-      <rect x="22" y="78" width="156" height="104" rx="14" fill="url(#pmgb)" stroke="rgba(255,255,255,.45)" stroke-width="2"/><rect x="88" y="78" width="24" height="104" fill="rgba(200,190,255,.7)"/>
-      <g class="pmg-lid"><rect x="12" y="52" width="176" height="34" rx="12" fill="url(#pmgb)" stroke="rgba(255,255,255,.55)" stroke-width="2"/><rect x="88" y="52" width="24" height="34" fill="rgba(200,190,255,.85)"/>
-      <path d="M100 52 C70 14 40 22 62 44 C74 54 92 52 100 52Z M100 52 C130 14 160 22 138 44 C126 54 108 52 100 52Z" fill="none" stroke="rgba(220,212,255,.9)" stroke-width="7" stroke-linejoin="round"/></g></svg></button>
-    <div class="pmg-tap" style="margin-top:36px;font-size:15px;color:rgba(255,255,255,.75)">Tap to open</div>`;
-  d.querySelector('[data-x=open]').onclick = () => {
-    const box = d.querySelector('.pmg-box'); box.classList.add('open'); d.querySelector('.pmg-tap').style.opacity = 0;
-    for (let i = 0; i < 8; i++) { const c = document.createElement('img'); c.src = 'img/coin.png'; c.className = 'pmg-coin'; c.style.cssText = `left:calc(50% - 14px);top:calc(50% - 40px);--dx:${(Math.random() - .5) * 220}px;--dy:${-170 - Math.random() * 90}px;animation-delay:${i * .07}s`; d.appendChild(c); }
-    burst(); setTimeout(showCard, 1400);
-  };
-  p.appendChild(d);
-}
+/* Gift received: xem onb.js (29/12/2026, Figma 1167:17256) */
 function burst() { const p = $phone(); for (let i = 0; i < 26; i++) { const s = document.createElement('i'); s.className = 'confetti'; s.style.cssText = `left:${50 + (Math.random() - .5) * 20}%;top:30%;--dx:${(Math.random() - .5) * 360}px;--dy:${-80 - Math.random() * 260}px;background:${['#efcbea', '#cecbf4', '#cdefda', '#f6f3cb', '#f0fe65'][i % 5]};animation-delay:${Math.random() * .2}s`; p.appendChild(s); setTimeout(() => s.remove(), 1800); } }
 ACT.continueCreating = () => { const i = stack.findIndex(s => s.name === 'create'); if (i >= 0) back(stack.length - 1 - i); else back(); };
 ACT.histFromTopup = () => { S.signedIn = true; replace('coinHistory', {}); };
@@ -2236,27 +2268,7 @@ function p23reset() {
 }
 
 /* ---------- 11 · Onboarding, gift box, ATT (REQ-1, REQ-3, REQ-147, REQ-5) ---------- */
-const OB = [
-  ['AI Video', 'Turn one photo into a short video', 'Pick a template, add your photo, and watch it move.', 'p/12.jpg'],
-  ['AI Photo', 'Restyle your selfie in one tap', 'Birthday, portrait, holiday looks and more.', 'img/photo_after.jpg'],
-  ['AI Tools', 'Try a new look before you commit', 'Hairstyle, makeup and other tools made for you.', IMG('5a2e1764e8')],
-];
-SCREENS.onboarding = ({ i = 0 }) => {
-  const [k, t, s, img] = OB[i];
-  return {
-    html: '<div class="abs" style="inset:0;background:#000"><img src="' + img + '" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><div class="abs" style="left:0;top:0;width:100%;height:150px;background:linear-gradient(rgba(0,0,0,.6),transparent)"></div><div class="abs" style="left:0;top:360px;width:100%;bottom:0;background:linear-gradient(transparent,#000 58%)"></div></div>' +
-      '<div class="tb"><span class="sp"></span><button class="btn glass" style="height:36px;width:auto;padding:0 16px;font-size:15px;font-weight:600" data-act="obSkip">Skip</button></div>' +
-      '<div class="abs" style="left:24px;right:24px;top:556px;text-align:center"><div class="c1" style="font-weight:700;color:var(--n3)">' + k + '</div><div class="t1" style="margin-top:6px">' + t + '</div><div class="sh n5" style="margin-top:8px">' + s + '</div></div>' +
-      '<div class="dots abs" style="left:0;right:0;top:722px">' + OB.map((_, j) => '<i class="' + (j === i ? 'on' : '') + '"></i>').join('') + '</div>' +
-      '<div class="abs" style="left:16px;right:16px;top:762px"><button class="btn glass prom" style="height:50px;font-weight:600" data-act="obNext">' + (i < 2 ? 'Next' : 'Get started') + '</button></div>'
-  };
-};
-ACT.obNext = () => { const c = stack[stack.length - 1]; if (c.args.i < 2) { c.args.i = (c.args.i || 0) + 1; rerender({ instant: true }); } else finishOnboarding(); };
-ACT.obSkip = () => finishOnboarding();
-function finishOnboarding() { S.coins = 0; S.afterGift = attBox; S.tab = 'video'; reset('tab_video'); setTimeout(giftReceived, 550); } /* the gift box opens at once and cannot be closed; coins are added only by Claim (REQ-147) */
-function attBox() { /* iOS system box (REQ-5): shown only to fix the order, not drawn by the designer */
-  alertBox({ title: '“Spark” would like permission to track you across apps and websites owned by other companies', msg: 'Your data will be used to deliver personalized ads to you.', acts: [{ t: 'Ask App Not to Track' }, { t: 'Allow', cls: 'def' }] });
-}
+/* 29/12/2026: đã chuyển sang onb.js, dựng theo Figma của Thái Thiện */
 
 /* ---------- 12 · Force update and maintenance (REQ-6) ---------- */
 const fullState = (img, title, msg, note, btn, act) => ({ html: '<div class="abs" style="inset:0;background:#000"></div><div class="abs" style="left:32px;right:32px;top:250px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px"><img src="' + img + '" style="width:72px;height:72px;margin-bottom:4px" alt=""><div class="t2">' + title + '</div><div class="sh n5">' + msg + '</div><div class="fn n5">' + note + '</div></div><div class="abs" style="left:16px;right:16px;top:762px"><button class="btn glass prom" style="height:50px;font-weight:600" data-act="' + act + '">' + btn + '</button></div>' });
@@ -2433,6 +2445,94 @@ const REMAKE_ID = { 'Neon Corridor': 'neon' }; /* gallery sample titles that are
 function remakeId() { const a = stack[stack.length - 1].args || {}; const vid = a.kind === 'video'; if (REMAKE_ID[a.title]) return REMAKE_ID[a.title]; return Object.keys(T).find(k => T[k].name === a.title && !T[k].tool && isVid(T[k]) === vid) || (vid ? 'neon' : 'lavender'); }
 ACT.galRemake = () => go('create', { id: remakeId() });
 
+/* ---------- Onboarding, hộp quà, ATT (REQ-1, REQ-3, REQ-147, REQ-5) ----------
+   Hình, bố cục, chuyển động: Figma "Spark - Onboarding", section 1129:9089 (Thái Thiện, 29/12/2026).
+   Chữ nút, Skip, tên và thứ tự công cụ: kịch bản Thiện chốt 29/12/2026. Chỗ khác nhau ghi ở pm-docs/figma-sync-20261229-onboarding/figma-delta.md.
+   | Màn        | Ai mở                       | Thấy trong 2 giây                      | Lùi xuống       |
+   | Mở đầu     | Người vừa cài app           | Một ảnh thường thành nhiều ảnh đẹp     | Skip            |
+   | Giới tính  | Như trên                    | Ba lựa chọn, chạm là qua               | Câu phụ, Skip   |
+   | AI Photo   | Như trên                    | Ảnh gốc và chân dung làm từ ảnh đó     | Câu phụ         |
+   | Khung tuổi | Như trên                    | Bốn khung tuổi, chạm là qua            | Câu phụ, Skip   |
+   | AI Video   | Như trên                    | Ảnh gốc và video đang chạy             | Câu phụ         |
+   | AI Tools   | Như trên                    | Trước và sau của một công cụ           | Các công cụ khác|
+   | Hộp quà    | Người mới, chưa có coin     | Hộp quà, Tap to open, rồi số coin nhận | Không có        | */
+const OBI = 'img/ob/';
+const OB_TOOLS = ['Hairstyles', 'Camera Filters', 'Beard & Grooming', 'Backgrounds', 'Light & Sky', 'Try-On']; /* REQ-152 */
+const OB_STEPS = ['welcome', 'gender', 'photo', 'age', 'video', 'tools'];
+const obCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const obTop = el => { const c = stack[stack.length - 1]; return c && c.el === el; };
+/* chạy fn mỗi ms khi màn đang mở; tự dừng khi màn bị gỡ */
+function obEvery(el, ms, fn) { const t = setInterval(() => { if (!el.isConnected) clearInterval(t); else if (obTop(el)) fn(); }, ms); }
+const obText = (t, s) => `<div class="ob-h">${t}</div>${s ? `<div class="ob-s">${s}</div>` : ''}`;
+const obGo = '<button class="btn ob-btn" data-act="obNext">Continue</button>';
+const obYour = src => `<div class="ob-your"><img src="${src}" alt="Your photo"><b>Your photo</b><svg viewBox="0 0 64 70" width="64" height="70" aria-hidden="true"><path d="M56 4C54 34 38 54 10 60M10 60l13-11M10 60l16 6"/></svg></div>`;
+const obOpts = (key, list) => list.map(([v, l]) => `<button class="ob-opt${(S.ob || {})[key] === v ? ' on' : ''}" data-act="obPick" data-k="${key}" data-v="${v}">${l}<i>${ic('check')}</i></button>`).join('');
+const OB_VIEW = {
+  welcome: () => `<div class="ob-media ob-wel"><img class="wall" src="${OBI}w-wall.jpg" alt=""><img class="hero" src="${OBI}w-in.jpg" alt=""></div><div class="ob-foot">${obText('One photo<br>Endless you ✨', 'Stunning photos and videos, made from yours.')}${obGo}</div>`,
+  gender: () => `<div class="ob-media" style="height:480px"><img src="${OBI}gender.jpg" alt=""></div><div class="ob-q" style="top:504px"><div class="ob-h2">What’s your gender?</div><div class="ob-s2">This helps us tailor suggestions. It’s optional.</div><div class="ob-opts" style="margin-top:20px">${obOpts('gender', [['female', 'Female'], ['male', 'Male'], ['none', 'Prefer not to say']])}</div></div>`,
+  photo: () => `<div class="ob-media ob-pair"><img class="in" src="${OBI}p-in.jpg" alt="">${Array.from({ length: 11 }, (_, i) => `<img class="out" src="${OBI}p${i}.jpg" alt="">`).join('')}</div>${obYour(OBI + 'p-in.jpg')}<div class="ob-foot">${obText('Turn your photo into a stunning portrait', 'Add one photo and pick a style you love.')}${obGo}</div>`,
+  age: () => `<div class="ob-q" style="top:118px"><div class="ob-h2">What’s your age range?</div><div class="ob-s2">Just a range, no birthday needed.</div><div class="ob-opts big" style="margin-top:32px">${obOpts('age', [['18', '18–24'], ['25', '25–34'], ['35', '35–44'], ['45', '45+']])}</div></div>`,
+  video: () => `<div class="ob-media ob-pair"><img class="in" src="${OBI}v2-in.jpg" alt=""><video class="out" src="${OBI}v2.mp4" muted loop playsinline data-auto></video><img class="out pan" src="${OBI}v-neon.jpg" alt=""></div>${obYour(OBI + 'v2-in.jpg')}<div class="ob-foot">${obText('Bring your photo to life in a video', 'Pick a scene and be the star of it.')}${obGo}</div>`,
+  tools: () => `<div class="ob-media ob-ba" style="height:620px"><img class="bf" alt="Before"><img class="af" alt="After"><span class="tag l">Before</span><span class="tag r">After</span><div class="ln"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M3 12h18"/></svg></i></div></div><div class="ob-foot"><div class="ob-h" style="font-size:28px;line-height:34px">Try a new look</div><div class="ob-chips">${OB_TOOLS.map((n, k) => `<button data-act="obTool" data-i="${k}"><i style="-webkit-mask-image:url(${OBI}ic${k}.png);mask-image:url(${OBI}ic${k}.png)"></i>${n}</button>`).join('')}</div>${obGo}</div>`
+};
+SCREENS.onboarding = ({ i = 0 } = {}) => ({
+  html: `<div class="ob" data-step="${OB_STEPS[i]}">${OB_VIEW[OB_STEPS[i]]()}<div class="tb">${i ? `<button class="circ s glass" data-act="back" aria-label="Back">${ic('back')}</button>` : ''}<span class="sp"></span><button class="ob-skip" data-act="obSkip">Skip</button></div><div class="ob-dots" aria-label="Step ${i + 1} of 6">${OB_STEPS.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div></div>`,
+  mount(el) {
+    const calm = obCalm(), step = OB_STEPS[i];
+    if (step === 'welcome') { const m = el.querySelector('.ob-wel'); calm ? m.classList.add('go', 'still') : setTimeout(() => m.classList.add('go'), 1100); }
+    if (step === 'photo' || step === 'video') {
+      const out = [...el.querySelectorAll('.out')], your = el.querySelector('.ob-your'); let n = 0;
+      /* video có hai cặp: đổi cả ảnh gốc theo video đang chạy */
+      const srcs = step === 'video' ? [OBI + 'v2-in.jpg', OBI + 'v-in.jpg'] : null;
+      const show = k => { n = k % out.length; out.forEach((o, j) => o.classList.toggle('on', j === n)); if (srcs) your.querySelector('img').src = srcs[n]; };
+      const start = () => { your.classList.add('on'); show(0); };
+      if (calm) { el.querySelector('.ob').classList.add('still'); start(); const v = el.querySelector('video'); if (v) { delete v.dataset.auto; v.pause(); v.currentTime = .1; } }
+      else { setTimeout(start, 900); setTimeout(() => obEvery(el, step === 'video' ? 5000 : 1800, () => show(n + 1)), 900); }
+    }
+    if (step === 'tools') {
+      const ba = el.querySelector('.ob-ba'); let cur = 0, touched = false, drag = false, t0 = performance.now();
+      const at = p => ba.style.setProperty('--x', p + '%');
+      const show = k => { cur = k; ba.querySelector('.bf').src = `${OBI}t${k}i.jpg`; ba.querySelector('.af').src = `${OBI}t${k}o.jpg`; el.querySelectorAll('.ob-chips button').forEach((b, j) => { b.classList.toggle('on', j === k); b.setAttribute('aria-pressed', j === k); }); t0 = performance.now(); at(50); };
+      ba._pick = k => { touched = true; show(k); }; show(0);
+      if (!calm) { obEvery(el, 3600, () => { if (!touched && !drag) show((cur + 1) % 6); });
+        const tick = now => { if (!el.isConnected) return; if (!drag && !ba._held) at(50 + 32 * Math.sin((now - t0) / 1800 * Math.PI)); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+      const mv = e => { const r = ba.getBoundingClientRect(); at(Math.max(4, Math.min(96, (e.clientX - r.left) / r.width * 100))); };
+      ba.querySelector('.ln').addEventListener('pointerdown', e => { drag = true; touched = true; ba._held = true; e.currentTarget.setPointerCapture(e.pointerId); e.stopPropagation(); });
+      ba.querySelector('.ln').addEventListener('pointermove', e => drag && mv(e));
+      ['pointerup', 'pointercancel'].forEach(t => ba.querySelector('.ln').addEventListener(t, () => { drag = false; }));
+    }
+    /* vuốt ngang ở màn giới thiệu */
+    if (step !== 'gender' && step !== 'age') { let x0 = null; const o = el.querySelector('.ob');
+      o.addEventListener('pointerdown', e => { x0 = e.clientX; });
+      o.addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (dx < -60) ACT.obNext(); else if (dx > 60 && i) back(); }); }
+  }
+});
+ACT.obNext = () => { const c = stack[stack.length - 1]; if (busy || c.name !== 'onboarding') return; const i = c.args.i || 0; if (i < 5) go('onboarding', { i: i + 1 }, 'fade'); else finishOnboarding(); };
+ACT.obSkip = () => { if (!busy) finishOnboarding(); };
+ACT.obTool = b => b.closest('.scr').querySelector('.ob-ba')._pick(+b.dataset.i);
+/* chạm một lựa chọn: tô vàng, 0,55 giây sau sang màn kế */
+ACT.obPick = b => { const scr = b.closest('.scr'); if (scr._picked) return; scr._picked = true; S.ob = Object.assign(S.ob || {}, { [b.dataset.k]: b.dataset.v });
+  scr.querySelectorAll('.ob-opt').forEach(o => o.classList.toggle('on', o === b)); setTimeout(() => { scr._picked = false; if (obTop(scr)) ACT.obNext(); }, 550); };
+function finishOnboarding() { S.coins = 0; S.afterGift = attBox; S.tab = 'video'; reset('tab_video'); giftReceived(); } /* coin chỉ cộng khi bấm Claim (REQ-147) */
+
+/* Hộp quà toàn màn, Figma 1167:17256. Không có nút Back: REQ-147, hộp không đóng được. */
+function giftReceived() {
+  const p = $phone(), calm = obCalm(), d = document.createElement('div'); d.className = 'alertdim obg' + (calm ? ' calm' : '');
+  const bits = Array.from({ length: 20 }, (_, i) => `<i style="left:${(i * 37 + 11) % 96}%;top:${(i * 53 + 7) % 66 + 4}%;background:${['#efcbea', '#cecbf4', '#cdefda', '#f6f3cb', '#f0fe65'][i % 5]};animation-delay:${(i % 7) * .35}s"></i>`).join('');
+  d.innerHTML = `<img class="bg" src="${OBI}gift-bg.webp" alt=""><div class="bits" aria-hidden="true">${bits}</div>
+    <button class="box" data-x="open" aria-label="Open your gift"><img class="c" src="${OBI}gift-closed.webp" alt=""><img class="o" src="${OBI}gift-open.webp" alt=""></button>
+    <img class="coin" src="img/bigcoin.png" alt=""><div class="hint">Tap to open</div><div class="amt">+${NEW_GIFT} coins</div>
+    <button class="btn claim" data-x="claim">Claim ${NEW_GIFT} coins</button>${statusBar()}`;
+  const claimB = d.querySelector('[data-x=claim]'), box = d.querySelector('[data-x=open]'); claimB.disabled = true;
+  const open = () => { if (d.classList.contains('open')) return; d.classList.add('open'); box.disabled = true; if (!calm) burst(); setTimeout(() => { claimB.disabled = false; }, calm ? 0 : 900); };
+  box.onclick = open; if (calm) open(); /* giảm chuyển động: vào thẳng bản đã mở */
+  claimB.onclick = () => { d.remove(); S.coins += NEW_GIFT; S.histEmpty = false; rerender({ instant: true }); toast(`${NEW_GIFT} coins added`); if (S.afterGift) { const nx = S.afterGift; S.afterGift = null; setTimeout(nx, 900); } };
+  p.appendChild(d);
+}
+function attBox() { /* hộp hệ thống iOS (REQ-5); chữ theo Figma 1203:14917 */
+  alertBox({ title: 'Allow “Spark” to track your activity across other companies’ apps and websites?', msg: 'This helps us show you more relevant ads.', acts: [{ t: 'Ask App Not to Track' }, { t: 'Allow' }] });
+}
+
 /* boot + side jump list + phone scaling */
 const savePresetNow = () => { const b = stack[stack.length - 1].el.querySelector('[data-act="hairSave"]'); if (b && !S.bookmarks.has(presetId(b.dataset.grp || 'hair', curPreset(b.dataset.grp || 'hair')))) ACT.hairSave(b); return b; };
 const JUMPS = [
@@ -2441,11 +2541,12 @@ const JUMPS = [
   ['Generate video', [['Video · Generation settings (PM 25/12)', () => { reset('tab_video'); go('create', { id: 'neon' }); setTimeout(() => ACT.openSettings(), 800); }], ['Collection grid', () => { reset('tab_video'); go('grid', { title: '🔥 Trending AI Video' }); }], ['Template feed', () => { reset('tab_video'); go('feed', { id: 'neon' }); }], ['Create (1 photo)', () => { reset('tab_video'); go('create', { id: 'neon' }); }], ['Create (2 photos)', () => { reset('tab_video'); go('create', { id: 'neon', people: 2 }); }], ['Making your video', () => { reset('tab_video'); go('making', { id: 'neon' }); }], ['Video result', () => { reset('tab_video'); go('result', { id: 'neon' }); }], ['Result · failed', () => { reset('tab_video'); go('result', { id: 'neon', failed: true }); }]]],
   ['Feed · hiệu ứng (PM 01/12)', [['Nhún gợi ý vuốt (ngay)', () => { reset('tab_video'); go('feed', { id: 'neon' }); setTimeout(() => stack[stack.length - 1].el._pmNudge && stack[stack.length - 1].el._pmNudge(), 700); }], ['Lướt → tự hiện chi tiết (1,5 s)', () => { reset('tab_video'); go('feed', { id: 'neon' }); setTimeout(() => { const sc = stack[stack.length - 1].el.querySelector('.feedsc'); smoothScroll(sc, 'scrollTop', sc.clientHeight, 620, null, easeOutQuint); }, 700); }]]],
   ['Generate image', [['Photo · Generation settings (PM 24/12)', () => { reset('tab_photo'); go('create', { id: 'lavender' }); setTimeout(() => ACT.openSettings(), 800); }], ['Create (1 photo)', () => { reset('tab_photo'); go('create', { id: 'lavender' }); }], ['Create (2 photos)', () => { reset('tab_photo'); go('create', { id: 'lavender', people: 2 }); }], ['Photo result', () => { reset('tab_photo'); go('result', { id: 'lavender' }); }], ['Result · failed', () => { reset('tab_photo'); go('result', { id: 'lavender', failed: true }); }]]],
-  ['Tools → Hairstyle', [['Tools tab', () => reset('tab_tools')], ['Hairstyle detail', () => { reset('tab_tools'); go('hairDetail'); }], ['Create', () => { reset('tab_tools'); go('hairDetail', {}, 'none'); go('create', { id: 'wolf' }); }], ['First time · Guidelines', () => { S.guideAgreed = false; reset('tab_tools'); go('create', { id: 'wolf' }); setTimeout(() => ACT.addPhoto({ dataset: { i: 0 } }), 450); }], ['Choose a photo', () => { S.guideAgreed = true; hasRecent = true; reset('tab_tools'); go('create', { id: 'wolf' }); setTimeout(() => ACT.addPhoto({ dataset: { i: 0 } }), 450); }], ['Choose · no recent', () => { S.guideAgreed = true; hasRecent = false; reset('tab_tools'); go('create', { id: 'wolf' }); setTimeout(() => ACT.addPhoto({ dataset: { i: 0 } }), 450); }], ['Tool · Generation settings (PM 25/12)', () => { reset('tab_tools'); go('create', { id: 'wolf' }); setTimeout(() => ACT.openSettings(), 800); }], ['Camera Filter · same price (PM 25/12)', () => { reset('tab_tools'); go('create', { id: 'cf_noir' }); setTimeout(() => ACT.openSettings(), 800); }], ['Making your photo', () => { reset('tab_tools'); go('making', { id: 'wolf' }); }], ['Photo result', () => { reset('tab_tools'); go('result', { id: 'wolf' }); }], ['Result · failed', () => { reset('tab_tools'); go('result', { id: 'wolf', failed: true }); }], ['Gift received', () => { reset('tab_tools'); S.coins = 0; /* the gift is the first coins: 0 before Claim, 60 after (REQ-147) */ setTimeout(giftReceived, 300); }]]],
+  ['Tools → Hairstyle', [['Tools tab', () => reset('tab_tools')], ['Hairstyle detail', () => { reset('tab_tools'); go('hairDetail'); }], ['Create', () => { reset('tab_tools'); go('hairDetail', {}, 'none'); go('create', { id: 'wolf' }); }], ['First time · Guidelines', () => { S.guideAgreed = false; reset('tab_tools'); go('create', { id: 'wolf' }); setTimeout(() => ACT.addPhoto({ dataset: { i: 0 } }), 450); }], ['Choose a photo', () => { S.guideAgreed = true; hasRecent = true; reset('tab_tools'); go('create', { id: 'wolf' }); setTimeout(() => ACT.addPhoto({ dataset: { i: 0 } }), 450); }], ['Choose · no recent', () => { S.guideAgreed = true; hasRecent = false; reset('tab_tools'); go('create', { id: 'wolf' }); setTimeout(() => ACT.addPhoto({ dataset: { i: 0 } }), 450); }], ['Tool · Generation settings (PM 25/12)', () => { reset('tab_tools'); go('create', { id: 'wolf' }); setTimeout(() => ACT.openSettings(), 800); }], ['Camera Filter · same price (PM 25/12)', () => { reset('tab_tools'); go('create', { id: 'cf_noir' }); setTimeout(() => ACT.openSettings(), 800); }], ['Making your photo', () => { reset('tab_tools'); go('making', { id: 'wolf' }); }], ['Photo result', () => { reset('tab_tools'); go('result', { id: 'wolf' }); }], ['Result · failed', () => { reset('tab_tools'); go('result', { id: 'wolf', failed: true }); }], ['Gift received', () => { reset('tab_tools'); S.coins = 0; /* the gift is the first coins: 0 before Claim, 30 after (REQ-147) */ setTimeout(giftReceived, 300); }]]],
   ['Gallery → Queue & Library', [['Queue · empty', () => { QUEUE = { waiting: [], making: [], failed: [] }; S.galleryTab = 'queue'; reset('tab_gallery'); }], ['Queue', () => { QUEUE = { waiting: [{ img: 'aivid02', name: 'Mountain Ride' }], making: [{ img: 'witchcat', name: 'Moonlight Witch Cat', p: 62, eta: '~1 min' }, { img: '588cb40b6d', name: 'Neon Corridor', p: 20, eta: '~2 min' }], failed: [{ img: 'aivid02', name: 'Mountain Ride' }] }; S.galleryTab = 'queue'; reset('tab_gallery'); }], ['Queue · photo result', () => { S.galleryTab = 'queue'; reset('tab_gallery'); go('result', { id: 'wolf' }); }], ['Video · empty', () => { S.galEmpty = true; S.galleryTab = 'video'; reset('tab_gallery'); }], ['Video', () => { S.galEmpty = false; S.galSelect = null; S.galleryTab = 'video'; reset('tab_gallery'); }], ['Video · select mode', () => { S.galEmpty = false; S.galSelKind = 'video'; S.galSelect = new Set(['0-0', '0-1', '1-1']); S.galleryTab = 'video'; reset('tab_gallery'); }], ['Video viewer', () => { S.galleryTab = 'video'; reset('tab_gallery'); go('galView', { img: 'street', title: 'Neon Corridor', kind: 'video', g: 0, i: 0 }); }], ['Image · empty', () => { GAL_IMAGE = []; S.galSelect = null; S.galleryTab = 'image'; reset('tab_gallery'); }], ['Image', () => { GAL_IMAGE = ['beauty_1', '1b0f2344af', 'beauty_3', '06ccfcec0c', '412b08d966', '6bf99536b9', '84470c5150', 'beauty_2']; S.galSelect = null; S.galleryTab = 'image'; reset('tab_gallery'); }], ['Image · select mode', () => { S.galSelKind = 'image'; S.galSelect = new Set(['0', '5', '7']); S.galleryTab = 'image'; reset('tab_gallery'); }], ['Image viewer', () => { S.galleryTab = 'image'; reset('tab_gallery'); go('galView', { img: '06ccfcec0c', title: 'Neon Corridor', kind: 'photo', src: 'image', i: 3 }); }], ['Uploads · empty', () => { GAL_UPLOADS = []; S.galSelect = null; S.galleryTab = 'uploads'; reset('tab_gallery'); }], ['Uploads · grid', () => { GAL_UPLOADS = ['beauty_1', '1b0f2344af', 'beauty_3', '06ccfcec0c', '412b08d966', '6bf99536b9', '84470c5150', 'beauty_2']; S.galSelect = null; S.galleryTab = 'uploads'; reset('tab_gallery'); }]]],
   ['Profile → Coins & Account', [['Guest · no coins', () => { S.signedIn = false; S.pro = false; S.coins = 0; reset('tab_gallery'); go('profile'); }], ['Guest · coins', () => { S.signedIn = false; S.pro = false; S.coins = 480; reset('tab_gallery'); go('profile'); }], ['Sign in sheet', () => { S.signedIn = false; S.pro = false; reset('tab_gallery'); go('profile'); setTimeout(ACT.signIn, 450); }], ['Signed in · Free', () => { S.signedIn = true; S.pro = false; reset('tab_gallery'); go('profile'); }], ['Signed in · Pro', () => { S.signedIn = true; S.pro = true; S.planUsed = 690; S.coins = S.planTotal - S.planUsed; S.extraTotal = 0; reset('tab_gallery'); go('profile'); }], ['Signed in · Pro · plan used up', () => { S.signedIn = true; S.pro = true; S.planUsed = S.planTotal; S.coins = 450; S.extraTotal = 800; reset('tab_gallery'); go('profile'); }], ['Signed in · Pro · extra coins', () => { S.signedIn = true; S.pro = true; S.planUsed = 690; S.coins = S.planTotal - S.planUsed + 800; S.extraTotal = 1000; reset('tab_gallery'); go('profile'); }], ['Coin history · empty', () => { S.signedIn = true; S.pro = false; S.spent = false; S.histEmpty = true; S.coins = 480; reset('tab_gallery'); go('profile'); go('coinHistory'); }], ['Coin history · Pro', () => { S.signedIn = true; S.pro = true; reset('tab_gallery'); go('profile'); go('coinHistory'); }], ['Edit profile', () => { S.signedIn = true; reset('tab_gallery'); go('profile'); go('editProfile'); }], ['Refill coins', () => { reset('tab_gallery'); go('profile'); go('refill'); }], ['Top-up success · Spotlight', () => { reset('tab_gallery'); go('refill'); setTimeout(() => go('topup', {}, 'fade'), 450); }], ['Top-up success · Receipt', () => { reset('tab_gallery'); go('refill'); setTimeout(() => go('topup2', {}, 'fade'), 450); }], ['Paywall', () => { reset('tab_video'); go('paywall', {}, 'up'); }]]],
   ['Save to collection → Bookmarks', [['Feed · Save', () => { reset('tab_video'); go('feed', { id: 'cosmic' }); }], ['Save to collection sheet', () => { reset('tab_video'); go('feed', { id: 'cosmic' }); setTimeout(() => saveToCollection('cosmic'), 450); }], ['Preset · Saved + Collections (PM 23/12)', () => { reset('tab_tools'); go('hairDetail'); setTimeout(savePresetNow, 500); }], ['Preset · Save to collection sheet', () => { reset('tab_tools'); go('hairDetail'); setTimeout(() => { const b = savePresetNow(); if (b) setTimeout(() => saveToCollection(presetId(b.dataset.grp || 'hair', curPreset(b.dataset.grp || 'hair'))), 300); }, 500); }], ['Collection · tab Tool (PM 23/12)', () => { const id = presetId('hair', curPreset('hair')); if (!S.bookmarks.has(id)) { S.bookmarks.add(id); addToDefault(id); presetSaved(id, true); } S.galleryTab = 'bookmarks'; reset('tab_gallery'); S.colTab = 'tool'; go('collection', { id: 'default', _tabInit: 1 }); }], ['Gallery › Bookmarks', () => { S.galleryTab = 'bookmarks'; reset('tab_gallery'); }], ['Default collection', () => { S.galleryTab = 'bookmarks'; reset('tab_gallery'); go('collection', { id: 'default' }); }], ['Birthday ideas', () => { S.galleryTab = 'bookmarks'; reset('tab_gallery'); go('collection', { id: 'bday' }); }], ['Empty collection', () => { S.galleryTab = 'bookmarks'; reset('tab_gallery'); go('collection', { id: 'halloween' }); }]]],
-  ['PM draft P2/P3 (10/12)', [['Onboarding → gift → ATT', () => { setFirstUse(true); S.coins = 0; S.afterGift = null; S.tab = 'video'; reset('onboarding', { i: 0 }); }], ['Force update', () => reset('forceUpdate')], ['Maintenance', () => reset('maintenance')], ['Help Center', () => { reset('tab_gallery'); go('profile'); go('infoPage', { k: 'help' }); }], ['Trust Center', () => { reset('tab_gallery'); go('profile'); go('infoPage', { k: 'trust' }); }], ['Terms and Policies', () => { reset('tab_gallery'); go('profile'); go('infoPage', { k: 'terms' }); }]]],
+  ['Onboarding (29/12)', ['Start → gift → ATT', 'Gender', 'AI Photo', 'Age range', 'AI Video', 'AI Tools'].map((n, i) => [n, () => { setFirstUse(true); S.ob = {}; S.coins = 0; S.afterGift = null; S.tab = 'video'; reset('onboarding', { i }); }])],
+  ['PM draft P2/P3 (10/12)', [['Force update', () => reset('forceUpdate')], ['Maintenance', () => reset('maintenance')], ['Help Center', () => { reset('tab_gallery'); go('profile'); go('infoPage', { k: 'help' }); }], ['Trust Center', () => { reset('tab_gallery'); go('profile'); go('infoPage', { k: 'trust' }); }], ['Terms and Policies', () => { reset('tab_gallery'); go('profile'); go('infoPage', { k: 'terms' }); }]]],
 ];
 function buildJump() {
   const j = document.getElementById('jump'); if (!j) return;
@@ -2562,7 +2663,7 @@ const ITEMS = [
  {id:'B6',v:'b',ev:'Thiện chốt 10/12 (REQ-28): màn Result KHÔNG có menu ⋯ (đã gỡ bản nháp DR11). Viewer Gallery có Report (sheet chọn lý do và ghi chú, REQ-31). Nút Share sau Save to Album gửi chính tác phẩm (REQ-29). Trước đó: Result vẫn không có menu ⋯ (nút ✕, hàng Share, Save to Album). Viewer Gallery (video và ảnh) có ⋯ gồm Save to Photos, Share, Remake, Delete: thiếu Report và Contact us (REQ-28, REQ-31); xem N13.',go:gj('Gallery','Image viewer'),a:[{sel:'[data-act=galMore]'}],see:'N13'},
  {id:'B7',v:'b',ev:'Đã sửa 10/12: xoá một mục từ viewer xoá thật, hộp ghi from this device cho ảnh tải lên, viewer ảnh tải lên không còn Remake và không còn tên Neon Corridor (REQ-32, REQ-111). Chưa kiểm phần xác nhận REQ-21. Trước đó: Đúng một phần. Đường nhấn giữ → chọn → Delete → xác nhận: xoá thật (bấm thử: 8 → 7 ảnh). Đường mở ảnh → ⋯ → Delete: toast "Deleted 1 item" nhưng ảnh KHÔNG bị xoá (gallery.js ACT.galDel chỉ back()); viewer ảnh upload vẫn tên "Neon Corridor" và có Remake; hộp xoá chưa ghi lời xác nhận mất theo (REQ-21).',go:gj('Gallery','Uploads · grid'),a:[{sel:'.glp'}],tag:'B7 · REQ-19/21'},
  {id:'B8',v:'a',ev:'Queue › Waiting có Cancel, hộp "Cancel this creation?" ghi không bị trừ coin. Figma Flow (Copy) 01/12: lệch nhãn với Figma ("Keep editing" 48:1381 vs code "Keep it" gallery.js:107), không lệch PRD (chưa có REQ cho nhãn), giữ (a).',go:gj('Gallery','Queue'),a:[{sel:'[data-act=qCancel]'}]},
- {id:'B9',v:'b',ev:'Không có onboarding 3 trang giới thiệu AI Video, AI Photo, AI Tools (REQ-1) và hộp ATT (REQ-5). v2 có tour guide 5 bước (N18) và modal Gift received (N3).',go:gj('Tools','Gift received'),see:'N3'},
+ {id:'B9',v:'b',ev:'Đã dựng 29/12: onboarding sáu màn, hộp quà và ATT theo Figma Spark - Onboarding (Thái Thiện, 29/12) (DR12a, DR12b, DR12c). Tour guide đã bỏ (N18).',go:() => { base(); setFirstUse(true); S.coins = 0; reset('onboarding', { i: 0 }); },see:'DR12a'},
  {id:'B10',v:'b',ev:'Không có Settings theo REQ-60 (User ID, khối gói); thay bằng Profile "Credits & Account" (xem N5, N7). Figma Flow (Copy) 01/12: Profile (avatar 70:1233) gom luôn Settings: Preferences (App language, Notification, Coin history, Share the app, Delete my data) và Feedback & about (Help Center, Trust Center, Terms and Policies, Clear cache, Version); code v2 đã đúng như vậy (profile.js:53-54). Tức Long gộp Settings vào Profile theo designer; PRD REQ-60 vẫn là Settings từ bánh răng ở Gallery, không avatar.',go:signedProfile(false),see:'N5'},
  {id:'B13',v:'b',ev:'Coin history có dòng Purchase, Renew, Refund và bộ lọc All / Spent / Added; PRD: chỉ dòng tiêu thụ, không nhãn trạng thái (xem N7).',go:signedProfile(true,() => go('coinHistory'),900),see:'N7'},
  {id:'B14',v:'a',ev:'PM 22/12 (REQ-44): sheet Notification có 3 công tắc và trạng thái máy tắt thông báo (xem DR21a). Đúng PRD.',go:signedProfile(false,() => ACT.notif(),900),a:[{text:'Notification'}]},
@@ -2597,7 +2698,7 @@ const ITEMS = [
  /* new items (Figma v2 vs PM decisions) */
  {id:'N1',v:'a',nw:1,title:'Save to collection, Default collection, New collection, Rename, Delete, Bookmarks as a grid of collections',req:'REQ-11, REQ-114, REQ-115',ev:'Cập nhật 20/12: bookmark collection ĐÃ có REQ (REQ-114, REQ-115: Default collection, lưới 2 cột, card preset; nhãn Tool: Đã bỏ 23/12, Thiện sửa); Thiện 20/12 nhận thêm lọc Video / Photo trong collection (Figma B2-21; preset công cụ tính là Photo). Ghi chú cũ "bỏ Collection 25/11" không còn đúng với tài liệu v1.11; REQ-72 vẫn ghi "Đã bỏ": Docu cần rà lại. Figma Flow (Copy) có Save → toast Collections, Collection grid, lane Bookmarks (connector 52:1180 tới 52:1252, 49:1413). Đã bấm thật: mở Default collection, ⋯ Rename / Delete, New collection, Save to collection (chọn, tạo mới).',go:gj('Save to','Gallery › Bookmarks'),a:[{sel:'[data-act=galTab][data-v=bookmarks]'},{sel:'[data-act=feedSave]'},{text:'Save to collection'},{sel:'.tb .ttl',scr:'collection'}],tag:'N1 · REQ-114, REQ-115'},
  {id:'N2',v:'b',nw:1,title:'Two-photo template ("Add 2 photos", Photo 1 / Photo 2)',req:'REQ-87, REQ-88 (đã bỏ khỏi v1, 22/11)',ev:'Create (2 photos) và các mẫu 2 ảnh (Paper Cut Portrait, Sky Pool Duo). PRD v1 chỉ có mẫu một ảnh.',go:gj('Generate video','Create (2 photos)'),a:[{text:'Add 2 photos'}],tag:'N2 · REQ-87/88 đã bỏ v1'},
- {id:'N3',v:'b',nw:1,title:'Gift received modal ("Your gift has arrived!", +60) and guest default of 480 coins',req:'REQ-3',ev:'Đã sửa 10/12: hộp quà nay ghi +60 và Claim 60 coins (REQ-3, bảng giá 10/12), Coins never expire, không nêu Hair Color (REQ-147); jump Gift received đặt số dư 0 trước khi Claim. Còn lệch: hộp vẫn chỉ mở bằng jump, chưa có trong luồng thật sau onboarding. Trước đó: PRD: quà người mới báo ngay sau onboarding ("A welcome gift for you", nút Start creating), số coin do Dashboard đặt (2 lần giá Photo Remix mặc định), không ghi số ảnh. v2: modal chỉ do jump của Long dựng (main.js, jump "Gift received"), không có trong luồng thật, và hiện trên tab Tools; 480 cứng, cũng là số dư mặc định của khách (S.coins) và copy khác.',go:gj('Tools','Gift received'),a:[{text:'Tap to open'}],tag:'N3 · REQ-3 · copy khác'},
+ {id:'N3',v:'b',nw:1,title:'Gift box, +30 coins',req:'REQ-3, REQ-147',ev:'Đã sửa 29/12: hộp quà toàn màn theo Figma 1167:17256, +30 coins, Claim 30 coins (Thiện chốt 28/12: 30 coin). Hiện ngay sau onboarding trong luồng thật (DR12b); jump Gift received vẫn mở riêng được. Không có nút Back dù Figma có vẽ, vì hộp không đóng được (REQ-147).',go:gj('Tools','Gift received'),a:[{text:'Tap to open'}],tag:'N3 · REQ-3'},
  {id:'N4',v:'a',nw:1,title:'"100 bonus Credits/month", bonus coins and "Valid until 26 Nov, 2027" on the top-up screens (Gift · Claim offer)',req:'chưa có REQ (REQ-50, REQ-51, REQ-58)',ev:'Đã sửa 10/12: đã bỏ 100 bonus Credits/month và Valid until / valid for 1 year; coin thưởng của pack nay có REQ-50/51. Trước đó: Coin thưởng hằng tháng và bonus khi mua pack chưa có REQ; "Valid until" / "Credits valid for 1 year" trái REQ-58 (coin không hết hạn). Các phương án Gift · Claim offer (cả shots2/gift3.png) chính là màn Top-up success (profile.js SCREENS.topup, topup2). "First Week 80% OFF" không thuộc mục này: xem B12, REQ-59.',go:gj('Profile','Top-up success · Receipt'),a:[{text:'Valid until',scr:'topup2'},{text:'Bonus',scr:'topup2'},{text:'100 bonus Credits',at:'above'}],tag:'N4 · chưa có REQ'},
  {id:'N5',v:'b',dec:1,nw:1,title:'Profile, Sign in (Apple / Google), Switch account, Sign out, avatar, "Credits & Account"',req:'chưa có REQ; ngược REQ-60 (Thiện chốt 23/11: không tài khoản, không avatar)',ev:'PRD: app không đăng nhập, Gallery và coin gắn với thiết bị, Settings có User ID, không avatar. Cần chốt: Long bỏ, hay PM đổi quyết định. Figma Flow (Copy) 01/12: Profile (avatar 70:1233) gom luôn Settings: Preferences (App language, Notification, Coin history, Share the app, Delete my data) và Feedback & about (Help Center, Trust Center, Terms and Policies, Clear cache, Version); code v2 đã đúng như vậy (profile.js:53-54). Tức Long gộp Settings vào Profile theo designer; PRD REQ-60 vẫn là Settings từ bánh răng ở Gallery, không avatar.',go:gj('Profile','Guest · coins'),a:[{sel:'[data-act=signIn]'},{sel:'[data-act=editProfile]',scr:'profile'}],tag:'N5 · chưa có REQ'},
  {id:'N6',v:'b',nw:1,title:'Edit profile: Birthday, Gender, Username (Edit username), Bio, profile picture',req:'REQ-140 (ngày sinh, giới tính)',ev:'Cập nhật 10/12: PRD nay có REQ-140 cho ngày sinh và giới tính (chặn dưới 18 tuổi, xem DR9); username, bio, ảnh đại diện cần đối chiếu lại với REQ-136 tới REQ-142. Trước đó: Tra PRD (vi, current/): không có REQ cho ngày sinh, giới tính, username (kể cả sheet Edit username và luật 30 ngày), bio, ảnh đại diện. Cùng lệch với N5.',go:signedProfile(true,() => go('editProfile'),900),a:[{text:'Birthday',scr:'editProfile'}],tag:'N6 · Birthday · chưa có REQ'},
@@ -2613,7 +2714,7 @@ const ITEMS = [
  {id:'N16',v:'a',nw:1,title:'Empty states of Queue, Video, Image, Uploads with "Start creating" (→ Video / Photo tab)',req:'design/screens-errors (Gallery trống lần đầu)',ev:'Có trạng thái rỗng cho mọi tab Gallery, nút Start creating mở tab Video hoặc Photo. Wireframe PRD ghi "Your creations show up here" và nút Browse templates: khác copy, không phải REQ.',go:gj('Gallery','Image · empty'),a:[{sel:'[data-act=galCreatePhoto]'}]},
  {id:'N17',v:'a',nw:1,title:'Queue › photo result and "Neon Corridor is ready" toast with View',req:'REQ-46, REQ-28',ev:'Từ Queue (thẻ đang làm xong, toast View) mở màn result của ảnh; đúng luồng, màn result xem A21.',go:gj('Gallery','Queue · photo result'),a:[{sel:'.tb'}]},
  {id:'N18',v:'a',nw:1,title:'Tour guide / coach marks removed (PM 01/12)',req:'chưa có REQ (REQ-1 onboarding 3 phần, REQ-3, REQ-5)',ev:'ĐÃ BỎ trong nhánh PM (anh Thiện chốt 01/12/2026): tour() không hiện bước nào (core.js PM_NO_TOUR), bỏ nhóm jump "Tour guide" (main.js). Bản Long vẫn có tour 5 bước lần đầu dùng: Long cần bỏ theo.',go:gj('App','Video tab')},
- {id:'N19',v:'b',dec:1,nw:1,title:'Full-screen feature carousel (Photoshoots, Daily Shots, AI Chat, Hot Trends)',req:'REQ-1 (onboarding)',ev:'Chỉ có trong Figma (shots2/carousel.png), chưa có trong code của Long. PRD: onboarding giới thiệu AI Video, AI Photo, AI Tools; tên "Photoshoots", "Daily Shots", "AI Chat", "Hot Trends" không có trong PRD ("AI Chat không thuộc v1" là suy ra từ phạm vi v1, PRD không nói thẳng). Cần chốt khi Long dựng.',go:gj('App','Video tab')},
+ {id:'N19',v:'b',nw:1,title:'Full-screen feature carousel (Photoshoots, Daily Shots, AI Chat, Hot Trends)',req:'REQ-1 (onboarding)',ev:'Đã thay 29/12 bằng onboarding sáu màn (DR12a). Trước đó: chỉ có trong Figma (shots2/carousel.png), chưa có trong code của Long. PRD: onboarding giới thiệu AI Video, AI Photo, AI Tools; tên "Photoshoots", "Daily Shots", "AI Chat", "Hot Trends" không có trong PRD ("AI Chat không thuộc v1" là suy ra từ phạm vi v1, PRD không nói thẳng). Cần chốt khi Long dựng.',go:gj('App','Video tab')},
  {id:'N20',v:'a',nw:1,title:'Result screens use a close button (✕) instead of Back',req:'REQ-28, REQ-29',ev:'REQ-28/29 không quy định nút đóng; ✕ đúng với màn cuối của luồng (resultBack về tab). Không lệch.',go:gj('Generate video','Video result'),a:[{sel:'[data-act=resultBack]'}]},
  {id:'F1',v:'f',nw:1,title:'No coin price on grid cards (category grid, collection grid)',req:'REQ-73, REQ-74',ev:'ĐÃ SỬA trong nhánh này (flow.js gridCard, bookmarks.js colCard). Giá chỉ còn ở dòng dưới Create (PM 10/12, REQ-9: feed bỏ hẳn giá). Figma Flow (Copy) 36:1388 (Collection grid) vẫn có giá "100" trên card: PM giữ quyết định 26/11, không đưa giá lại.',go:gj('Generate video','Collection grid'),a:[{sel:'.mcard'}]},
  {id:'F2',v:'a',nw:1,title:'Duration reads Short / Long, never 5s / 10s',req:'REQ-17, REQ-74',ev:'v2 đã đúng (settings Short / Long). Màn Making và Queue theo phút, giữ nguyên.',go:() => { gj('Generate video','Create (1 photo)')(); later(() => ACT.openSettings(), 800); },a:[{text:'Short'}]},
@@ -2653,9 +2754,9 @@ const ITEMS = [
  {id:'DR5f',v:'d',only:1,nw:1,title:'Expired plan: Renew plan at the top of Profile opens the Paywall',req:'REQ-54, REQ-60',tag:'PM draft · REQ-54',ev:'Thiện chốt 10/12 (DR5). Người đã đăng nhập có gói hết hạn: đầu Profile có dòng "Your plan has ended" và nút Renew plan; bấm mở Paywall. Mua xong thì khối biến mất.',go:() => { base(); S.signedIn = true; S.pro = false; S.planExpired = true; reset('tab_gallery'); go('profile'); },a:[{text:'Renew plan',scr:'profile'}]},
  {id:'DR10g',v:'d',only:1,nw:1,title:'Contact us: send failed',req:'REQ-63',tag:'PM draft · REQ-63',ev:'Mục P1-10. Gửi không được: dòng đỏ "Couldn\'t send your message. Check your connection and try again." trên nút, tin nhắn giữ nguyên để gửi lại. Go điền sẵn rồi bấm Send với kết quả lỗi.',go:() => { base(); S.sendFail = true; reset('tab_gallery'); go('profile'); later(() => go('contact', {}), 700); later(() => { const e = stack[stack.length - 1].el; const em = e.querySelector('#ctEmail'), ms = e.querySelector('#ctMsg'); em.value = 'su@example.com'; ms.value = 'My coins are missing after a purchase.'; ms.dispatchEvent(new Event('input')); }, 1300); later(() => tapSel('#ctSend'), 1700); },a:[{sel:'#ctFail',scr:'contact',at:'above'}]},
  /* ---- PM 10/12 P2 + P3 drafts, DR12 to DR26 (man-can-ve-cho-designer.md items 11 to 24; item 25 Android has no draft) ---- */
- {id:'DR12a',v:'d',only:1,nw:1,title:'Onboarding: AI Video, AI Photo, AI Tools (three slides, Skip)',req:'REQ-1',tag:'PM draft · REQ-1',ev:'Mục P2-11. Ba slide giới thiệu AI Video, AI Photo, AI Tools, có Skip ở mọi slide, một lần trên mỗi thiết bị. Go mở slide đầu; bấm Next hoặc Get started thì sang hộp quà (DR12b). Onboarding không tự chạy khi mở trang (để lời giải thích và các Go khác vẫn vào thẳng app); chạy bằng Go này hoặc nhóm "Trạng thái app" ở cột trái. Hình và chữ là bản mẫu.',go:() => { base(); setFirstUse(true); S.coins = 0; reset('onboarding', { i: 0 }); },a:[{sel:'[data-act=obNext]',scr:'onboarding'}]},
- {id:'DR12b',v:'d',only:1,nw:1,title:'Gift box right after onboarding: Your gift has arrived!, Claim 60 coins',req:'REQ-147, REQ-3',tag:'PM draft · REQ-147',ev:'Mục P2-11 (khoảng trống C1). Go chạy hết onboarding bằng cú bấm thật: hộp quà hiện ngay sau Get started, không đóng được, số dư vẫn 0 đến khi bấm Claim 60 coins (không cộng đôi). Câu chữ chỉ nêu công cụ có trong bản phát hành (Hairstyle).',go:() => { base(); setFirstUse(true); S.coins = 0; reset('onboarding', { i: 0 }); later(() => tapSel('[data-act=obNext]'), 900); later(() => tapSel('[data-act=obNext]'), 1700); later(() => tapSel('[data-act=obNext]'), 2500); later(() => tapSel('[data-x=open]'), 4500); },a:[{sel:'[data-x=claim]'}],tries:50},
- {id:'DR12c',v:'d',only:1,nw:1,title:'Tracking box (iOS ATT) right after Claim',req:'REQ-5',tag:'PM draft · REQ-5',ev:'Mục P2-11. Sau khi bấm Claim 60 coins, trên iOS hiện hộp hệ điều hành hỏi theo dõi quảng cáo; từ chối vẫn dùng app bình thường. Đây là hộp của hệ điều hành, chỉ dựng để thấy thứ tự (onboarding, hộp quà, ATT), designer không vẽ.',go:() => { base(); setFirstUse(true); S.coins = 0; reset('onboarding', { i: 0 }); later(() => tapSel('[data-act=obNext]'), 900); later(() => tapSel('[data-act=obNext]'), 1700); later(() => tapSel('[data-act=obNext]'), 2500); later(() => tapSel('[data-x=open]'), 4500); later(() => tapSel('[data-x=claim]'), 6400); },a:[{sel:'.alert',at:'above'}],tries:80},
+ {id:'DR12a',v:'d',only:1,nw:1,title:'Onboarding, six screens: welcome, gender, AI Photo, age range, AI Video, AI Tools',req:'REQ-1',tag:'PM · REQ-1',ev:'Hình, bố cục, chuyển động theo Figma Spark - Onboarding 1129:9089 (Thái Thiện, 29/12). Giữ theo kịch bản Thiện chốt 29/12: nút Continue ở mọi màn giới thiệu, Skip ở cả sáu màn sang thẳng hộp quà, chữ màn AI Video, tên và thứ tự sáu công cụ của tab Tools, nhãn Your photo. Khác với Figma: xem pm-docs/figma-sync-20261229-onboarding/figma-delta.md. Video là clip minh hoạ, chờ video thật của designer. Onboarding không tự chạy khi mở trang.',go:() => { base(); setFirstUse(true); S.coins = 0; reset('onboarding', { i: 0 }); },a:[{sel:'[data-act=obNext]',scr:'onboarding'}]},
+ {id:'DR12b',v:'d',only:1,nw:1,title:'Gift box right after onboarding: Tap to open, +30 coins, Claim 30 coins',req:'REQ-147, REQ-3',tag:'PM · REQ-147',ev:'Go mở màn AI Tools rồi bấm Continue thật: hộp quà hiện ngay, không đóng được, số dư vẫn 0 đến khi bấm Claim 30 coins (không cộng đôi). Hình theo Figma 1167:17256.',go:() => { base(); setFirstUse(true); S.coins = 0; reset('onboarding', { i: 5 }); later(() => tapSel('[data-act=obNext]'), 900); later(() => tapSel('[data-x=open]'), 2600); },a:[{sel:'[data-x=claim]'}],tries:50},
+ {id:'DR12c',v:'d',only:1,nw:1,title:'Tracking box (iOS ATT) right after Claim',req:'REQ-5',tag:'PM · REQ-5',ev:'Sau khi bấm Claim 30 coins, trên iOS hiện hộp hệ điều hành hỏi theo dõi quảng cáo, chữ theo Figma 1203:14917; từ chối vẫn dùng app bình thường.',go:() => { base(); setFirstUse(true); S.coins = 0; reset('onboarding', { i: 5 }); later(() => tapSel('[data-act=obNext]'), 900); later(() => tapSel('[data-x=open]'), 2600); later(() => tapSel('[data-x=claim]'), 4600); },a:[{sel:'.alert',at:'above'}],tries:80},
  {id:'DR13a',v:'d',only:1,nw:1,title:'Force update screen (cannot be closed, opens the store)',req:'REQ-6',tag:'PM draft · REQ-6',ev:'Mục P2-12. Màn toàn trang, không đóng được, một nút Update mở store. Ghi rõ lượt đang chờ và đang làm vẫn chạy tiếp. Bật từ xa, không cần bản mới.',go:() => { base(); reset('forceUpdate'); },a:[{sel:'[data-act=storeOpen]',scr:'forceUpdate'}]},
  {id:'DR13b',v:'d',only:1,nw:1,title:'Maintenance screen with the expected time',req:'REQ-6',tag:'PM draft · REQ-6',ev:'Mục P2-12. Màn toàn trang ghi giờ dự kiến quay lại (mẫu 3:00 PM), nút Check again. Lượt đang chờ và đang làm vẫn chạy tiếp.',go:() => { base(); reset('maintenance'); },a:[{sel:'[data-act=maintCheck]',scr:'maintenance'}]},
  {id:'DR14a',v:'d',only:1,nw:1,title:'Photo check failed: child in the photo',req:'REQ-105, REQ-23',tag:'PM draft · REQ-105',ev:'Mục P2-13. Viền đỏ, nhãn "Child in photo", một câu cách sửa, nút Change; Create xám, coin giữ nguyên. Go đặt ảnh ở trạng thái này trên màn Create.',go:chkGo('child'),a:[{sel:'.pill.bad',scr:'create'}]},
