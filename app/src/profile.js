@@ -121,7 +121,7 @@ ACT.doSignIn = () => { closeSheet(); S.signedIn = true; const n = stack.filter(x
 /* PM 10/12 (REQ-57): sample lines; renew lines only for people with a plan; a guest sees the lines of this device (gift, spend, packs) */
 const HIST = [['TODAY', [['Neon Corridor', 'Video', '11:42 AM', -200, '3188779628'], ['Coin pack · 750 coins', 'Purchase', '8:05 PM', 750, 'cart'], ['Bonus · Coin pack', 'Bonus', '8:05 PM', 50, 'gift'], ['Plan coins expired · Weekly', 'Expired', '12:00 AM', -310, 'clock', 'pro'], ['Renew · Weekly plan', 'Renew', '8:05 PM', 1000, 'retry', 'pro'], ['Lavender Birthday', 'Image', '10:15 AM', -30, '0e4cddc53b'], ['Color Change', 'Photo', '9:03 AM', -15, '8495a865f8']]],
 ['NOV 24, 2026', [['Neon Corridor', 'Video', '11:42 AM', -200, '3188779628'], ['Refund · Failed render', 'Photo', '8:05 PM', 30, 'refund']]],
-['NOV 16, 2026', [['Support credit', 'Adjustment', '2:10 PM', 30, 'sparkles'], ['Welcome gift', 'Gift', '9:41 AM', 60, 'gift']]]]; /* PM 10/12 (REQ-57): Expired (plan only), Bonus, Gift, Adjustment lines */
+['NOV 16, 2026', [['Support credit', 'Adjustment', '2:10 PM', 30, 'sparkles'], ['Welcome gift', 'Gift', '9:41 AM', NEW_GIFT, 'gift']]]]; /* PM 10/12 (REQ-57): Expired (plan only), Bonus, Gift, Adjustment lines */
 SCREENS.coinHistory = ({ filter = 'All' } = {}) => {
   const empty = S.histEmpty && !S.pro && !S.spent; /* PM 10/12 (REQ-57): a guest sees the history of this device; only a device with no activity yet is empty */
   const row = ([n, k, t, d, im]) => { const isImg = /^[0-9a-f]{10}$/.test(im);
@@ -276,35 +276,57 @@ function burst() { const p = $phone(); for (let i = 0; i < 26; i++) { const s = 
 ACT.continueCreating = () => { const i = stack.findIndex(s => s.name === 'create'); if (i >= 0) back(stack.length - 1 - i); else back(); };
 ACT.histFromTopup = () => { S.signedIn = true; replace('coinHistory', {}); };
 
-/* Paywall — PM 10/12/2026 (REQ-49, REQ-59, REQ-58, REQ-50): Weekly (first week $2.99, pre-selected) and Monthly; price line right above Claim offer (first week, renewal, how to cancel); footer with Terms of use. No Yearly, no monthly bonus coins, no discount badge. */
-SCREENS.paywall = ({ sel = 0 } = {}) => {
-  const W = PLANS.Weekly, M = PLANS.Monthly;
-  const plans = [['Weekly', `${fmt(W.coins)} coins per week`, W.price, `(${W.perWeek}/week)`, 'First week ' + W.firstPrice], ['Monthly', `${fmt(M.coins)} coins per month`, M.price, `($${(19.99 * 12 / 52).toFixed(2)}/week)`, '']];
-  const offer = sel === 0 ? `First week ${W.firstPrice} (${W.firstCoins} coins), then ${W.price} per week. Cancel anytime in App Store or Google Play settings.` : `${M.price} per month. Cancel anytime in App Store or Google Play settings.`;
+/* Paywall — PM 30/12/2026, theo Figma 3606:4867 "Paywall · First week offer" (REQ-49, REQ-59, REQ-156).
+   Glance: người mới bấm JOIN NOW hoặc Go Pro; 2 giây thấy ảnh kết quả rồi hai gói kèm giá; lùi lại: dòng tự gia hạn, link chân trang.
+   Bốn slide tự chạy, vuốt được; slide 1 và 4 có video thật (Savanna Lion Encounter, Kitchen Floor Shuffle).
+   Ba trạng thái Figma chưa vẽ, dựng theo tài liệu: hết ưu đãi (S.introUsed), không tải được gói (S.plansFail), thiết bị bị chặn mua (S.purchaseBlocked). */
+const PW_SLIDES = [['AI Video', 'Bring your selfie to life'], ['AI Photo', 'New looks from a single selfie'], ['AI Editing', 'Change your hair, light and outfit'], ['Creative Effects', 'Playful styles, no prompt needed']];
+const pwArt = [
+  () => `<video class="pw-v1" src="img/pw/s1.mp4" poster="img/pw/s1.jpg" muted loop playsinline preload="auto"></video>`,
+  () => `<img src="img/pw/s2.jpg" alt="">`,
+  () => `<img class="pw-after" src="img/pw/s3a.jpg" alt=""><div class="pw-before"><img src="img/pw/s3b.jpg" alt=""></div><div class="pw-line"><span class="circ s glass">${ic('lr')}</span></div>`,
+  () => `<img src="img/pw/s4.jpg" alt=""><video class="pw-v4" src="img/pw/s4.mp4" muted loop playsinline preload="auto"></video><i class="pw-bd" style="left:88px;top:214.6px;background-position:-88px -214.6px"></i><i class="pw-bd" style="left:268.5px;top:257.3px;background-position:-268.5px -257.3px"></i>`,
+];
+const PW_UNLOCK = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><rect x="3" y="11" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M13 11V7.5a4 4 0 0 1 8 0V10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+SCREENS.paywall = ({ sel = 0, slide = 0 } = {}) => {
+  const W = PLANS.Weekly, M = PLANS.Monthly, offer = !S.introUsed, fail = !!S.plansFail, blocked = S.purchaseBlocked;
+  const radio = on => `<span class="pw-rad ${on ? 'on' : ''}">${on ? ic('check') : ''}</span>`;
+  const flat = (i, name, P) => `<button class="pw-card flat ${sel === i ? 'on' : ''}" data-act="plan" data-i="${i}" aria-pressed="${sel === i}">${radio(sel === i)}<span class="pw-n"><b>${name}</b><small>${fmt(P.coins)} coins</small></span><span class="pw-p"><b>${P.price}</b><small> / ${P.per}</small></span></button>`;
+  const weekly = offer ? `<button class="pw-card ${sel === 0 ? 'on' : ''}" data-act="plan" data-i="0" aria-pressed="${sel === 0}"><span class="pw-r">${radio(sel === 0)}<b>Weekly</b></span>
+      <span class="pw-r step"><i class="pw-m now">${PW_UNLOCK}</i><b class="st">First week</b><small>${W.firstCoins} coins</small><span class="pw-p"><b>${W.firstPrice}</b></span></span>
+      <span class="pw-r step"><i class="pw-m">${ic('retry')}</i><b class="st">Then</b><small>${fmt(W.coins)} coins</small><span class="pw-p"><b>${W.price}</b><small> / week</small></span></span></button>` : flat(0, 'Weekly', W);
+  const note = (t, b, act) => `<div class="pw-note"><span>${t}</span><button class="btn glass" data-act="${act}">${b}</button></div>`;
+  const plans = blocked ? note('Purchases are unavailable on this device', 'Contact us', 'pwContact') : fail ? note('Plans didn’t load', 'Try again', 'pwRetry') : weekly + flat(1, 'Monthly', M);
   return {
-  html: `<div class="abs ba" style="left:0;top:0;width:402px;height:500px;overflow:hidden">
-    <img src="${IMG('4acd41b598')}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(1.4px) saturate(.7) contrast(.9)" alt="">
-    <div class="baR" style="position:absolute;inset:0;clip-path:inset(0 0 0 50%)"><img src="${IMG('789eeedb44')}" style="width:100%;height:100%;object-fit:cover" alt=""></div>
-    <div class="baL" style="position:absolute;top:0;bottom:0;left:50%;width:1px;background:rgba(255,255,255,.7)"><span class="circ xs glass" style="position:absolute;left:-18px;top:220px">${ic('lr')}</span></div>
-    <span class="twk" style="left:300px;top:120px">✦</span><span class="twk" style="left:330px;top:170px;font-size:16px;animation-delay:.6s">✦</span><span class="twk" style="left:80px;top:300px;font-size:14px;animation-delay:1.1s">✦</span>
-    <div class="abs" style="left:0;bottom:0;width:100%;height:220px;background:linear-gradient(transparent,#000)"></div></div>
+  html: `<div class="pw-hero" aria-roledescription="carousel"><div class="pw-track">${[0, 1, 2, 3, 0].map((k, i) => `<div class="pw-s" data-k="${k}"${i === 4 ? ' aria-hidden="true"' : ''}>${pwArt[k]()}</div>`).join('')}</div><div class="pw-shade"></div>
+    <div class="pw-track pw-caps">${[0, 1, 2, 3, 0].map((k, i) => `<div class="pw-c"${i === 4 ? ' aria-hidden="true"' : ''}><b>${PW_SLIDES[k][0]}</b><span>${PW_SLIDES[k][1]}</span></div>`).join('')}</div>
+    <div class="pw-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
   <div class="tb">${closeBtn()}</div>
-  <div class="abs" style="left:16px;right:16px;top:394px"><div class="t2">Go Pro with Spark</div><div class="shs" style="margin-top:4px">Coins for videos, photos and tools</div>
-    <div class="dots" style="margin-top:10px;gap:4px;display:flex"><i class="on" style="width:16px"></i><i></i><i></i><i></i><i></i></div></div>
-  <div class="abs" style="left:16px;right:16px;top:496px;display:flex;flex-direction:column;gap:12px">${plans.map(([a, b, p, q, tag], i) => `<button class="press" data-act="plan" data-i="${i}" style="position:relative;height:64px;border-radius:20px;background:rgba(28,28,30,.95);display:flex;align-items:center;gap:12px;padding:0 16px;text-align:left;${i === sel ? 'box-shadow:inset 0 0 0 1.5px #fff' : ''}">
-    <span class="cbx ${i === sel ? 'on' : ''}" style="${i === sel ? 'background:#fff' : ''}">${ic('check')}</span><span style="flex:1"><span class="shs" style="display:block">${a}</span><span class="fns n5">${b}</span></span><span style="text-align:right"><span class="shs" style="display:block">${p}</span><span class="fns n5">${q}</span></span>
-    ${tag ? `<span class="pill" style="position:absolute;right:12px;top:-10px;height:20px;font-size:11px;background:#fff;color:#000;font-weight:700">${tag}</span>` : ''}</button>`).join('')}</div>
-  <div class="abs" style="left:16px;right:16px;top:672px"><div class="fns ctr n5 payoffer" style="line-height:16px;height:32px;padding:0 4px">${offer}</div>
-    <button class="btn glass pastel" style="height:50px;margin-top:10px" data-act="claim">Claim offer</button>
-    <div class="fns ctr n5" style="margin-top:8px;line-height:16px">Plan coins reset each billing period; coin packs never expire.</div>
-    <div class="ctr n6" style="font-size:11px;margin-top:8px">${['Terms of use', 'Contact Us', 'Privacy Policy', 'Restore Purchases'].map(l => `<button data-act="payLink" data-v="${l}" style="font-size:11px;text-decoration:underline;color:inherit">${l}</button>`).join(' · ')}</div></div>`,
-  mount(el) { const R = el.querySelector('.baR'), L = el.querySelector('.baL'); let t = 0, drag = false; const set = x => { R.style.clipPath = `inset(0 0 0 ${x}%)`; L.style.left = x + '%'; };
-    const box = el.querySelector('.ba'); const mv = e => { if (!drag) return; const r = box.getBoundingClientRect(); set(Math.max(5, Math.min(95, ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) / r.width * 100))); };
-    box.addEventListener('pointerdown', e => { drag = true; mv(e); }); addEventListener('pointermove', mv); addEventListener('pointerup', () => drag = false);
-    el._iv = setInterval(() => { if (drag || !el.isConnected || matchMedia('(prefers-reduced-motion: reduce)').matches) return; t += .03; set(50 + Math.sin(t) * 22); }, 30); }
+  <div class="pw-plans">${plans}
+    ${blocked || fail ? '' : '<div class="payoffer">Renews automatically. Cancel anytime.</div>'}
+    ${blocked ? '' : `<button class="btn glass pastel pw-buy" data-act="claim" ${fail ? 'disabled' : ''}>${!fail && offer && sel === 0 ? 'Claim offer' : 'Subscribe'}</button>`}
+    <div class="pw-foot"><span><button data-act="payLink" data-v="Terms of use">Terms</button> &amp; <button data-act="payLink" data-v="Privacy Policy">Privacy</button></span><i></i><button data-act="payLink" data-v="Restore Purchases">Restore Purchase</button></div></div>`,
+  mount(el) {
+    const hero = el.querySelector('.pw-hero'), tr = [...el.querySelectorAll('.pw-track')], dots = [...el.querySelectorAll('.pw-dots i')], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const args = stack.find(s => s.el === el)?.args || {}; let i = slide, tm, x0 = null, y0 = 0, dx = 0, cmp = false;
+    const show = (anim = true) => { tr.forEach(t => { t.style.transition = anim && !still ? '' : 'none'; t.style.transform = `translateX(${-402 * i + dx}px)`; });
+      dots.forEach((d, k) => d.classList.toggle('on', k === i % 4)); args.slide = i % 4;
+      el.querySelectorAll('.pw-s').forEach((s, k) => s.querySelectorAll('video').forEach(v => { if (k === i && !still) v.play().catch(() => { }); else v.pause(); })); };
+    const wait = () => { clearTimeout(tm); if (!still) tm = setTimeout(() => { if (!el.isConnected) return; if (el.style.display !== 'none' && x0 === null) go1(1); else wait(); }, 4000); };
+    const go1 = d => { if (i === 4) { i = 0; show(false); hero.offsetWidth; } if (d < 0 && i === 0) { i = 4; show(false); hero.offsetWidth; } i += d; show(); wait(); if (i === 4) setTimeout(() => { if (el.isConnected && i === 4 && x0 === null) { i = 0; show(false); } }, 460); };
+    const B = el.querySelector('.pw-before'), L = el.querySelector('.pw-line');
+    const cut = x => { x = Math.max(24, Math.min(201, x)); B.style.width = x + 'px'; L.style.left = x + 'px'; };
+    const k = () => hero.getBoundingClientRect().width / 402;
+    hero.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; cmp = !!e.target.closest('.pw-line'); try { hero.setPointerCapture(e.pointerId); } catch (_) { } });
+    hero.addEventListener('pointermove', e => { if (x0 === null) return; if (cmp) return cut((e.clientX - hero.getBoundingClientRect().left) / k()); dx = (e.clientX - x0) / k(); show(false); });
+    const up = () => { if (x0 === null) return; x0 = null; const d = dx; dx = 0; if (cmp) { cmp = false; return wait(); } if (Math.abs(d) > 50) go1(d < 0 ? 1 : -1); else { show(); wait(); } };
+    hero.addEventListener('pointerup', up); hero.addEventListener('pointercancel', up);
+    show(false); wait(); }
   };
 };
-/* PM draft 10/12 (REQ-49, REQ-55, REQ-63): Contact Us opens the in-app form; Restore Purchases runs the restore (draft.js) */
+ACT.pwContact = () => go('contact', {});
+ACT.pwRetry = () => { S.plansFail = false; rerender(); };
+/* PM draft 10/12 (REQ-49, REQ-55, REQ-63): Restore Purchases runs the restore (draft.js) */
 ACT.payLink = el => el.dataset.v === 'Contact Us' ? go('contact', {}) : el.dataset.v === 'Restore Purchases' ? ACT.restore() : toast('Opens in your browser', { icon: '' });
 ACT.plan = el => { stack[stack.length - 1].args.sel = +el.dataset.i; rerender(); };
 /* PM 10/12 (REQ-132): after a purchase every screen that shows the plan (Coins card, Pro label, header badge) is rebuilt at once */
@@ -312,6 +334,6 @@ function refreshStack() {
   stack.forEach((s, i) => { if (i === stack.length - 1) return; if (s.name === 'create') s.args.fresh = false; const sc = s.el.querySelector('.scroll'); const top = sc ? sc.scrollTop : 0; const disp = s.el.style.display; const el = build(s.name, s.args); s.el.replaceWith(el); s.el = el; el.style.display = disp; mountEl(el); const sc2 = el.querySelector('.scroll'); if (sc2) sc2.scrollTop = top; });
   rerender({ instant: true }); pauseOthers(stack[stack.length - 1].el);
 }
-ACT.claim = () => storeOutcome(ACT.claim, () => { const sel = stack[stack.length - 1].args.sel ?? 0; const name = sel === 0 ? 'Weekly' : 'Monthly'; const P = PLANS[name]; const add = sel === 0 ? P.firstCoins : P.coins;
+ACT.claim = () => storeOutcome(ACT.claim, () => { const sel = stack[stack.length - 1].args.sel ?? 0; const name = sel === 0 ? 'Weekly' : 'Monthly'; const P = PLANS[name]; const add = sel === 0 && !S.introUsed ? P.firstCoins : P.coins; if (sel === 0) S.introUsed = true;
   S.pro = true; S.planExpired = false; S.plan = name; S.planTotal = add; S.planUsed = 0; S.planReset = name === 'Weekly' ? 'Dec 17, 2026' : 'Jan 10, 2027'; S.coins += add; S.histEmpty = false;
   back(); setTimeout(() => { refreshStack(); toast('Welcome to Spark Pro', { icon: `<img src="img/crown.png" alt="" style="width:20px;height:20px">` }); }, 450); });
