@@ -318,17 +318,22 @@ SCREENS.paywall = ({ sel = 0, slide = 0 } = {}) => {
     const cut = x => { x = Math.max(24, Math.min(201, x)); B.style.width = x + 'px'; L.style.left = x + 'px'; };
     const k = () => hero.getBoundingClientRect().width / 402;
     hero.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; cmp = !!e.target.closest('.pw-line'); try { hero.setPointerCapture(e.pointerId); } catch (_) { } });
-    hero.addEventListener('pointermove', e => { if (x0 === null) return; if (cmp) return cut((e.clientX - hero.getBoundingClientRect().left) / k()); dx = (e.clientX - x0) / k(); show(false); });
-    const up = () => { if (x0 === null) return; x0 = null; const d = dx; dx = 0; if (cmp) { cmp = false; return wait(); } if (Math.abs(d) > 50) go1(d < 0 ? 1 : -1); else { show(); wait(); } };
+    hero.addEventListener('pointermove', e => { if (x0 === null) return; if (cmp) return cut((e.clientX - hero.getBoundingClientRect().left) / k()); dx = (e.clientX - x0) / k(); if (dx > 0 && i === 0) i = 4; else if (dx < 0 && i === 4) i = 0; show(false); });
+    const up = () => { if (x0 === null) return; x0 = null; const d = dx; dx = 0; if (cmp) { cmp = false; return wait(); } if (Math.abs(d) > 50) go1(d < 0 ? 1 : -1); else { dots.forEach(q => q.classList.remove('on')); hero.offsetWidth; show(); wait(); } };
     hero.addEventListener('pointerup', up); hero.addEventListener('pointercancel', up);
-    show(false); wait(); }
+    el._pwShow = () => { show(false); wait(); }; el._pwShow(); },
+  resume: el => el._pwShow && el._pwShow()
   };
 };
 ACT.pwContact = () => go('contact', {});
 ACT.pwRetry = () => { S.plansFail = false; rerender(); };
 /* PM draft 10/12 (REQ-49, REQ-55, REQ-63): Restore Purchases runs the restore (draft.js) */
 ACT.payLink = el => el.dataset.v === 'Contact Us' ? go('contact', {}) : el.dataset.v === 'Restore Purchases' ? ACT.restore() : toast('Opens in your browser', { icon: '' });
-ACT.plan = el => { stack[stack.length - 1].args.sel = +el.dataset.i; rerender(); };
+ACT.plan = b => { /* đổi tại chỗ: giữ slide, video và tiêu điểm bàn phím */
+  const t = stack[stack.length - 1], sel = +b.dataset.i; t.args.sel = sel;
+  t.el.querySelectorAll('.pw-card').forEach(c => { const on = +c.dataset.i === sel, r = c.querySelector('.pw-rad'); c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); r.classList.toggle('on', on); r.innerHTML = on ? ic('check') : ''; });
+  t.el.querySelector('.pw-buy').textContent = !S.introUsed && sel === 0 ? 'Claim offer' : 'Subscribe';
+};
 /* PM 10/12 (REQ-132): after a purchase every screen that shows the plan (Coins card, Pro label, header badge) is rebuilt at once */
 function refreshStack() {
   stack.forEach((s, i) => { if (i === stack.length - 1) return; if (s.name === 'create') s.args.fresh = false; const sc = s.el.querySelector('.scroll'); const top = sc ? sc.scrollTop : 0; const disp = s.el.style.display; const el = build(s.name, s.args); s.el.replaceWith(el); s.el = el; el.style.display = disp; mountEl(el); const sc2 = el.querySelector('.scroll'); if (sc2) sc2.scrollTop = top; });

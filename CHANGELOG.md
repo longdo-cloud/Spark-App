@@ -5,6 +5,7 @@
 - Thẻ Weekly chọn sẵn, hai mốc First week 370 coins $2.99 và Then 1,000 coins $7.99 / week; Monthly 2,500 coins $19.99 / month. Gói đang chọn viền vàng chanh.
 - Nút Claim offer khi có ưu đãi, còn lại Subscribe. Chân màn: Terms & Privacy, Restore Purchase; bỏ Contact Us và câu coin của gói reset.
 - Ba trạng thái Figma chưa vẽ, dựng theo tài liệu: hết ưu đãi, không tải được gói, thiết bị bị chặn mua (checklist DR1b, DR1c, DR1d). Mua Weekly rồi thì ưu đãi hết.
+- Menu trái: mỗi mục bắt đầu sạch, không dính trạng thái mua của mục trước; mục Pro không còn hiện coin âm sau khi mua thử.
 - Ảnh Before của slide 3 trong Figma chỉ lấy được nửa trái, nên vạch chỉ chạy trong nửa trái.
 
 ## 2026-12-30 · PM: onboarding theo đúng Figma (REQ-1, REQ-147; Thiện chốt 30/12)

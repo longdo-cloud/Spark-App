@@ -10,7 +10,7 @@
    | Delete account            | Signed-in user leaving                                 | What is lost                               | Cancel                           |
    | Birthday under 18         | Person entering a birthday                             | Why it can't be saved                      | The wheels                       |
    | AI photo sharing          | User checking or withdrawing consent                   | Agreed or not                              | Policy text                      |
-   | Contact us                | Anyone with a problem, from More, Paywall or Profile   | The message box                            | The attached IDs                 | */
+   | Contact us                | Anyone with a problem, from More or Profile            | The message box                            | The attached IDs                 | */
 const SPARK_ID = '7634100170', USER_ID = '5H2K-9QX3';
 const ERR_IMG = '<img src="img/lg_error.png" style="width:56px;height:56px;margin:4px auto 12px" alt="">';
 const kvDraft = (l, v) => '<div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="c1 n5">' + l + '</span><span style="font-size:14px;line-height:20px;font-weight:500">' + v + '</span></div>';

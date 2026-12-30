@@ -420,6 +420,7 @@ html.mobile .status,html.mobile .island{visibility:hidden}
 .pw-foot>i{width:1px;height:9.5px;background:#d4d4d4}
 .pw-note{height:202px;border-radius:16px;background:#1c1c1e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-size:17px;line-height:22px;font-weight:600;text-align:center;padding:16px;flex:none}
 .pw-note .btn{width:auto;height:44px;padding:0 20px;font-size:15px}
+@media (prefers-reduced-motion:reduce){.pw-dots i.on::after{animation:none}}
 /* PM layer (pm.js). Everything is prefixed pm / #pm so it cannot touch Long's styles. */
 #pmlayer{position:absolute;inset:0;pointer-events:none;z-index:9990;overflow:hidden;border-radius:inherit}
 .pm-tag{position:absolute;height:16px;padding:0 7px;border-radius:8px;background:#ff9f0a;color:#1a1000;font:700 10px/16px -apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;letter-spacing:0;white-space:nowrap;max-width:300px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 4px rgba(0,0,0,.55);box-sizing:border-box}
@@ -2041,17 +2042,22 @@ SCREENS.paywall = ({ sel = 0, slide = 0 } = {}) => {
     const cut = x => { x = Math.max(24, Math.min(201, x)); B.style.width = x + 'px'; L.style.left = x + 'px'; };
     const k = () => hero.getBoundingClientRect().width / 402;
     hero.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; cmp = !!e.target.closest('.pw-line'); try { hero.setPointerCapture(e.pointerId); } catch (_) { } });
-    hero.addEventListener('pointermove', e => { if (x0 === null) return; if (cmp) return cut((e.clientX - hero.getBoundingClientRect().left) / k()); dx = (e.clientX - x0) / k(); show(false); });
-    const up = () => { if (x0 === null) return; x0 = null; const d = dx; dx = 0; if (cmp) { cmp = false; return wait(); } if (Math.abs(d) > 50) go1(d < 0 ? 1 : -1); else { show(); wait(); } };
+    hero.addEventListener('pointermove', e => { if (x0 === null) return; if (cmp) return cut((e.clientX - hero.getBoundingClientRect().left) / k()); dx = (e.clientX - x0) / k(); if (dx > 0 && i === 0) i = 4; else if (dx < 0 && i === 4) i = 0; show(false); });
+    const up = () => { if (x0 === null) return; x0 = null; const d = dx; dx = 0; if (cmp) { cmp = false; return wait(); } if (Math.abs(d) > 50) go1(d < 0 ? 1 : -1); else { dots.forEach(q => q.classList.remove('on')); hero.offsetWidth; show(); wait(); } };
     hero.addEventListener('pointerup', up); hero.addEventListener('pointercancel', up);
-    show(false); wait(); }
+    el._pwShow = () => { show(false); wait(); }; el._pwShow(); },
+  resume: el => el._pwShow && el._pwShow()
   };
 };
 ACT.pwContact = () => go('contact', {});
 ACT.pwRetry = () => { S.plansFail = false; rerender(); };
 /* PM draft 10/12 (REQ-49, REQ-55, REQ-63): Restore Purchases runs the restore (draft.js) */
 ACT.payLink = el => el.dataset.v === 'Contact Us' ? go('contact', {}) : el.dataset.v === 'Restore Purchases' ? ACT.restore() : toast('Opens in your browser', { icon: '' });
-ACT.plan = el => { stack[stack.length - 1].args.sel = +el.dataset.i; rerender(); };
+ACT.plan = b => { /* đổi tại chỗ: giữ slide, video và tiêu điểm bàn phím */
+  const t = stack[stack.length - 1], sel = +b.dataset.i; t.args.sel = sel;
+  t.el.querySelectorAll('.pw-card').forEach(c => { const on = +c.dataset.i === sel, r = c.querySelector('.pw-rad'); c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); r.classList.toggle('on', on); r.innerHTML = on ? ic('check') : ''; });
+  t.el.querySelector('.pw-buy').textContent = !S.introUsed && sel === 0 ? 'Claim offer' : 'Subscribe';
+};
 /* PM 10/12 (REQ-132): after a purchase every screen that shows the plan (Coins card, Pro label, header badge) is rebuilt at once */
 function refreshStack() {
   stack.forEach((s, i) => { if (i === stack.length - 1) return; if (s.name === 'create') s.args.fresh = false; const sc = s.el.querySelector('.scroll'); const top = sc ? sc.scrollTop : 0; const disp = s.el.style.display; const el = build(s.name, s.args); s.el.replaceWith(el); s.el = el; el.style.display = disp; mountEl(el); const sc2 = el.querySelector('.scroll'); if (sc2) sc2.scrollTop = top; });
@@ -2192,7 +2198,7 @@ function nameSheet({ mode, id, tpl }) {
    | Delete account            | Signed-in user leaving                                 | What is lost                               | Cancel                           |
    | Birthday under 18         | Person entering a birthday                             | Why it can't be saved                      | The wheels                       |
    | AI photo sharing          | User checking or withdrawing consent                   | Agreed or not                              | Policy text                      |
-   | Contact us                | Anyone with a problem, from More, Paywall or Profile   | The message box                            | The attached IDs                 | */
+   | Contact us                | Anyone with a problem, from More or Profile            | The message box                            | The attached IDs                 | */
 const SPARK_ID = '7634100170', USER_ID = '5H2K-9QX3';
 const ERR_IMG = '<img src="img/lg_error.png" style="width:56px;height:56px;margin:4px auto 12px" alt="">';
 const kvDraft = (l, v) => '<div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="c1 n5">' + l + '</span><span style="font-size:14px;line-height:20px;font-weight:500">' + v + '</span></div>';
@@ -2608,6 +2614,8 @@ function attBox() { /* hộp hệ thống iOS (REQ-5); chữ theo Figma 1203:149
 
 /* boot + side jump list + phone scaling */
 const savePresetNow = () => { const b = stack[stack.length - 1].el.querySelector('[data-act="hairSave"]'); if (b && !S.bookmarks.has(presetId(b.dataset.grp || 'hair', curPreset(b.dataset.grp || 'hair')))) ACT.hairSave(b); return b; };
+/* PM 30/12: mỗi mục menu bắt đầu sạch, không dính trạng thái mua của mục trước */
+const jumpClean = n => { S.introUsed = false; S.plansFail = false; S.purchaseBlocked = false; if (n.startsWith('Paywall')) S.pro = false; if (/ Pro\b/.test(n)) { S.plan = 'Weekly'; S.planTotal = 1000; S.planUsed = 690; S.planReset = 'Dec 17, 2026'; } };
 const JUMPS = [
   ['Trạng thái app', [['Lần đầu dùng · empty', () => { setFirstUse(true); S.tab = 'video'; reset('tab_video'); }], ['Đã dùng · có dữ liệu', () => { setFirstUse(false); S.tab = 'video'; reset('tab_video'); }]]],
   ['App · 4 tabs', [['Video tab', () => reset('tab_video')], ['Photo tab', () => { S.tab = 'photo'; reset('tab_photo'); }], ['Tools tab', () => reset('tab_tools')], ['Tools grid · collapsed (PM 24/12)', () => { S.toolsOpen = false; reset('tab_tools'); }], ['Tools grid · expanded (PM 24/12)', () => { S.toolsOpen = true; reset('tab_tools'); }], ['Gallery · Video', () => { S.galEmpty = false; S.galleryTab = 'video'; reset('tab_gallery'); }], ['Gallery · Queue', () => { S.galleryTab = 'queue'; reset('tab_gallery'); }]]],
@@ -2624,7 +2632,7 @@ const JUMPS = [
 function buildJump() {
   const j = document.getElementById('jump'); if (!j) return;
   j.innerHTML = JUMPS.map(([h, items], gi) => `<b>${h}</b>` + items.map((it, i) => `<button data-g="${gi}" data-i="${i}">${it[0]}</button>`).join('')).join('');
-  j.onclick = e => { const b = e.target.closest('button'); if (!b) return; closeOverlays(true); JUMPS[+b.dataset.g][1][+b.dataset.i][1](); };
+  j.onclick = e => { const b = e.target.closest('button'); if (!b) return; closeOverlays(true); jumpClean(JUMPS[+b.dataset.g][1][+b.dataset.i][0]); JUMPS[+b.dataset.g][1][+b.dataset.i][1](); };
 }
 const isMobile = () => innerWidth <= 600 || (matchMedia('(pointer:coarse)').matches && Math.min(innerWidth, innerHeight) <= 600);
 function fit() {
@@ -2644,7 +2652,7 @@ function fit() {
 addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300)); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
 buildJump(); fit(); setFirstUse(true); reset('tab_video');
 /* PM 23/12: link thẳng tới một mục của menu flow: ?flow=<tên mục viết thường, nối bằng gạch> */
-{ const fq = new URLSearchParams(location.search).get('flow'); if (fq) { const sl = s => s.toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); for (const [, its] of JUMPS) for (const it of its) if (sl(it[0]) === fq) { setTimeout(() => { setFirstUse(false); it[1](); }, 300); } } }
+{ const fq = new URLSearchParams(location.search).get('flow'); if (fq) { const sl = s => s.toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); for (const [, its] of JUMPS) for (const it of its) if (sl(it[0]) === fq) { setTimeout(() => { setFirstUse(false); jumpClean(it[0]); it[1](); }, 300); } } }
 
 
 /* PM layer for the v2 prototype (PM agent, 2026-11-30). Non-invasive: never edits Long's markup.

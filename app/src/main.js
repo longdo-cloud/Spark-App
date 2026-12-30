@@ -1,5 +1,7 @@
 /* boot + side jump list + phone scaling */
 const savePresetNow = () => { const b = stack[stack.length - 1].el.querySelector('[data-act="hairSave"]'); if (b && !S.bookmarks.has(presetId(b.dataset.grp || 'hair', curPreset(b.dataset.grp || 'hair')))) ACT.hairSave(b); return b; };
+/* PM 30/12: mỗi mục menu bắt đầu sạch, không dính trạng thái mua của mục trước */
+const jumpClean = n => { S.introUsed = false; S.plansFail = false; S.purchaseBlocked = false; if (n.startsWith('Paywall')) S.pro = false; if (/ Pro\b/.test(n)) { S.plan = 'Weekly'; S.planTotal = 1000; S.planUsed = 690; S.planReset = 'Dec 17, 2026'; } };
 const JUMPS = [
   ['Trạng thái app', [['Lần đầu dùng · empty', () => { setFirstUse(true); S.tab = 'video'; reset('tab_video'); }], ['Đã dùng · có dữ liệu', () => { setFirstUse(false); S.tab = 'video'; reset('tab_video'); }]]],
   ['App · 4 tabs', [['Video tab', () => reset('tab_video')], ['Photo tab', () => { S.tab = 'photo'; reset('tab_photo'); }], ['Tools tab', () => reset('tab_tools')], ['Tools grid · collapsed (PM 24/12)', () => { S.toolsOpen = false; reset('tab_tools'); }], ['Tools grid · expanded (PM 24/12)', () => { S.toolsOpen = true; reset('tab_tools'); }], ['Gallery · Video', () => { S.galEmpty = false; S.galleryTab = 'video'; reset('tab_gallery'); }], ['Gallery · Queue', () => { S.galleryTab = 'queue'; reset('tab_gallery'); }]]],
@@ -16,7 +18,7 @@ const JUMPS = [
 function buildJump() {
   const j = document.getElementById('jump'); if (!j) return;
   j.innerHTML = JUMPS.map(([h, items], gi) => `<b>${h}</b>` + items.map((it, i) => `<button data-g="${gi}" data-i="${i}">${it[0]}</button>`).join('')).join('');
-  j.onclick = e => { const b = e.target.closest('button'); if (!b) return; closeOverlays(true); JUMPS[+b.dataset.g][1][+b.dataset.i][1](); };
+  j.onclick = e => { const b = e.target.closest('button'); if (!b) return; closeOverlays(true); jumpClean(JUMPS[+b.dataset.g][1][+b.dataset.i][0]); JUMPS[+b.dataset.g][1][+b.dataset.i][1](); };
 }
 const isMobile = () => innerWidth <= 600 || (matchMedia('(pointer:coarse)').matches && Math.min(innerWidth, innerHeight) <= 600);
 function fit() {
@@ -36,5 +38,5 @@ function fit() {
 addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300)); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
 buildJump(); fit(); setFirstUse(true); reset('tab_video');
 /* PM 23/12: link thẳng tới một mục của menu flow: ?flow=<tên mục viết thường, nối bằng gạch> */
-{ const fq = new URLSearchParams(location.search).get('flow'); if (fq) { const sl = s => s.toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); for (const [, its] of JUMPS) for (const it of its) if (sl(it[0]) === fq) { setTimeout(() => { setFirstUse(false); it[1](); }, 300); } } }
+{ const fq = new URLSearchParams(location.search).get('flow'); if (fq) { const sl = s => s.toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); for (const [, its] of JUMPS) for (const it of its) if (sl(it[0]) === fq) { setTimeout(() => { setFirstUse(false); jumpClean(it[0]); it[1](); }, 300); } } }
 
