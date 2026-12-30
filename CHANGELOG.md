@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-30 · PM: Paywall theo Figma 3606:4867 (REQ-49, REQ-59, REQ-156)
+- Bốn slide tự chạy 3 giây như app iOS, vuốt được: AI Video, AI Photo, AI Editing, Creative Effects. Slide 1 và 4 dùng video của template Savanna Lion Encounter và Kitchen Floor Shuffle (img/pw/); slide 3 kéo được vạch trước/sau.
+- Thẻ Weekly chọn sẵn, hai mốc First week 370 coins $2.99 và Then 1,000 coins $7.99 / week; Monthly 2,500 coins $19.99 / month. Gói đang chọn viền vàng chanh.
+- Nút Claim offer khi có ưu đãi, còn lại Subscribe. Chân màn: Terms & Privacy, Restore Purchase; bỏ Contact Us và câu coin của gói reset.
+- Ba trạng thái Figma chưa vẽ, dựng theo tài liệu: hết ưu đãi, không tải được gói, thiết bị bị chặn mua (checklist DR1b, DR1c, DR1d). Mua Weekly rồi thì ưu đãi hết.
+- Ảnh Before của slide 3 trong Figma chỉ lấy được nửa trái, nên vạch chỉ chạy trong nửa trái.
+
 ## 2026-12-30 · PM: onboarding theo đúng Figma (REQ-1, REQ-147; Thiện chốt 30/12)
 - Màn mở đầu: nút Let's Start, không có Skip và chấm báo màn.
 - Skip chỉ ở màn tuổi (sang AI Video), AI Video và AI Tools (sang hộp quà).

@@ -1,0 +1,48 @@
+/* paywall.css — Figma 3606:4867 (30/12/2026) */
+.pw-hero{position:absolute;left:0;top:0;width:402px;height:620px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.pw-track{position:absolute;left:0;top:0;display:flex;width:2010px;height:620px;transition:transform .45s cubic-bezier(.32,.72,0,1);will-change:transform}
+.pw-s{position:relative;width:402px;height:620px;flex:none;overflow:hidden}
+.pw-s img{position:absolute;left:0;top:0;width:402px;height:auto;pointer-events:none}
+.pw-v1{position:absolute;left:-1px;top:-33px;width:404px;height:718px;object-fit:cover}
+.pw-v4{position:absolute;left:116px;top:146px;width:170px;height:228px;object-fit:cover;object-position:50% 20%;border-radius:22px;box-shadow:0 0 0 1px rgba(255,255,255,.36)}
+.pw-bd{position:absolute;width:36px;height:36px;border-radius:50%;background:url(img/pw/s4.jpg) 0 0/402px 620px no-repeat}
+.pw-before{position:absolute;left:0;top:0;width:201px;height:620px;overflow:hidden}
+.pw-s .pw-before img{width:201px}
+.pw-line{position:absolute;left:201px;top:0;width:2px;height:536px;margin-left:-1px;background:rgba(255,255,255,.36)}
+.pw-line .circ{position:absolute;left:-21px;top:235px;cursor:ew-resize}
+.pw-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,.4),transparent 120px,transparent 300px,rgba(0,0,0,.6) 410px,#000 488px)}
+.pw-caps{top:403px;height:60px;pointer-events:none}
+.pw-c{width:402px;flex:none;text-align:center}
+.pw-c b{display:block;font-size:28px;line-height:34px;font-weight:700;letter-spacing:.38px}
+.pw-c span{display:block;margin-top:2px;font-size:15px;line-height:20px;letter-spacing:-.23px;color:rgba(255,255,255,.7)}
+.pw-dots{position:absolute;left:0;right:0;top:473px;display:flex;justify-content:center;gap:8px}
+.pw-dots i{width:6px;height:6px;border-radius:3px;background:#fff}
+.pw-dots i.on{width:26px;background:rgba(255,255,255,.2);position:relative;overflow:hidden}
+.pw-dots i.on::after{content:"";position:absolute;left:0;top:0;bottom:0;width:9px;border-radius:3px;background:#fff;animation:dotfill 3s linear both}
+.pw-plans{position:absolute;left:0;top:488px;width:402px;height:386px;padding:14px 16px 30px;background:#000;display:flex;flex-direction:column}
+.pw-card{display:flex;flex-direction:column;gap:12px;height:118px;padding:14px 16px;border-radius:16px;background:#1c1c1e;text-align:left;color:#fff;flex:none}
+.pw-card+.pw-card{margin-top:12px}
+.pw-card.flat{flex-direction:row;align-items:center;height:72px}
+.pw-card.on{background:rgba(240,254,101,.1);box-shadow:inset 0 0 0 2px var(--lime)}
+.pw-card b{font-size:17px;line-height:22px;font-weight:600;letter-spacing:-.43px}
+.pw-card small{font-size:13px;line-height:18px;letter-spacing:-.08px;color:var(--n5)}
+.pw-r{display:flex;align-items:center;gap:12px;height:22px;position:relative}
+.pw-r .st{font-size:15px;line-height:20px;letter-spacing:-.23px}
+.pw-r .st+small{margin-left:-4px}
+.pw-rad{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28);display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#000;flex:none}
+.pw-rad.on{background:var(--lime);box-shadow:none}
+.pw-m{width:20px;height:20px;border-radius:50%;background:#3a3a3c;color:#d4d4d4;display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex:none}
+.pw-m.now{background:rgba(240,254,101,.2);color:var(--lime)}
+.pw-m.now::after{content:"";position:absolute;left:8px;top:21px;width:4px;height:14px;background:linear-gradient(rgba(240,254,101,.5),#3a3a3c)}
+.pw-card:not(.on) .pw-m.now{background:#3a3a3c;color:#d4d4d4}
+.pw-card:not(.on) .pw-m.now::after{background:#3a3a3c}
+.pw-n{display:flex;flex-direction:column}
+.pw-p{margin-left:auto;white-space:nowrap}
+.payoffer{margin-top:12px;text-align:center;font-size:13px;line-height:18px;letter-spacing:-.08px;color:#fff}
+.pw-buy{height:50px;margin-top:12px;flex:none;font-weight:500}
+.pw-buy:disabled{opacity:.4;pointer-events:none}
+.pw-foot{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:12px;font-size:12px;line-height:16px;letter-spacing:-.4px;font-weight:500;color:#d4d4d4}
+.pw-foot button{font:inherit;letter-spacing:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;padding:14px 4px;margin:-14px -4px}
+.pw-foot>i{width:1px;height:9.5px;background:#d4d4d4}
+.pw-note{height:202px;border-radius:16px;background:#1c1c1e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-size:17px;line-height:22px;font-weight:600;text-align:center;padding:16px;flex:none}
+.pw-note .btn{width:auto;height:44px;padding:0 20px;font-size:15px}

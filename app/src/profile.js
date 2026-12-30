@@ -312,7 +312,7 @@ SCREENS.paywall = ({ sel = 0, slide = 0 } = {}) => {
     const show = (anim = true) => { tr.forEach(t => { t.style.transition = anim && !still ? '' : 'none'; t.style.transform = `translateX(${-402 * i + dx}px)`; });
       dots.forEach((d, k) => d.classList.toggle('on', k === i % 4)); args.slide = i % 4;
       el.querySelectorAll('.pw-s').forEach((s, k) => s.querySelectorAll('video').forEach(v => { if (k === i && !still) v.play().catch(() => { }); else v.pause(); })); };
-    const wait = () => { clearTimeout(tm); if (!still) tm = setTimeout(() => { if (!el.isConnected) return; if (el.style.display !== 'none' && x0 === null) go1(1); else wait(); }, 4000); };
+    const wait = () => { clearTimeout(tm); if (!still) tm = setTimeout(() => { if (!el.isConnected) return; if (el.style.display !== 'none' && x0 === null) go1(1); else wait(); }, 3000); };
     const go1 = d => { if (i === 4) { i = 0; show(false); hero.offsetWidth; } if (d < 0 && i === 0) { i = 4; show(false); hero.offsetWidth; } i += d; show(); wait(); if (i === 4) setTimeout(() => { if (el.isConnected && i === 4 && x0 === null) { i = 0; show(false); } }, 460); };
     const B = el.querySelector('.pw-before'), L = el.querySelector('.pw-line');
     const cut = x => { x = Math.max(24, Math.min(201, x)); B.style.width = x + 'px'; L.style.left = x + 'px'; };
