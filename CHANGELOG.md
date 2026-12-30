@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-30 · PM: onboarding theo đúng Figma (REQ-1, REQ-147; Thiện chốt 30/12)
+- Màn mở đầu: nút Let's Start, không có Skip và chấm báo màn.
+- Skip chỉ ở màn tuổi (sang AI Video), AI Video và AI Tools (sang hộp quà).
+- Chữ màn giới tính và AI Video theo Figma; thẻ ảnh gốc không có chữ và mũi tên.
+- AI Tools: Backgrounds, Beard Grooming, Camera Filters, Hairstyles, Light & Sky, Try-On; bỏ nhãn Before, After.
+- Hộp quà có Back về màn vừa rời; coin chỉ cộng khi bấm Claim.
+
 ## 2026-12-29 · PM: onboarding mới, hộp quà, ATT (REQ-1, REQ-3, REQ-5, REQ-147)
 - Sáu màn theo Figma "Spark - Onboarding" 1129:9089 (Thái Thiện): mở đầu, giới tính, AI Photo, khung tuổi, AI Video, AI Tools (app/src/onb.js, onb.css, hình ở img/ob/). Thay ba slide cũ.
 - Màn hỏi: chạm một lựa chọn thì tô vàng, 0,55 giây sau sang màn kế; Back giữ câu đã chọn. AI Tools: kéo vạch trước/sau, chạm từng công cụ.

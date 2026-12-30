@@ -347,8 +347,6 @@ html.mobile .status,html.mobile .island{visibility:hidden}
 .ob-your{position:absolute;right:20px;top:124px;width:104px;z-index:4;text-align:center;opacity:0;transform:translate(-120px,120px) scale(2.4);transition:transform .6s var(--ease),opacity .3s;pointer-events:none}
 .ob-your.on{opacity:1;transform:none}
 .ob-your img{width:104px;height:104px;border-radius:50%;object-fit:cover;object-position:50% 20%;box-shadow:0 0 0 3px #e9e2d8;display:block}
-.ob-your b{display:block;font-size:13px;line-height:18px;font-weight:600;margin-top:8px;text-shadow:0 1px 6px rgba(0,0,0,.8)}
-.ob-your svg{position:absolute;left:-12px;top:132px;fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
 .ob.still .ob-your,.ob.still .out{transition:none}.ob.still .pan.on{animation:none}
 /* trước và sau */
 .ob-ba{--x:50%}.ob-ba .af{clip-path:inset(0 0 0 var(--x))}
@@ -356,13 +354,13 @@ html.mobile .status,html.mobile .island{visibility:hidden}
 .ob-ba .ln::before{content:"";position:absolute;left:21px;top:0;bottom:90px;width:2px;background:rgba(255,255,255,.85)}
 .ob-ba .ln i{position:absolute;left:0;top:294px;width:44px;height:44px;border-radius:50%;background:rgba(60,40,30,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center}
 .ob-ba .ln svg{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ob-ba .tag{position:absolute;top:124px;z-index:2;font-size:13px;line-height:18px;font-weight:600;padding:4px 12px;border-radius:100px;background:rgba(0,0,0,.5)}.ob-ba .tag.l{left:16px}.ob-ba .tag.r{right:16px}
 .ob-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .ob-chips button{height:44px;border-radius:22px;background:#1c1c1e;color:#fff;font-size:15px;font-weight:600;padding:0 14px 0 10px;display:flex;align-items:center;gap:4px;transition:background .15s,color .15s}
 .ob-chips i{width:28px;height:22px;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .ob-chips button.on{background:#fff;color:#000}
 /* hộp quà */
 .obg{background:#000;overflow:hidden}.obg>*{position:absolute;pointer-events:none}.obg>.box{pointer-events:auto}
+.obg>.bk{pointer-events:auto;left:16px;top:62px;z-index:4}
 .obg .bg{inset:0;width:100%;height:100%;object-fit:cover}
 .obg .bits{inset:0}.obg .bits i{position:absolute;width:4px;height:10px;border-radius:2px;animation:pmgDot 3.2s ease-in-out infinite}
 .obg .box{left:85px;top:369px;width:232px;height:263px;animation:pmgIn .9s cubic-bezier(.2,.9,.3,1) both,pmgBob 2.2s ease-in-out 1.2s infinite;transform-origin:50% 90%}
@@ -2446,37 +2444,38 @@ function remakeId() { const a = stack[stack.length - 1].args || {}; const vid = 
 ACT.galRemake = () => go('create', { id: remakeId() });
 
 /* ---------- Onboarding, hộp quà, ATT (REQ-1, REQ-3, REQ-147, REQ-5) ----------
-   Hình, bố cục, chuyển động: Figma "Spark - Onboarding", section 1129:9089 (Thái Thiện, 29/12/2026).
-   Chữ nút, Skip, tên và thứ tự công cụ: kịch bản Thiện chốt 29/12/2026. Chỗ khác nhau ghi ở pm-docs/figma-sync-20261229-onboarding/figma-delta.md.
+   Theo Figma "Spark - Onboarding", section 1129:9089 (Thái Thiện, 29/12/2026): hình, chữ, nút, Skip, Back, thứ tự công cụ (Thiện chốt 30/12/2026).
+   Hình tạm ghi ở pm-docs/figma-sync-20261229-onboarding/figma-delta.md.
    | Màn        | Ai mở                       | Thấy trong 2 giây                      | Lùi xuống       |
-   | Mở đầu     | Người vừa cài app           | Một ảnh thường thành nhiều ảnh đẹp     | Skip            |
-   | Giới tính  | Như trên                    | Ba lựa chọn, chạm là qua               | Câu phụ, Skip   |
+   | Mở đầu     | Người vừa cài app           | Một ảnh thường thành nhiều ảnh đẹp     | Câu phụ         |
+   | Giới tính  | Như trên                    | Ba lựa chọn, chạm là qua               | Câu phụ         |
    | AI Photo   | Như trên                    | Ảnh gốc và chân dung làm từ ảnh đó     | Câu phụ         |
    | Khung tuổi | Như trên                    | Bốn khung tuổi, chạm là qua            | Câu phụ, Skip   |
    | AI Video   | Như trên                    | Ảnh gốc và video đang chạy             | Câu phụ         |
    | AI Tools   | Như trên                    | Trước và sau của một công cụ           | Các công cụ khác|
-   | Hộp quà    | Người mới, chưa có coin     | Hộp quà, Tap to open, rồi số coin nhận | Không có        | */
+   | Hộp quà    | Người mới, chưa có coin     | Hộp quà, Tap to open, rồi số coin nhận | Back            | */
 const OBI = 'img/ob/';
-const OB_TOOLS = ['Hairstyles', 'Camera Filters', 'Beard & Grooming', 'Backgrounds', 'Light & Sky', 'Try-On']; /* REQ-152 */
+const OB_TOOLS = [['Backgrounds', 3], ['Beard Grooming', 2], ['Camera Filters', 1], ['Hairstyles', 0], ['Light & Sky', 4], ['Try-On', 5]]; /* tên và thứ tự theo Figma 1191:2734; số là mã hình t<k>, ic<k> */
+const OB_SKIP = ['age', 'video', 'tools']; /* Figma: ba màn này có Skip */
 const OB_STEPS = ['welcome', 'gender', 'photo', 'age', 'video', 'tools'];
 const obCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const obTop = el => { const c = stack[stack.length - 1]; return c && c.el === el; };
 /* chạy fn mỗi ms khi màn đang mở; tự dừng khi màn bị gỡ */
 function obEvery(el, ms, fn) { const t = setInterval(() => { if (!el.isConnected) clearInterval(t); else if (obTop(el)) fn(); }, ms); }
 const obText = (t, s) => `<div class="ob-h">${t}</div>${s ? `<div class="ob-s">${s}</div>` : ''}`;
-const obGo = '<button class="btn ob-btn" data-act="obNext">Continue</button>';
-const obYour = src => `<div class="ob-your"><img src="${src}" alt="Your photo"><b>Your photo</b><svg viewBox="0 0 64 70" width="64" height="70" aria-hidden="true"><path d="M56 4C54 34 38 54 10 60M10 60l13-11M10 60l16 6"/></svg></div>`;
+const obBtn = t => `<button class="btn ob-btn" data-act="obNext">${t}</button>`, obGo = obBtn('Continue');
+const obYour = src => `<div class="ob-your"><img src="${src}" alt="Your photo"></div>`;
 const obOpts = (key, list) => list.map(([v, l]) => `<button class="ob-opt${(S.ob || {})[key] === v ? ' on' : ''}" data-act="obPick" data-k="${key}" data-v="${v}">${l}<i>${ic('check')}</i></button>`).join('');
 const OB_VIEW = {
-  welcome: () => `<div class="ob-media ob-wel"><img class="wall" src="${OBI}w-wall.jpg" alt=""><img class="hero" src="${OBI}w-in.jpg" alt=""></div><div class="ob-foot">${obText('One photo<br>Endless you ✨', 'Stunning photos and videos, made from yours.')}${obGo}</div>`,
-  gender: () => `<div class="ob-media" style="height:480px"><img src="${OBI}gender.jpg" alt=""></div><div class="ob-q" style="top:504px"><div class="ob-h2">What’s your gender?</div><div class="ob-s2">This helps us tailor suggestions. It’s optional.</div><div class="ob-opts" style="margin-top:20px">${obOpts('gender', [['female', 'Female'], ['male', 'Male'], ['none', 'Prefer not to say']])}</div></div>`,
+  welcome: () => `<div class="ob-media ob-wel"><img class="wall" src="${OBI}w-wall.jpg" alt=""><img class="hero" src="${OBI}w-in.jpg" alt=""></div><div class="ob-foot">${obText('One photo<br>Endless you ✨', 'Stunning photos and videos, made from yours.')}${obBtn('Let’s Start')}</div>`,
+  gender: () => `<div class="ob-media" style="height:480px"><img src="${OBI}gender.jpg" alt=""></div><div class="ob-q" style="top:504px"><div class="ob-h2">What’s your gender?</div><div class="ob-s2">This helps us tailor suggestions. It’s optional and completely anonymous.</div><div class="ob-opts" style="margin-top:20px">${obOpts('gender', [['female', 'Female'], ['male', 'Male'], ['none', 'Prefer not to say']])}</div></div>`,
   photo: () => `<div class="ob-media ob-pair"><img class="in" src="${OBI}p-in.jpg" alt="">${Array.from({ length: 11 }, (_, i) => `<img class="out" src="${OBI}p${i}.jpg" alt="">`).join('')}</div>${obYour(OBI + 'p-in.jpg')}<div class="ob-foot">${obText('Turn your photo into a stunning portrait', 'Add one photo and pick a style you love.')}${obGo}</div>`,
   age: () => `<div class="ob-q" style="top:118px"><div class="ob-h2">What’s your age range?</div><div class="ob-s2">Just a range, no birthday needed.</div><div class="ob-opts big" style="margin-top:32px">${obOpts('age', [['18', '18–24'], ['25', '25–34'], ['35', '35–44'], ['45', '45+']])}</div></div>`,
-  video: () => `<div class="ob-media ob-pair"><img class="in" src="${OBI}v2-in.jpg" alt=""><video class="out" src="${OBI}v2.mp4" muted loop playsinline data-auto></video><img class="out pan" src="${OBI}v-neon.jpg" alt=""></div>${obYour(OBI + 'v2-in.jpg')}<div class="ob-foot">${obText('Bring your photo to life in a video', 'Pick a scene and be the star of it.')}${obGo}</div>`,
-  tools: () => `<div class="ob-media ob-ba" style="height:620px"><img class="bf" alt="Before"><img class="af" alt="After"><span class="tag l">Before</span><span class="tag r">After</span><div class="ln"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M3 12h18"/></svg></i></div></div><div class="ob-foot"><div class="ob-h" style="font-size:28px;line-height:34px">Try a new look</div><div class="ob-chips">${OB_TOOLS.map((n, k) => `<button data-act="obTool" data-i="${k}"><i style="-webkit-mask-image:url(${OBI}ic${k}.png);mask-image:url(${OBI}ic${k}.png)"></i>${n}</button>`).join('')}</div>${obGo}</div>`
+  video: () => `<div class="ob-media ob-pair"><img class="in" src="${OBI}v2-in.jpg" alt=""><video class="out" src="${OBI}v2.mp4" muted loop playsinline data-auto></video><img class="out pan" src="${OBI}v-neon.jpg" alt=""></div>${obYour(OBI + 'v2-in.jpg')}<div class="ob-foot">${obText('Turn your photo into a stunning portrait', 'Add one photo and pick a style you love.')}${obGo}</div>`,
+  tools: () => `<div class="ob-media ob-ba" style="height:620px"><img class="bf" alt="Before"><img class="af" alt="After"><div class="ln"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M3 12h18"/></svg></i></div></div><div class="ob-foot"><div class="ob-h">Try a new look</div><div class="ob-chips">${OB_TOOLS.map(([n, m], k) => `<button data-act="obTool" data-i="${k}"><i style="-webkit-mask-image:url(${OBI}ic${m}.png);mask-image:url(${OBI}ic${m}.png)"></i>${n}</button>`).join('')}</div>${obGo}</div>`
 };
 SCREENS.onboarding = ({ i = 0 } = {}) => ({
-  html: `<div class="ob" data-step="${OB_STEPS[i]}">${OB_VIEW[OB_STEPS[i]]()}<div class="tb">${i ? `<button class="circ s glass" data-act="obBack" aria-label="Back">${ic('back')}</button>` : ''}<span class="sp"></span><button class="ob-skip" data-act="obSkip">Skip</button></div><div class="ob-dots" aria-label="Step ${i + 1} of 6">${OB_STEPS.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div></div>`,
+  html: `<div class="ob" data-step="${OB_STEPS[i]}">${OB_VIEW[OB_STEPS[i]]()}<div class="tb">${i ? `<button class="circ s glass" data-act="obBack" aria-label="Back">${ic('back')}</button>` : ''}<span class="sp"></span>${OB_SKIP.includes(OB_STEPS[i]) ? '<button class="ob-skip" data-act="obSkip">Skip</button>' : ''}</div>${i ? `<div class="ob-dots" aria-label="Step ${i + 1} of 6">${OB_STEPS.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>` : ''}</div>`,
   mount(el) {
     const calm = obCalm(), step = OB_STEPS[i];
     if (step === 'welcome') { const m = el.querySelector('.ob-wel'); calm ? m.classList.add('go', 'still') : setTimeout(() => m.classList.add('go'), 1100); }
@@ -2492,7 +2491,7 @@ SCREENS.onboarding = ({ i = 0 } = {}) => ({
     if (step === 'tools') {
       const ba = el.querySelector('.ob-ba'); let cur = 0, touched = false, drag = false, t0 = performance.now();
       const at = p => ba.style.setProperty('--x', p + '%');
-      const show = k => { cur = k; ba.querySelector('.bf').src = `${OBI}t${k}i.jpg`; ba.querySelector('.af').src = `${OBI}t${k}o.jpg`; el.querySelectorAll('.ob-chips button').forEach((b, j) => { b.classList.toggle('on', j === k); b.setAttribute('aria-pressed', j === k); }); t0 = performance.now(); at(50); };
+      const show = k => { cur = k; ba.querySelector('.bf').src = `${OBI}t${OB_TOOLS[k][1]}i.jpg`; ba.querySelector('.af').src = `${OBI}t${OB_TOOLS[k][1]}o.jpg`; el.querySelectorAll('.ob-chips button').forEach((b, j) => { b.classList.toggle('on', j === k); b.setAttribute('aria-pressed', j === k); }); t0 = performance.now(); at(50); };
       ba._pick = k => { touched = true; show(k); }; show(0);
       if (!calm) { obEvery(el, 3600, () => { if (!touched && !drag) show((cur + 1) % 6); });
         const tick = now => { if (!el.isConnected) return; if (!drag && !ba._held) at(50 + 32 * Math.sin((now - t0) / 1800 * Math.PI)); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
@@ -2510,24 +2509,26 @@ SCREENS.onboarding = ({ i = 0 } = {}) => ({
 /* mở thẳng một màn từ menu thì chưa có màn trước trong ngăn xếp */
 ACT.obBack = () => { const c = stack[stack.length - 1]; if (busy || c.name !== 'onboarding') return; const i = c.args.i || 0; if (stack.length > 1) back(); else if (i) replace('onboarding', { i: i - 1 }); };
 ACT.obNext = () => { const c = stack[stack.length - 1]; if (busy || c.name !== 'onboarding') return; const i = c.args.i || 0; if (i < 5) go('onboarding', { i: i + 1 }, 'fade'); else finishOnboarding(); };
-ACT.obSkip = () => { if (!busy) finishOnboarding(); };
+/* Skip ở màn tuổi chỉ bỏ qua câu hỏi; ở AI Video và AI Tools thì sang hộp quà */
+ACT.obSkip = () => { const c = stack[stack.length - 1]; if (busy || c.name !== 'onboarding') return; if (OB_STEPS[c.args.i || 0] === 'age') ACT.obNext(); else finishOnboarding(); };
 ACT.obTool = b => b.closest('.scr').querySelector('.ob-ba')._pick(+b.dataset.i);
 /* chạm một lựa chọn: tô vàng, 0,55 giây sau sang màn kế */
 ACT.obPick = b => { const scr = b.closest('.scr'); if (scr._picked) return; scr._picked = true; S.ob = Object.assign(S.ob || {}, { [b.dataset.k]: b.dataset.v });
   scr.querySelectorAll('.ob-opt').forEach(o => o.classList.toggle('on', o === b)); setTimeout(() => { scr._picked = false; if (obTop(scr)) ACT.obNext(); }, 550); };
-function finishOnboarding() { S.coins = 0; S.afterGift = attBox; S.tab = 'video'; reset('tab_video'); giftReceived(); } /* coin chỉ cộng khi bấm Claim (REQ-147) */
+function finishOnboarding() { const c = stack[stack.length - 1]; S.giftFrom = c.name === 'onboarding' ? c.args.i || 0 : null; S.coins = 0; S.afterGift = attBox; S.tab = 'video'; reset('tab_video'); giftReceived(); } /* coin chỉ cộng khi bấm Claim (REQ-147) */
 
-/* Hộp quà toàn màn, Figma 1167:17256. Không có nút Back: REQ-147, hộp không đóng được. */
+/* Hộp quà toàn màn, Figma 1167:17256. Back về màn onboarding vừa rời, coin chưa cộng (REQ-147). */
 function giftReceived() {
-  const p = $phone(), calm = obCalm(), d = document.createElement('div'); d.className = 'alertdim obg' + (calm ? ' calm' : '');
+  const p = $phone(), calm = obCalm(), from = S.giftFrom; S.giftFrom = null; const d = document.createElement('div'); d.className = 'alertdim obg' + (calm ? ' calm' : '');
   const bits = Array.from({ length: 20 }, (_, i) => `<i style="left:${(i * 37 + 11) % 96}%;top:${(i * 53 + 7) % 66 + 4}%;background:${['#efcbea', '#cecbf4', '#cdefda', '#f6f3cb', '#f0fe65'][i % 5]};animation-delay:${(i % 7) * .35}s"></i>`).join('');
   d.innerHTML = `<img class="bg" src="${OBI}gift-bg.webp" alt=""><div class="bits" aria-hidden="true">${bits}</div>
     <button class="box" data-x="open" aria-label="Open your gift"><img class="c" src="${OBI}gift-closed.webp" alt=""><img class="o" src="${OBI}gift-open.webp" alt=""></button>
     <img class="coin" src="img/bigcoin.png" alt=""><div class="hint">Tap to open</div><div class="amt">+${NEW_GIFT} coins</div>
-    <button class="btn claim" data-x="claim">Claim ${NEW_GIFT} coins</button>${statusBar()}`;
+    <button class="btn claim" data-x="claim">Claim ${NEW_GIFT} coins</button><button class="circ s glass bk" data-x="back" aria-label="Back">${ic('back')}</button>${statusBar()}`;
   const claimB = d.querySelector('[data-x=claim]'), box = d.querySelector('[data-x=open]'); claimB.disabled = true;
   const open = () => { if (d.classList.contains('open')) return; d.classList.add('open'); box.disabled = true; if (!calm) burst(); setTimeout(() => { claimB.disabled = false; }, calm ? 0 : 900); };
   box.onclick = open; if (calm) open(); /* giảm chuyển động: vào thẳng bản đã mở */
+  d.querySelector('[data-x=back]').onclick = () => { d.remove(); S.afterGift = null; if (from != null) reset('onboarding', { i: from }); }; /* mở riêng từ menu thì chỉ đóng */
   claimB.onclick = () => { d.remove(); S.coins += NEW_GIFT; S.histEmpty = false; rerender({ instant: true }); toast(`${NEW_GIFT} coins added`); if (S.afterGift) { const nx = S.afterGift; S.afterGift = null; setTimeout(nx, 900); } };
   p.appendChild(d);
 }
@@ -2700,7 +2701,7 @@ const ITEMS = [
  /* new items (Figma v2 vs PM decisions) */
  {id:'N1',v:'a',nw:1,title:'Save to collection, Default collection, New collection, Rename, Delete, Bookmarks as a grid of collections',req:'REQ-11, REQ-114, REQ-115',ev:'Cập nhật 20/12: bookmark collection ĐÃ có REQ (REQ-114, REQ-115: Default collection, lưới 2 cột, card preset; nhãn Tool: Đã bỏ 23/12, Thiện sửa); Thiện 20/12 nhận thêm lọc Video / Photo trong collection (Figma B2-21; preset công cụ tính là Photo). Ghi chú cũ "bỏ Collection 25/11" không còn đúng với tài liệu v1.11; REQ-72 vẫn ghi "Đã bỏ": Docu cần rà lại. Figma Flow (Copy) có Save → toast Collections, Collection grid, lane Bookmarks (connector 52:1180 tới 52:1252, 49:1413). Đã bấm thật: mở Default collection, ⋯ Rename / Delete, New collection, Save to collection (chọn, tạo mới).',go:gj('Save to','Gallery › Bookmarks'),a:[{sel:'[data-act=galTab][data-v=bookmarks]'},{sel:'[data-act=feedSave]'},{text:'Save to collection'},{sel:'.tb .ttl',scr:'collection'}],tag:'N1 · REQ-114, REQ-115'},
  {id:'N2',v:'b',nw:1,title:'Two-photo template ("Add 2 photos", Photo 1 / Photo 2)',req:'REQ-87, REQ-88 (đã bỏ khỏi v1, 22/11)',ev:'Create (2 photos) và các mẫu 2 ảnh (Paper Cut Portrait, Sky Pool Duo). PRD v1 chỉ có mẫu một ảnh.',go:gj('Generate video','Create (2 photos)'),a:[{text:'Add 2 photos'}],tag:'N2 · REQ-87/88 đã bỏ v1'},
- {id:'N3',v:'b',nw:1,title:'Gift box, +30 coins',req:'REQ-3, REQ-147',ev:'Đã sửa 29/12: hộp quà toàn màn theo Figma 1167:17256, +30 coins, Claim 30 coins (Thiện chốt 28/12: 30 coin). Hiện ngay sau onboarding trong luồng thật (DR12b); jump Gift received vẫn mở riêng được. Không có nút Back dù Figma có vẽ, vì hộp không đóng được (REQ-147).',go:gj('Tools','Gift received'),a:[{text:'Tap to open'}],tag:'N3 · REQ-3'},
+ {id:'N3',v:'b',nw:1,title:'Gift box, +30 coins',req:'REQ-3, REQ-147',ev:'Đã sửa 29/12: hộp quà toàn màn theo Figma 1167:17256, +30 coins, Claim 30 coins (Thiện chốt 28/12: 30 coin). Hiện ngay sau onboarding trong luồng thật (DR12b); jump Gift received vẫn mở riêng được. Back về màn vừa rời, coin chưa cộng.',go:gj('Tools','Gift received'),a:[{text:'Tap to open'}],tag:'N3 · REQ-3'},
  {id:'N4',v:'a',nw:1,title:'"100 bonus Credits/month", bonus coins and "Valid until 26 Nov, 2027" on the top-up screens (Gift · Claim offer)',req:'chưa có REQ (REQ-50, REQ-51, REQ-58)',ev:'Đã sửa 10/12: đã bỏ 100 bonus Credits/month và Valid until / valid for 1 year; coin thưởng của pack nay có REQ-50/51. Trước đó: Coin thưởng hằng tháng và bonus khi mua pack chưa có REQ; "Valid until" / "Credits valid for 1 year" trái REQ-58 (coin không hết hạn). Các phương án Gift · Claim offer (cả shots2/gift3.png) chính là màn Top-up success (profile.js SCREENS.topup, topup2). "First Week 80% OFF" không thuộc mục này: xem B12, REQ-59.',go:gj('Profile','Top-up success · Receipt'),a:[{text:'Valid until',scr:'topup2'},{text:'Bonus',scr:'topup2'},{text:'100 bonus Credits',at:'above'}],tag:'N4 · chưa có REQ'},
  {id:'N5',v:'b',dec:1,nw:1,title:'Profile, Sign in (Apple / Google), Switch account, Sign out, avatar, "Credits & Account"',req:'chưa có REQ; ngược REQ-60 (Thiện chốt 23/11: không tài khoản, không avatar)',ev:'PRD: app không đăng nhập, Gallery và coin gắn với thiết bị, Settings có User ID, không avatar. Cần chốt: Long bỏ, hay PM đổi quyết định. Figma Flow (Copy) 01/12: Profile (avatar 70:1233) gom luôn Settings: Preferences (App language, Notification, Coin history, Share the app, Delete my data) và Feedback & about (Help Center, Trust Center, Terms and Policies, Clear cache, Version); code v2 đã đúng như vậy (profile.js:53-54). Tức Long gộp Settings vào Profile theo designer; PRD REQ-60 vẫn là Settings từ bánh răng ở Gallery, không avatar.',go:gj('Profile','Guest · coins'),a:[{sel:'[data-act=signIn]'},{sel:'[data-act=editProfile]',scr:'profile'}],tag:'N5 · chưa có REQ'},
  {id:'N6',v:'b',nw:1,title:'Edit profile: Birthday, Gender, Username (Edit username), Bio, profile picture',req:'REQ-140 (ngày sinh, giới tính)',ev:'Cập nhật 10/12: PRD nay có REQ-140 cho ngày sinh và giới tính (chặn dưới 18 tuổi, xem DR9); username, bio, ảnh đại diện cần đối chiếu lại với REQ-136 tới REQ-142. Trước đó: Tra PRD (vi, current/): không có REQ cho ngày sinh, giới tính, username (kể cả sheet Edit username và luật 30 ngày), bio, ảnh đại diện. Cùng lệch với N5.',go:signedProfile(true,() => go('editProfile'),900),a:[{text:'Birthday',scr:'editProfile'}],tag:'N6 · Birthday · chưa có REQ'},
@@ -2756,8 +2757,8 @@ const ITEMS = [
  {id:'DR5f',v:'d',only:1,nw:1,title:'Expired plan: Renew plan at the top of Profile opens the Paywall',req:'REQ-54, REQ-60',tag:'PM draft · REQ-54',ev:'Thiện chốt 10/12 (DR5). Người đã đăng nhập có gói hết hạn: đầu Profile có dòng "Your plan has ended" và nút Renew plan; bấm mở Paywall. Mua xong thì khối biến mất.',go:() => { base(); S.signedIn = true; S.pro = false; S.planExpired = true; reset('tab_gallery'); go('profile'); },a:[{text:'Renew plan',scr:'profile'}]},
  {id:'DR10g',v:'d',only:1,nw:1,title:'Contact us: send failed',req:'REQ-63',tag:'PM draft · REQ-63',ev:'Mục P1-10. Gửi không được: dòng đỏ "Couldn\'t send your message. Check your connection and try again." trên nút, tin nhắn giữ nguyên để gửi lại. Go điền sẵn rồi bấm Send với kết quả lỗi.',go:() => { base(); S.sendFail = true; reset('tab_gallery'); go('profile'); later(() => go('contact', {}), 700); later(() => { const e = stack[stack.length - 1].el; const em = e.querySelector('#ctEmail'), ms = e.querySelector('#ctMsg'); em.value = 'su@example.com'; ms.value = 'My coins are missing after a purchase.'; ms.dispatchEvent(new Event('input')); }, 1300); later(() => tapSel('#ctSend'), 1700); },a:[{sel:'#ctFail',scr:'contact',at:'above'}]},
  /* ---- PM 10/12 P2 + P3 drafts, DR12 to DR26 (man-can-ve-cho-designer.md items 11 to 24; item 25 Android has no draft) ---- */
- {id:'DR12a',v:'d',only:1,nw:1,title:'Onboarding, six screens: welcome, gender, AI Photo, age range, AI Video, AI Tools',req:'REQ-1',tag:'PM · REQ-1',ev:'Hình, bố cục, chuyển động theo Figma Spark - Onboarding 1129:9089 (Thái Thiện, 29/12). Giữ theo kịch bản Thiện chốt 29/12: nút Continue ở mọi màn giới thiệu, Skip ở cả sáu màn sang thẳng hộp quà, chữ màn AI Video, tên và thứ tự sáu công cụ của tab Tools, nhãn Your photo. Khác với Figma: xem pm-docs/figma-sync-20261229-onboarding/figma-delta.md. Video là clip minh hoạ, chờ video thật của designer. Onboarding không tự chạy khi mở trang.',go:() => { base(); setFirstUse(true); S.coins = 0; reset('onboarding', { i: 0 }); },a:[{sel:'[data-act=obNext]',scr:'onboarding'}]},
- {id:'DR12b',v:'d',only:1,nw:1,title:'Gift box right after onboarding: Tap to open, +30 coins, Claim 30 coins',req:'REQ-147, REQ-3',tag:'PM · REQ-147',ev:'Go mở màn AI Tools rồi bấm Continue thật: hộp quà hiện ngay, không đóng được, số dư vẫn 0 đến khi bấm Claim 30 coins (không cộng đôi). Hình theo Figma 1167:17256.',go:() => { base(); setFirstUse(true); S.coins = 0; reset('onboarding', { i: 5 }); later(() => tapSel('[data-act=obNext]'), 900); later(() => tapSel('[data-x=open]'), 2600); },a:[{sel:'[data-x=claim]'}],tries:50},
+ {id:'DR12a',v:'d',only:1,nw:1,title:'Onboarding, six screens: welcome, gender, AI Photo, age range, AI Video, AI Tools',req:'REQ-1',tag:'PM · REQ-1',ev:'Theo Figma Spark - Onboarding 1129:9089 (Thái Thiện, 29/12; Thiện chốt 30/12: theo Figma). Let’s Start ở màn mở đầu; Skip ở màn tuổi (sang AI Video), AI Video và AI Tools (sang hộp quà). Hình tạm: xem pm-docs/figma-sync-20261229-onboarding/figma-delta.md. Video là clip minh hoạ, chờ video thật của designer. Onboarding không tự chạy khi mở trang.',go:() => { base(); setFirstUse(true); S.coins = 0; reset('onboarding', { i: 0 }); },a:[{sel:'[data-act=obNext]',scr:'onboarding'}]},
+ {id:'DR12b',v:'d',only:1,nw:1,title:'Gift box right after onboarding: Tap to open, +30 coins, Claim 30 coins',req:'REQ-147, REQ-3',tag:'PM · REQ-147',ev:'Go mở màn AI Tools rồi bấm Continue thật: hộp quà hiện ngay, có Back về màn vừa rời, số dư vẫn 0 đến khi bấm Claim 30 coins (không cộng đôi). Hình theo Figma 1167:17256.',go:() => { base(); setFirstUse(true); S.coins = 0; reset('onboarding', { i: 5 }); later(() => tapSel('[data-act=obNext]'), 900); later(() => tapSel('[data-x=open]'), 2600); },a:[{sel:'[data-x=claim]'}],tries:50},
  {id:'DR12c',v:'d',only:1,nw:1,title:'Tracking box (iOS ATT) right after Claim',req:'REQ-5',tag:'PM · REQ-5',ev:'Sau khi bấm Claim 30 coins, trên iOS hiện hộp hệ điều hành hỏi theo dõi quảng cáo, chữ theo Figma 1203:14917; từ chối vẫn dùng app bình thường.',go:() => { base(); setFirstUse(true); S.coins = 0; reset('onboarding', { i: 5 }); later(() => tapSel('[data-act=obNext]'), 900); later(() => tapSel('[data-x=open]'), 2600); later(() => tapSel('[data-x=claim]'), 4600); },a:[{sel:'.alert',at:'above'}],tries:80},
  {id:'DR13a',v:'d',only:1,nw:1,title:'Force update screen (cannot be closed, opens the store)',req:'REQ-6',tag:'PM draft · REQ-6',ev:'Mục P2-12. Màn toàn trang, không đóng được, một nút Update mở store. Ghi rõ lượt đang chờ và đang làm vẫn chạy tiếp. Bật từ xa, không cần bản mới.',go:() => { base(); reset('forceUpdate'); },a:[{sel:'[data-act=storeOpen]',scr:'forceUpdate'}]},
  {id:'DR13b',v:'d',only:1,nw:1,title:'Maintenance screen with the expected time',req:'REQ-6',tag:'PM draft · REQ-6',ev:'Mục P2-12. Màn toàn trang ghi giờ dự kiến quay lại (mẫu 3:00 PM), nút Check again. Lượt đang chờ và đang làm vẫn chạy tiếp.',go:() => { base(); reset('maintenance'); },a:[{sel:'[data-act=maintCheck]',scr:'maintenance'}]},

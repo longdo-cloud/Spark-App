@@ -33,8 +33,6 @@
 .ob-your{position:absolute;right:20px;top:124px;width:104px;z-index:4;text-align:center;opacity:0;transform:translate(-120px,120px) scale(2.4);transition:transform .6s var(--ease),opacity .3s;pointer-events:none}
 .ob-your.on{opacity:1;transform:none}
 .ob-your img{width:104px;height:104px;border-radius:50%;object-fit:cover;object-position:50% 20%;box-shadow:0 0 0 3px #e9e2d8;display:block}
-.ob-your b{display:block;font-size:13px;line-height:18px;font-weight:600;margin-top:8px;text-shadow:0 1px 6px rgba(0,0,0,.8)}
-.ob-your svg{position:absolute;left:-12px;top:132px;fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
 .ob.still .ob-your,.ob.still .out{transition:none}.ob.still .pan.on{animation:none}
 /* trước và sau */
 .ob-ba{--x:50%}.ob-ba .af{clip-path:inset(0 0 0 var(--x))}
@@ -42,13 +40,13 @@
 .ob-ba .ln::before{content:"";position:absolute;left:21px;top:0;bottom:90px;width:2px;background:rgba(255,255,255,.85)}
 .ob-ba .ln i{position:absolute;left:0;top:294px;width:44px;height:44px;border-radius:50%;background:rgba(60,40,30,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center}
 .ob-ba .ln svg{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ob-ba .tag{position:absolute;top:124px;z-index:2;font-size:13px;line-height:18px;font-weight:600;padding:4px 12px;border-radius:100px;background:rgba(0,0,0,.5)}.ob-ba .tag.l{left:16px}.ob-ba .tag.r{right:16px}
 .ob-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .ob-chips button{height:44px;border-radius:22px;background:#1c1c1e;color:#fff;font-size:15px;font-weight:600;padding:0 14px 0 10px;display:flex;align-items:center;gap:4px;transition:background .15s,color .15s}
 .ob-chips i{width:28px;height:22px;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .ob-chips button.on{background:#fff;color:#000}
 /* hộp quà */
 .obg{background:#000;overflow:hidden}.obg>*{position:absolute;pointer-events:none}.obg>.box{pointer-events:auto}
+.obg>.bk{pointer-events:auto;left:16px;top:62px;z-index:4}
 .obg .bg{inset:0;width:100%;height:100%;object-fit:cover}
 .obg .bits{inset:0}.obg .bits i{position:absolute;width:4px;height:10px;border-radius:2px;animation:pmgDot 3.2s ease-in-out infinite}
 .obg .box{left:85px;top:369px;width:232px;height:263px;animation:pmgIn .9s cubic-bezier(.2,.9,.3,1) both,pmgBob 2.2s ease-in-out 1.2s infinite;transform-origin:50% 90%}
